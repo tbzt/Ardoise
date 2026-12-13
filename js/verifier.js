@@ -65,6 +65,119 @@ function compter() {
   };
 }
 
+/* ── Les doublons ─────────────────────────────────────────────
+
+   Deux cents exercices : personne ne peut plus tenir dans sa tête ce
+   qui existe déjà, et on réécrit sans le savoir un atelier qui est
+   là depuis un an. Le coach, lui, le voit tout de suite — il fait
+   défiler sa bibliothèque et trouve deux cartes jumelles.
+
+   Deux niveaux, et c'est volontaire. Un doublon FRANC est une faute :
+   deux identifiants, deux noms, deux objectifs ou deux schémas
+   identiques sont une erreur de copier-coller, l'épreuve échoue. Un
+   doublon PROBABLE ne se décide pas par une machine : deux ateliers
+   peuvent se ressembler beaucoup et être une progression voulue — le
+   freinage en chasse-neige, puis contre la bande, puis en W. La page
+   les liste pour qu'on les regarde, sans se prononcer. */
+
+function normaliser(t) {
+  return String(t || "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* Les mots qui ne distinguent rien : ils sont dans un exercice sur
+   deux et gonflent toutes les ressemblances. */
+const MOTS_VIDES = new Set(
+  ("le la les un une des de du dans sur sous pour par avec sans puis plus tout tous chaque est sont fait faire " +
+    "on ne pas qui que deux trois quatre cinq minutes fois quand celui autre meme bien tres aussi alors donc mais " +
+    "joueur joueurs palet palets glace coach exercice chacun")
+    .split(" "),
+);
+
+function motsUtiles(e) {
+  return new Set(
+    normaliser([e.nom, e.objectif, e.description].join(" "))
+      .split(" ")
+      .filter((m) => m.length > 3 && !MOTS_VIDES.has(m)),
+  );
+}
+
+const jaccard = (a, b) => {
+  if (!a.size || !b.size) return 0;
+  let n = 0;
+  for (const x of a) if (b.has(x)) n++;
+  return n / (a.size + b.size - n);
+};
+
+/* La forme d'un schéma, sans ses coordonnées exactes : deux dessins
+   recopiés l'un sur l'autre portent les mêmes objets aux mêmes
+   places. */
+const formeSchema = (e) =>
+  JSON.stringify(((e.schema && e.schema.objets) || []).map((o) => [o.t, o.x, o.y, o.forme, o.style, (o.pts || []).length]));
+
+function doublesDe(liste, cle) {
+  const m = new Map();
+  for (const e of liste) {
+    const k = cle(e);
+    if (!k) continue;
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(e.id);
+  }
+  return [...m.values()].filter((v) => v.length > 1);
+}
+
+function verifierDoublons() {
+  groupe("Doublons");
+  const ex = exercicesDeBase();
+
+  const francs = [
+    ["identifiant", doublesDe(ex, (e) => e.id)],
+    ["nom", doublesDe(ex, (e) => normaliser(e.nom))],
+    ["objectif", doublesDe(ex, (e) => normaliser(e.objectif))],
+    ["début de description", doublesDe(ex, (e) => normaliser(e.description).slice(0, 160))],
+    ["schéma", doublesDe(ex, formeSchema)],
+  ];
+  for (const [quoi, groupes] of francs) {
+    dire(!groupes.length, `Aucun ${quoi} en double`, groupes.map((g) => g.join(" = ")).join(" · "));
+  }
+
+  /* Le soupçon : la catégorie, la forme de travail et les fiches
+     techniques pèsent autant que les mots, parce que deux ateliers du
+     même métier se décrivent rarement avec le même vocabulaire. */
+  const t = ex.map((e) => ({ e, mots: motsUtiles(e), tech: new Set(e.techniques || []) }));
+  const proches = [];
+  for (let i = 0; i < t.length; i++) {
+    for (let k = i + 1; k < t.length; k++) {
+      const a = t[i];
+      const b = t[k];
+      let score = 0.9 * jaccard(a.mots, b.mots);
+      if (a.e.categorie === b.e.categorie) score += 0.25;
+      if (a.e.forme && a.e.forme === b.e.forme) score += 0.15;
+      if (a.tech.size && b.tech.size) {
+        const inter = [...a.tech].filter((x) => b.tech.has(x)).length;
+        score += 0.25 * (inter / Math.max(a.tech.size, b.tech.size));
+      }
+      if (score >= 0.72) proches.push({ score, a: a.e, b: b.e });
+    }
+  }
+  proches.sort((x, y) => y.score - x.score);
+
+  dire(true, `${ex.length} exercices comparés deux à deux`, `${(ex.length * (ex.length - 1)) / 2} paires`);
+  if (!proches.length) {
+    dire(null, "Aucune paire à regarder");
+    return;
+  }
+  for (const p of proches.slice(0, 15)) {
+    dire(null, `${p.a.nom} ⟷ ${p.b.nom}`, `${p.score.toFixed(2)} · ${p.a.categorie} · à regarder, pas forcément à fusionner`);
+  }
+  if (proches.length > 15) dire(null, `… et ${proches.length - 15} autres paires moins proches`);
+}
+
 /* ── Ce qui entre dans le Store ───────────────────────────────
 
    Née d'un incident : une base Realtime ne stocke ni tableau vide ni
@@ -400,6 +513,7 @@ export async function lancer(conteneur, resume) {
   resume.className = "resume";
 
   verifierCatalogue();
+  verifierDoublons();
   verifierAssainissement();
   verifierConflits();
   verifierRecherche();
