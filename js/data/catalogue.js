@@ -5165,6 +5165,123 @@ export function exercicesDeBase() {
       },
     }),
 
+    ex({
+      id: "cat_placement_sortie_zone",
+      techniques: [],
+      forme: "actif",
+      nom: "Sortie de zone : le placement de base",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Savoir où aller sans réfléchir quand on récupère le palet dans sa zone : cinq joueurs, cinq places.",
+      description:
+        "Le défenseur qui récupère le palet derrière sa cage (D1) a deux options directes : son partenaire (D2), qui s'est déjà ouvert sur le côté fort, large et prêt à remonter ; ou l'ailier fort (AF), qui redescend en diagonale vers la bande, crosse prête à recevoir. Le centre (C) se tient au milieu de sa zone, à mi-hauteur, visible des deux côtés — jamais plus bas que le porteur du palet. L'ailier faible (Afa) reste haut, loin, sur sa bande : c'est l'issue de secours qu'on ne voit qu'en dernier recours.\n\nRejouer la sortie depuis les deux coins. D'abord sans opposition, pour que chacun trouve sa place ; puis avec un ou deux attaquants qui pressent.",
+      points_cles: ["D2 s'ouvre tout de suite, il ne reste pas collé à la bande à attendre", "Le centre ne descend jamais plus bas que le porteur du palet", "L'ailier faible reste haut : c'est l'option qu'on garde en réserve"],
+      corrections: ["Tout le monde se regroupe autour du palet → chacun sa place, on la tient même sans ballon", "Le centre plonge dans le coin pour aider → sa valeur est d'être vu, pas d'ajouter un bâton"],
+      materiel: "Chasubles\n10 palets",
+      variantes: "Avec un forecheck à deux joueurs. Départ du palet envoyé par le coach plutôt que récupéré.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          CG(34, 150, "gauche"),
+          J(55, 160, "D", "D1"), P(64, 164),
+          J(95, 235, "D", "D2"),
+          J(150, 255, "F", "AF"),
+          J(160, 150, "F", "C"),
+          J(185, 55, "F", "Afa"),
+          L("passe", [[66, 168], [92, 228]], "bleu"),
+          L("passe", [[66, 160], [142, 248]]),
+          T(130, 30, "Le centre reste visible au milieu, jamais plus bas que le palet", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_placement_couverture_defensive",
+      techniques: [],
+      forme: "actif",
+      nom: "Couverture défensive : la boîte basse",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Défendre à quatre sans laisser personne seul devant le gardien : une boîte, pas un essaim.",
+      description:
+        "En zone défensive, les deux défenseurs se tiennent devant la cage, chacun sur son côté de l'enclave ; les deux attaquants redescendus se tiennent un peu plus haut, chacun sur son côté aussi — les quatre forment une boîte. Chacun couvre SA zone et SA profondeur, pas l'adversaire qui bouge d'un côté à l'autre : s'il change de côté, c'est l'homme de ce côté qui le prend, pas celui qui le suivait.\n\nPalet envoyé dans un coin : le joueur le plus proche y va, les trois autres resserrent la boîte vers le centre pour ne pas laisser l'enclave vide.",
+      points_cles: ["On couvre un espace, pas un maillot qui court partout", "Le palet derrière la cage : les deux défenseurs échangent de côté sans sortir de la boîte", "Jamais deux joueurs sur le même porteur pendant qu'un adversaire est seul devant le gardien"],
+      corrections: ["La boîte s'étire vers le palet et laisse l'enclave vide → celui qui n'y va pas resserre vers le centre, pas vers le coin", "Deux joueurs suivent le même adversaire → rappeler : on échange l'homme, pas la course"],
+      materiel: "Chasubles\n10 palets",
+      variantes: "Cinq contre quatre pour que l'attaque trouve le joueur libre. Avec un gardien qui annonce le côté fort.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          CG(34, 150, "gauche"), J(52, 150, "G"),
+          J(90, 125, "D", "D"), J(90, 175, "D", "D"),
+          J(150, 95, "F", "A"), J(150, 205, "F", "A"),
+          P(70, 235), J(55, 240, "O"),
+          T(130, 30, "Une boîte autour de l'enclave, qui resserre vers le centre", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_placement_avantage_numerique",
+      techniques: [],
+      forme: "actif",
+      nom: "Avantage numérique : l'ombrelle",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Cinq joueurs, cinq places fixes : faire circuler le palet jusqu'à l'ouverture, pas courir après.",
+      description:
+        "En zone offensive, cinq points fixes : un joueur au centre de la ligne bleue (le quarterback, qui voit toute la patinoire), deux joueurs à mi-hauteur sur chaque demi-mur (les flancs), un joueur dans l'enclave (le soutien, entre les deux défenseurs), un joueur devant la cage (l'écran, qui gêne le gardien et dévie). Chacun reste à sa place ; c'est le palet qui circule, pas les joueurs.\n\nLe palet part du quarterback vers un flanc, puis vers l'autre, jusqu'à ce que le gardien se soit déplacé : c'est là qu'on cherche le tir, ou la passe en une touche vers le soutien.",
+      points_cles: ["Cinq places tenues, pas cinq joueurs qui collent au palet", "On fait bouger le gardien avant de chercher le tir", "L'écran reste devant la cage même quand le palet est loin de lui"],
+      corrections: ["Le quarterback descend vers le flanc → il doit rester haut, c'est lui qui voit tout", "L'écran recule dès que le palet s'éloigne → sa place est fixe, son travail continue sans le palet"],
+      materiel: "Chasubles\n10 palets",
+      variantes: "Avec quatre pénalisés passifs qui ne font que lever les bâtons. Chronométrer jusqu'au premier tir dévié.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          CG(34, 150, "gauche"),
+          J(60, 150, "F", "É"),
+          J(90, 150, "F", "S"),
+          J(140, 90, "F", "A1"), J(140, 210, "F", "A2"),
+          J(215, 150, "F", "QB"), P(224, 150),
+          L("passe", [[222, 148], [146, 94]], "vert"),
+          L("passe", [[146, 206], [222, 152]], "vert"),
+          T(150, 30, "Cinq places fixes : le palet bouge, pas les joueurs", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_placement_inferiorite",
+      techniques: [],
+      forme: "actif",
+      nom: "Infériorité numérique : la boîte",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Défendre à quatre contre cinq sans courir après le palet : fermer le centre, glisser vers l'extérieur.",
+      description:
+        "Boîte serrée devant le gardien, un joueur par coin de la boîte : deux proches de la ligne bleue (qui ferment les tirs et les passes vers le point), deux proches du gardien (qui ferment l'enclave et les déviations). Le palet circule à l'extérieur, le long de la bande et du point : la boîte entière glisse en bloc vers le côté du palet, sans s'étirer ni se casser.\n\nOn ferme toujours le centre et l'enclave en priorité ; les tirs de loin, on les laisse venir — le gardien les voit, et il vaut mieux ça qu'un adversaire seul devant le but.",
+      points_cles: ["La boîte glisse en bloc vers le palet, elle ne s'étire pas vers lui", "Le centre et l'enclave restent fermés avant tout le reste", "Un tir extérieur qu'on voit vaut mieux qu'une passe vers l'enclave qu'on a laissée ouverte"],
+      corrections: ["Un joueur sort seul vers le point et casse la boîte → la boîte bouge à quatre, jamais un seul", "La boîte recule trop près du gardien → elle doit rester à hauteur de l'enclave, pas collée aux poteaux"],
+      materiel: "Chasubles\n10 palets",
+      variantes: "Avec un cinquième attaquant au point qui ne fait que faire circuler. Chronométrer les trente premières secondes, le moment le plus dangereux.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          CG(34, 150, "gauche"), J(52, 150, "G"),
+          J(145, 105, "X", "PK"), J(145, 195, "X", "PK"),
+          J(80, 125, "X", "PK"), J(80, 175, "X", "PK"),
+          J(215, 150, "O"), P(224, 150),
+          J(130, 240, "O"),
+          L("libre", [[222, 148], [135, 198]], "rouge"),
+          T(130, 30, "La boîte glisse en bloc vers le côté du palet", "noir", "petit"),
+        ],
+      },
+    }),
+
   ];
   return liste.map((e, i) => ({ ...e, cree: t0 + i, modifie: t0 + i }));
 }

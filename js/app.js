@@ -129,6 +129,29 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && menuSysteme.open) fermerMenu();
 });
 
+/* Tous les menus déroulants (le système, « Exporter », « Autres
+   actions »…) s'ancrent par défaut à droite de leur bouton. Sur un
+   écran étroit, ce bouton se replie parfois en tête de ligne, près
+   du bord gauche : ancré à droite, le panneau partirait alors hors
+   de l'écran plutôt que de s'ouvrir vers l'intérieur. On le bascule
+   du côté qui reste visible, au moment où il s'ouvre. */
+document.addEventListener(
+  "toggle",
+  (e) => {
+    const details = e.target;
+    if (!(details instanceof HTMLDetailsElement) || !details.classList.contains("menu") || !details.open) return;
+    const liste = details.querySelector(":scope > .menu-liste");
+    if (!liste) return;
+    liste.style.left = "";
+    liste.style.right = "";
+    if (liste.getBoundingClientRect().left < 8) {
+      liste.style.left = "0";
+      liste.style.right = "auto";
+    }
+  },
+  true,
+);
+
 document.getElementById("act-exporter").addEventListener("click", () => Archive.exporter());
 const fichier = document.getElementById("fichier-archive");
 document.getElementById("act-importer").addEventListener("click", () => fichier.click());
