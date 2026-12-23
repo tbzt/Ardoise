@@ -96,6 +96,12 @@
   --plan-modale: 300;
   --plan-toast: 400;
 
+  /* La couleur que prend la barre système du téléphone (<meta
+     theme-color>, lu par theme.js). C'est celle de ce qui occupe le
+     HAUT de l'écran : la barre de l'appli sur PC, la page elle-même
+     sur téléphone, où la barre est descendue en bas. */
+  --teinte-systeme: var(--panel);
+
   color-scheme: light;
 }
 
@@ -394,8 +400,12 @@ label small {
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
-/* Les pictogrammes n'existent que pour la barre d'onglets du bas :
-   sur PC la barre garde ses trois mots, telle qu'elle était. */
+/* Les pictogrammes et les étiquettes d'onglet n'existent que pour la
+   barre du bas : sur PC la barre garde ses trois mots et son « ⋯ »,
+   telle qu'elle était. */
+.etiquette-onglet {
+  display: none;
+}
 .pictogramme {
   display: none;
   fill: none;
@@ -403,62 +413,6 @@ label small {
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* ── La barre d'onglets, sur téléphone ────────────────────────
-   Les trois destinations occupaient 284 px au sommet d'un écran
-   de 375 : la barre débordait sur TROIS rangées — 135 px, dix-sept
-   pour cent de la hauteur — et le « ⋯ » finissait seul sur la
-   troisième. Elles descendent donc en bas, là où se trouve le
-   pouce de la main qui tient le téléphone.
-
-   Ce n'est pas un gain de pixels (48 en haut + 58 en bas ≈ les 135
-   d'avant) : c'est que la barre ne se replie PLUS JAMAIS, quel que
-   soit le libellé, et qu'on atteint les trois écrans sans changer
-   de main. */
-@media (max-width: 640px) {
-  .modes {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: var(--plan-collant);
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    gap: 0;
-    background: var(--panel);
-    border-top: 1px solid var(--rule);
-    /* l'encoche du bas (le trait de l'iPhone) : sans cela, les
-       étiquettes passent dessous une fois l'appli installée */
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .modes a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: var(--tap);
-    padding: 7px 4px 7px;
-    border-radius: 0;
-    font-size: var(--t-micro);
-    font-weight: 600;
-  }
-  .modes a .pictogramme {
-    display: block;
-    width: 23px;
-    height: 23px;
-  }
-  /* Un onglet actif se marque par la COULEUR, pas par un bloc de
-     fond : une pastille pleine en bas de l'écran pèse plus que
-     l'écran lui-même. */
-  .modes a.actif,
-  .modes a:hover {
-    background: transparent;
-    color: var(--accent);
-  }
-  .modes a.actif .pictogramme {
-    stroke-width: 2.1;
-  }
 }
 .barre button {
   font-size: var(--t-second);
@@ -1766,14 +1720,6 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
 @media (max-width: 640px) {
   .barre .cherche {
     min-width: 0;
-  }
-  .barre .cherche span,
-  .barre .cherche kbd {
-    display: none;
-  }
-  .barre .cherche::before {
-    content: "⌕";
-    font-size: var(--t-section);
   }
 }
 
@@ -3868,11 +3814,15 @@ button.lien:hover {
 body[data-ecran="glace"] .barre {
   display: none;
 }
-/* Sur téléphone la navigation n'est plus DANS la barre : la masquer
-   ne suffit plus, il faut aussi retirer la barre d'onglets. Un mode
-   plein écran qui garde un bandeau n'est pas plein écran. */
-body[data-ecran="glace"] .modes {
-  display: none;
+/* Les deux hauteurs tombent à zéro, et c'est la FEUILLE qui le dit,
+   pas une mesure. On avait essayé de remesurer la barre au changement
+   d'écran : la transition de vue fige la page sur l'instantané
+   d'avant, si bien que la barre rendait la hauteur de l'écran
+   précédent, et le jeton restait en retard d'un écran. Une règle qui
+   sait déjà la réponse n'a pas à la redemander au navigateur. */
+body[data-ecran="glace"] {
+  --haut-barre: 0px;
+  --bas-barre: 0px;
 }
 body[data-ecran="glace"] main {
   padding: 0;
@@ -4295,3 +4245,131 @@ body[data-ecran="glace"] main {
   color: var(--ink-faint);
 }
 
+/* ════════════════════════════════════════════════════════════
+   LA BARRE D'ONGLETS — CE BLOC DOIT RESTER LE DERNIER.
+
+   Il ne crée pas de composant : il en RÉARRANGE cinq, définis
+   plus haut (.barre, .modes, .cherche, .menu-systeme, .synchro).
+   Une requête média n'ajoute aucune spécificité — seul l'ordre
+   des règles tranche. Posé plus haut, « .barre .cherche », avec
+   sa pilule bordée, reprenait la main cinquante lignes plus
+   loin et l'onglet « Chercher » gardait son cadre arrondi.
+   Toute règle de la barre d'onglets se range donc ICI.
+   ════════════════════════════════════════════════════════════ */
+
+/* ── La barre d'onglets, sur téléphone ────────────────────────
+   La barre ENTIÈRE descend en bas de l'écran. Au sommet, elle
+   débordait sur trois rangées — 135 px, dix-sept pour cent de la
+   hauteur — puis, une fois les destinations descendues, il restait
+   un bandeau de 61 px pour le nom de l'appli et deux boutons dans
+   le coin le plus éloigné du pouce. Or ce nom, l'icône de l'écran
+   d'accueil le dit déjà, et il doublonnait le titre de l'écran
+   juste en dessous : deux bandeaux de titre empilés.
+
+   Son fond (--panel) est plus sombre que la page (--ground) : en
+   haut d'un téléphone, avec la barre système d'Android qui reprend
+   la même couleur, ça faisait une dalle noire au-dessus du contenu.
+   En bas, c'est ce qu'on attend d'une barre d'onglets.
+
+   Cinq onglets, donc : les trois écrans, la recherche, les
+   réglages. `display: contents` sur le <nav> fait de ses trois
+   liens des enfants directs de la grille, sans rien dupliquer ni
+   déplacer dans le document. */
+@media (max-width: 640px) {
+  .barre {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0;
+    padding: 0;
+    /* l'encoche du bas (le trait de l'iPhone, la barre de gestes
+       d'Android) : sans cela, les étiquettes passent dessous */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-bottom: none;
+    border-top: 1px solid var(--rule);
+  }
+  /* Plus rien de l'appli n'occupe le haut de l'écran : la barre
+     système prend donc la couleur de la PAGE, et la dalle sombre
+     qui la surmontait disparaît. */
+  :root {
+    --teinte-systeme: var(--ground);
+  }
+  .barre .titre,
+  .barre .spacer,
+  .barre .cherche kbd {
+    display: none;
+  }
+  .modes {
+    display: contents;
+  }
+  /* Les cinq onglets se dessinent pareil, qu'ils soient un lien, un
+     bouton ou un <summary> : un pictogramme, une étiquette dessous. */
+  .modes a,
+  .barre .cherche,
+  .menu-systeme > summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: var(--tap);
+    padding: 7px 2px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--t-micro);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink-soft);
+  }
+  .modes a .pictogramme,
+  .barre .cherche .pictogramme {
+    display: block;
+    width: 23px;
+    height: 23px;
+  }
+  /* Le « ⋯ » et le « ⌕ » tiennent la place d'un pictogramme : même
+     hauteur, pour que les cinq étiquettes s'alignent. */
+  .menu-systeme > summary .points {
+    display: flex;
+    align-items: center;
+    height: 23px;
+    font-size: var(--t-section);
+    line-height: 1;
+  }
+  .menu-systeme > summary .etiquette-onglet {
+    display: block;
+  }
+  /* Un onglet actif se marque par la COULEUR, pas par un bloc de
+     fond : une pastille pleine en bas de l'écran pèse plus que
+     l'écran lui-même. */
+  .modes a.actif,
+  .modes a:hover,
+  .barre .cherche:hover,
+  .menu-systeme[open] > summary {
+    background: transparent;
+    color: var(--accent);
+  }
+  .modes a.actif .pictogramme {
+    stroke-width: 2.1;
+  }
+  /* Le menu des réglages s'ouvre vers le HAUT : ancré sous son
+     bouton, il tomberait hors de l'écran. */
+  .menu-systeme .menu-liste {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+  /* L'indicateur de synchronisation, quand il y a un compte, devient
+     un sixième onglet : il reste cliquable — c'est lui qui relance
+     l'envoi et ouvre l'arbitrage des conflits. */
+  .barre .synchro {
+    align-self: center;
+    border: none;
+    background: transparent;
+    font-size: var(--t-micro);
+    padding: 0 2px;
+  }
+}

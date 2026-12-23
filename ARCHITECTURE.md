@@ -297,17 +297,37 @@ Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoi
   demande rien reste grise. Mettre un ton partout revient à n'en mettre nulle
   part. Il y avait `.chip`, `.etiquette`, `.indice`, `.marqueur`, `.compte` et
   `.note-*`, et une carte de séance en affichait jusqu'à huit.
-- **Sur téléphone, la navigation est en bas.** Les trois destinations
-  occupaient 284 px au sommet d'un écran de 375 : la barre débordait sur
-  trois rangées — 135 px, dix-sept pour cent de la hauteur — et le `⋯`
-  finissait seul sur la troisième. En bas, elle ne se replie plus jamais et
-  tombe sous le pouce. **Sur PC la barre ne change pas** : à 1280 px elle tient
-  sur une rangée, et un rail vertical coûterait une colonne à la
-  planche-contact. Le mode « Entraîner » masque les deux.
-  Sa hauteur est mesurée dans `app.js` (`--bas-barre`, comme `--haut-barre`) :
-  tout ce qui touche le bas de l'écran — la réserve de défilement de `main`, le
-  mot de l'appli — s'y accroche. Le jeton vaut **0 là où il n'y a pas
-  d'onglets**, ce qui évite une requête média de plus à chaque fois.
+- **Sur téléphone, la barre ENTIÈRE est en bas.** Les trois destinations
+  occupaient 284 px au sommet d'un écran de 375 : la barre débordait sur trois
+  rangées — 135 px, dix-sept pour cent de la hauteur. Descendues, il restait un
+  bandeau de 61 px pour le nom de l'appli et deux boutons dans le coin le plus
+  loin du pouce ; or ce nom, l'icône de l'écran d'accueil le dit déjà, et il
+  doublonnait le titre de l'écran juste en dessous. Pire, son fond (`--panel`)
+  est plus sombre que la page (`--ground`) : installée, avec la barre système
+  d'Android qui reprend la même couleur, ça faisait une dalle noire au-dessus
+  du contenu. Tout descend donc, en **cinq onglets** — les trois écrans, la
+  recherche, les réglages — par `display: contents` sur le `<nav>`, sans rien
+  dupliquer ni déplacer dans le document. **Sur PC la barre ne change pas** :
+  à 1280 px elle tient sur une rangée, et un rail vertical coûterait une
+  colonne à la planche-contact. Le mode « Entraîner » la masque.
+  Sa hauteur est mesurée dans `app.js`, qui demande au navigateur **où elle a
+  atterri** (`position: fixed` ou non) plutôt que de recopier le point de
+  bascule de la feuille : `--haut-barre` et `--bas-barre` valent l'une ou
+  l'autre, jamais les deux, et tout ce qui touche un bord de l'écran — les
+  en-têtes de rayon, la réserve de défilement de `main`, le mot de l'appli —
+  s'y accroche. `--teinte-systeme` suit la même logique pour la couleur de la
+  barre système : c'est celle de ce qui occupe le HAUT de l'écran.
+- **Ce que la feuille sait déjà ne se mesure pas.** Au bord de la glace, les
+  deux hauteurs tombent à zéro par une règle (`body[data-ecran="glace"]`), et
+  non par une mesure au changement d'écran : la transition de vue fige la page
+  sur l'instantané d'avant, si bien que la barre y rendait la hauteur de
+  l'écran précédent et que le jeton restait en retard d'un écran.
+- **Une requête média n'ajoute aucune spécificité.** Trois fois de suite, une
+  règle posée plus bas a repris la main sur une règle de téléphone écrite plus
+  haut — le mot de l'appli recouvrant la barre d'onglets, la dernière vignette
+  passant dessous, l'onglet « Chercher » gardant sa pilule bordée. D'où le bloc
+  **en fin de feuille** : la barre d'onglets ne crée aucun composant, elle en
+  RÉARRANGE cinq définis plus haut, et doit donc venir après eux.
 - **Une rangée est un objet : toute sa largeur est la cible.** Il fallait
   viser le titre, ou l'un des liens soulignés du bas — treize pixels de haut,
   au doigt, avec des gants. `.rang-cible` + `.couvre-rang` étendent le lien à

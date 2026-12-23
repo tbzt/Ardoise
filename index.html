@@ -40,11 +40,14 @@
   <body>
     <header class="barre">
       <a class="titre" href="#/seances">Ardoise</a>
-      <!-- Sur téléphone, cette navigation descend en bas de l'écran
-           (voir « la barre d'onglets » dans la feuille de style) :
-           au sommet elle débordait sur trois rangées et se trouvait
-           à l'endroit le plus éloigné du pouce. Les pictogrammes ne
-           servent que là ; sur PC la barre reste celle d'avant. -->
+      <!-- Sur téléphone, c'est la BARRE ENTIÈRE qui descend en bas de
+           l'écran (voir « la barre d'onglets » dans la feuille de
+           style) : les trois destinations, la recherche et les
+           réglages y deviennent cinq onglets, et le nom de l'appli
+           s'efface — l'icône de l'écran d'accueil le dit déjà, et il
+           doublonnait avec le titre de l'écran juste en dessous.
+           Les pictogrammes ne servent que là ; sur PC, rien ne
+           change. -->
       <nav class="modes" id="modes" aria-label="Écrans">
         <a href="#/seances" data-ecran="seances">
           <svg class="pictogramme" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -77,6 +80,10 @@
            de l'appli : un seul champ de recherche, qui ne cherchait que
            des exercices, et seulement depuis deux écrans. -->
       <button id="act-recherche" class="cherche" type="button" title="Chercher un exercice, une séance, un groupe">
+        <svg class="pictogramme" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10.5" cy="10.5" r="6.75" />
+          <path d="m15.4 15.4 5.1 5.1" />
+        </svg>
         <span>Chercher…</span><kbd>⌘K</kbd>
       </button>
 
@@ -86,7 +93,7 @@
            tiennent dans un menu : on les cherche une fois par saison. -->
       <button id="etat-synchro" class="synchro" type="button" hidden></button>
       <details class="menu menu-systeme" id="menu-systeme">
-        <summary class="bouton" aria-label="Réglages" title="Réglages"><span id="act-compte" hidden></span>⋯</summary>
+        <summary class="bouton" aria-label="Réglages" title="Réglages"><span id="act-compte" hidden></span><span class="points" aria-hidden="true">⋯</span><span class="etiquette-onglet">Réglages</span></summary>
         <div class="menu-liste">
           <button id="entree-compte" type="button">Se connecter…</button>
           <button id="act-installer" type="button" title="Poser Ardoise sur l'écran d'accueil" hidden>Installer l'application…</button>

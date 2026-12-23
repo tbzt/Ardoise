@@ -15,15 +15,19 @@ function appliquer(choix) {
 
 /* Installée, Ardoise n'a plus de barre d'adresse : la barre système
    du téléphone prend la couleur annoncée par <meta theme-color>. On
-   la LIT dans la feuille de style (--panel, celle de la barre de
-   l'appli) au lieu de réécrire les deux couleurs ici, où elles
-   dériveraient à la première retouche du thème. Vaut pour les trois
-   positions, y compris « système ». */
+   la LIT dans la feuille de style au lieu de réécrire les couleurs
+   ici, où elles dériveraient à la première retouche du thème. Vaut
+   pour les trois positions, y compris « système ».
+
+   --teinte-systeme est la couleur de ce qui occupe le HAUT de
+   l'écran : la barre de l'appli sur PC, la page sur téléphone, où
+   la barre est descendue en bas. C'est la feuille de style qui en
+   décide, pas ce module. */
 function accorderLaBarreSysteme() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  const panel = getComputedStyle(document.documentElement).getPropertyValue("--panel").trim();
-  if (panel) meta.content = panel;
+  const teinte = getComputedStyle(document.documentElement).getPropertyValue("--teinte-systeme").trim();
+  if (teinte) meta.content = teinte;
 }
 
 export const Theme = {

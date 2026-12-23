@@ -235,28 +235,30 @@ document.getElementById("act-vider").addEventListener("click", async () => {
    plutôt que de l'écrire en dur, où elle se démentirait au premier
    changement de libellé.
 
-   Même raison en bas : sur téléphone, la navigation devient une barre
-   d'onglets posée au-dessus de l'encoche. Le contenu doit pouvoir
-   finir de défiler par-dessus, et le mot de l'appli se poser au-dessus
-   d'elle. Sa hauteur dépend de la police, de l'encoche et du zoom du
-   système — donc elle se mesure, elle ne s'écrit pas. */
+   Même raison en bas : sur téléphone, la barre entière descend et
+   devient une barre d'onglets posée au-dessus de l'encoche. Le
+   contenu doit pouvoir finir de défiler par-dessus, et le mot de
+   l'appli se poser au-dessus d'elle. Sa hauteur dépend de la police,
+   de l'encoche et du zoom du système — donc elle se mesure, elle ne
+   s'écrit pas. Et le haut de l'écran n'appartient alors plus à
+   l'appli : --haut-barre tombe à zéro, et les en-têtes de rayon
+   collent au bord. */
 const barre = document.querySelector(".barre");
-const onglets = document.getElementById("modes");
 function mesurerLaBarre() {
   const style = document.documentElement.style;
-  style.setProperty("--haut-barre", `${Math.round(barre.getBoundingClientRect().height)}px`);
-  /* En bas uniquement quand la barre d'onglets est vraiment en bas :
-     sur PC elle est dans le flux de l'en-tête, et sa hauteur n'a rien
-     à retrancher au contenu. */
-  const enBas = getComputedStyle(onglets).position === "fixed";
-  style.setProperty("--bas-barre", enBas ? `${Math.round(onglets.getBoundingClientRect().height)}px` : "0px");
+  const haut = Math.round(barre.getBoundingClientRect().height);
+  /* La MÊME barre est collée en haut sur PC et fixée en bas sur
+     téléphone. On ne devine pas laquelle des deux d'après la largeur
+     de la fenêtre — ce serait recopier le point de bascule de la
+     feuille de style, et les deux se démentiraient au premier
+     changement : on demande au navigateur où elle a atterri. */
+  const enBas = getComputedStyle(barre).position === "fixed";
+  style.setProperty("--haut-barre", enBas ? "0px" : `${haut}px`);
+  style.setProperty("--bas-barre", enBas ? `${haut}px` : "0px");
 }
 mesurerLaBarre();
-if (window.ResizeObserver) {
-  const observateur = new ResizeObserver(mesurerLaBarre);
-  observateur.observe(barre);
-  observateur.observe(onglets);
-} else window.addEventListener("resize", mesurerLaBarre);
+if (window.ResizeObserver) new ResizeObserver(mesurerLaBarre).observe(barre);
+else window.addEventListener("resize", mesurerLaBarre);
 
 window.addEventListener("hashchange", router);
 router();
