@@ -59,6 +59,106 @@ function longueur(pts) {
   return l;
 }
 
+/* ── La géométrie des sélections ─────────────────────────────────
+   Pures, exportées pour les épreuves : elles prennent des objets et
+   rendent des objets, sans rien savoir de l'écran. */
+
+const borne = (n, min, max) => Math.max(min, Math.min(max, n));
+const pointsDe = (o) => (o.t === "trait" ? o.pts || [] : [{ x: o.x, y: o.y }]);
+
+/* Le point par lequel on aligne un objet : sa position, ou le centre
+   de la boîte d'un trait. */
+export function centreObjet(o) {
+  const pts = pointsDe(o);
+  if (!pts.length) return { x: 0, y: 0 };
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+}
+
+export function deplacerObjet(o, dx, dy) {
+  if (o.t === "trait") return { ...o, pts: o.pts.map((p) => ({ x: arrondi(p.x + dx), y: arrondi(p.y + dy) })) };
+  return { ...o, x: arrondi(o.x + dx), y: arrondi(o.y + dy) };
+}
+
+/* Un groupe se déplace d'un bloc : le déplacement est borné pour
+   qu'AUCUN de ses points ne quitte la glace, plutôt que de tasser
+   contre la bande ceux qui débordent — la formation reste intacte. */
+export function bornerDeplacement(objets, dx, dy) {
+  const pts = objets.flatMap(pointsDe);
+  if (!pts.length) return { dx, dy };
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  return {
+    dx: borne(dx, -Math.min(...xs), LARGEUR - Math.max(...xs)),
+    dy: borne(dy, -Math.min(...ys), HAUTEUR - Math.max(...ys)),
+  };
+}
+
+/* Aligner : « ligne » donne à tous le même y (la moyenne), « colonne »
+   le même x. Un plot de travers sur une ligne de cinq, c'est ce qu'on
+   corrige le plus souvent à la main. */
+export function aligner(objets, ids, axe) {
+  const pris = objets.filter((o) => ids.includes(o.id));
+  if (pris.length < 2) return objets;
+  const cs = pris.map(centreObjet);
+  const k = axe === "colonne" ? "x" : "y";
+  const cible = cs.reduce((s, c) => s + c[k], 0) / cs.length;
+  return objets.map((o) => {
+    if (!ids.includes(o.id)) return o;
+    const c = centreObjet(o);
+    return k === "x" ? deplacerObjet(o, cible - c.x, 0) : deplacerObjet(o, 0, cible - c.y);
+  });
+}
+
+/* Répartir à intervalles égaux, le long de l'axe où ils s'étalent le
+   plus, entre le premier et le dernier qui ne bougent pas. */
+export function repartir(objets, ids) {
+  const pris = objets.filter((o) => ids.includes(o.id));
+  if (pris.length < 3) return objets;
+  const cs = new Map(pris.map((o) => [o.id, centreObjet(o)]));
+  const xs = [...cs.values()].map((c) => c.x);
+  const ys = [...cs.values()].map((c) => c.y);
+  const k = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys) ? "x" : "y";
+  const ordre = pris.slice().sort((a, b) => cs.get(a.id)[k] - cs.get(b.id)[k]);
+  const debut = cs.get(ordre[0].id)[k];
+  const pas = (cs.get(ordre[ordre.length - 1].id)[k] - debut) / (ordre.length - 1);
+  const voulu = new Map(ordre.map((o, i) => [o.id, debut + pas * i]));
+  return objets.map((o) => {
+    if (!voulu.has(o.id)) return o;
+    const d = voulu.get(o.id) - cs.get(o.id)[k];
+    return k === "x" ? deplacerObjet(o, d, 0) : deplacerObjet(o, 0, d);
+  });
+}
+
+/* Le lasso prend un objet quand son centre est dans le rectangle. */
+export function dansRectangle(o, r) {
+  const c = centreObjet(o);
+  return c.x >= Math.min(r.x1, r.x2) && c.x <= Math.max(r.x1, r.x2) && c.y >= Math.min(r.y1, r.y2) && c.y <= Math.max(r.y1, r.y2);
+}
+
+/* Des copies, avec de nouveaux identifiants, décalées pour qu'on voie
+   qu'elles sont là — et gardées sur la glace. */
+export function copies(objets, decalage) {
+  const { dx, dy } = bornerDeplacement(objets, decalage, decalage);
+  return objets.map((o) => ({ ...deplacerObjet(clone(o), dx, dy), id: nouvelId("o") }));
+}
+
+/* Le cadre visible pour un zoom donné : la vue, réduite d'un facteur
+   z, son coin haut-gauche gardé dans la vue. */
+export const ZOOM_MAX = 4;
+export function cadreZoom(vue, z, x, y) {
+  const V = VUES[vue] || VUES.entiere;
+  const zz = borne(z || 1, 1, ZOOM_MAX);
+  const w = V.w / zz;
+  const h = V.h / zz;
+  return { x: borne(x ?? V.x, V.x, V.x + V.w - w), y: borne(y ?? V.y, V.y, V.y + V.h - h), w, h, z: zz };
+}
+
+/* Le presse-papiers vit dans le module, pas dans l'éditeur : on copie
+   trois plots dans un exercice et on les colle dans un autre. */
+let pressePapier = null;
+
 export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   let schema = clone(schemaInitial || {});
   if (!VUES[schema.vue]) schema.vue = "entiere";
@@ -66,14 +166,26 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
 
   let outil = "sel";
   let couleur = "noir";
-  let selection = null;
+  let sel = []; // identifiants sélectionnés
   const passe = [];
   const futur = [];
+  let vueZoom = cadreZoom(schema.vue, 1); // ce que l'écran montre de la vue
 
   /* état transitoire d'un geste en cours */
   let trace = null; // { style, pts, el }
-  let glisse = null; // { id, depart:{x,y}, avant, bouge }
+  let glisse = null; // { ids, depart:{x,y}, avant, bouge }
+  let lasso = null; // { depart, el, ajout, fin }
+  let appui = null; // pose différée : { pt, cx, cy }
+  let pano = null; // { cx, cy, x, y }
+  let pince = null; // { d0, z0, p0 }
+  let apresPince = false; // tant qu'un doigt du pincement reste posé
+  const pointeurs = new Map();
+  let espace = false;
+  let collages = 0;
+  let dernierePousse = 0;
+  let ici = false; // le dernier geste a eu lieu dans l'éditeur
 
+  const MOT = (txt) => `<span class="mot">${txt}</span>`;
   conteneur.classList.add("editeur");
   conteneur.innerHTML = `
     <div class="outils" role="toolbar" aria-label="Outils de dessin">
@@ -82,10 +194,10 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
           .map(([k, v]) => `<option value="${k}">${v.libelle}</option>`)
           .join("")}
       </select>
-      <div class="groupe" role="group" aria-label="Sélection">
+      <div class="groupe g-sel" role="group" aria-label="Sélection">
         <button type="button" class="outil" data-outil="sel" title="Sélectionner, déplacer (Échap)">Sélection</button>
       </div>
-      <div class="groupe" role="group" aria-label="Poser">
+      <div class="groupe g-poser" role="group" aria-label="Poser">
         <button type="button" class="outil glyphe" data-outil="jX" title="Joueur (X)">X</button>
         <button type="button" class="outil glyphe" data-outil="jO" title="Joueur (O)">O</button>
         <button type="button" class="outil glyphe" data-outil="jF" title="Avant (F)">F</button>
@@ -101,7 +213,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
         <button type="button" class="outil" data-outil="cage" title="Cage mobile">Cage</button>
         <button type="button" class="outil glyphe" data-outil="texte" title="Texte">Aa</button>
       </div>
-      <div class="groupe" role="group" aria-label="Tracer">
+      <div class="groupe g-tracer" role="group" aria-label="Tracer">
         ${Object.entries(STYLES_TRAIT)
           .map(([k, v]) => `<button type="button" class="outil trait" data-outil="l:${k}" title="${v}">${icone(k)}</button>`)
           .join("")}
@@ -111,11 +223,11 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
           .map(([k, c]) => `<button type="button" class="couleur" data-couleur="${k}" style="--c:${c}" title="${k}"></button>`)
           .join("")}
       </div>
-      <div class="groupe" role="group" aria-label="Historique">
-        <button type="button" data-act="annuler" title="Annuler (Ctrl+Z)">Annuler</button>
-        <button type="button" data-act="retablir" title="Rétablir (Ctrl+Y)">Rétablir</button>
-        <button type="button" data-act="effacer" title="Repartir d'une glace vierge">Tout effacer</button>
+      <div class="groupe g-histoire" role="group" aria-label="Historique">
+        <button type="button" data-act="annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler"><span class="signe" aria-hidden="true">↶</span>${MOT("Annuler")}</button>
+        <button type="button" data-act="retablir" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><span class="signe" aria-hidden="true">↷</span>${MOT("Rétablir")}</button>
       </div>
+      <button type="button" data-act="effacer" class="effacer" title="Repartir d'une glace vierge">Tout effacer</button>
       <button type="button" data-act="legende" class="${Storage.lire("legende_editeur", false) ? "actif" : ""}" title="Afficher ou masquer les symboles et leur nom">${Storage.lire("legende_editeur", false) ? "Masquer la légende" : "Légende"}</button>
     </div>
     <div class="legende" data-legende ${Storage.lire("legende_editeur", false) ? "" : "hidden"}>
@@ -124,31 +236,61 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       <div class="legende-col"><h4>Déplacements et passes</h4><ul>${LEGENDE.traits.map((x) => `<li>${x.svg}<span>${x.nom}</span></li>`).join("")}</ul></div>
     </div>
     <div class="props" hidden></div>
-    <div class="cadre"><svg class="patinoire interactive" data-uid="${UID}" xmlns="http://www.w3.org/2000/svg"></svg></div>
-    <p class="aide">Un clic pose l'objet choisi ; un glissé trace le trait choisi. En sélection : cliquer pour choisir, glisser pour déplacer, Suppr pour retirer.</p>
+    <div class="cadre">
+      <svg class="patinoire interactive" data-uid="${UID}" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="moins" title="Dézoomer" aria-label="Dézoomer">−</button>
+        <button type="button" data-zoom="ajuster" class="taux" title="Revenir à la glace entière">100 %</button>
+        <button type="button" data-zoom="plus" title="Zoomer" aria-label="Zoomer">+</button>
+      </div>
+    </div>
+    <p class="aide aide-souris">Un clic pose l'objet choisi ; un glissé trace le trait choisi. En sélection : glisser autour de plusieurs objets pour les prendre ensemble, Maj+clic pour en ajouter un, flèches pour ajuster, Ctrl+D pour dupliquer, Ctrl+C puis Ctrl+V pour copier — d'un schéma à l'autre aussi —, Suppr pour retirer. Ctrl+molette zoome, Espace+glisser déplace la vue.</p>
+    <p class="aide aide-doigt">Un appui pose l'objet choisi ; un glissé trace le trait choisi. En sélection : entourer plusieurs objets du doigt pour les prendre ensemble. Deux doigts pour zoomer et déplacer la vue.</p>
   `;
 
   const svg = conteneur.querySelector("svg.interactive");
   const outilsEl = conteneur.querySelector(".outils");
   const propsEl = conteneur.querySelector(".props");
   const vueEl = conteneur.querySelector(".vue");
+  const zoomEl = conteneur.querySelector(".zoom");
 
   /* ── Rendu ─────────────────────────────────────────────────── */
 
+  const objetsSel = () => schema.objets.filter((o) => sel.includes(o.id));
   function objetSel() {
-    return selection ? schema.objets.find((o) => o.id === selection) || null : null;
+    return sel.length === 1 ? schema.objets.find((o) => o.id === sel[0]) || null : null;
+  }
+
+  function appliquerCadre() {
+    vueZoom = cadreZoom(schema.vue, vueZoom.z, vueZoom.x, vueZoom.y);
+    svg.setAttribute("viewBox", `${vueZoom.x} ${vueZoom.y} ${vueZoom.w} ${vueZoom.h}`);
+    zoomEl.querySelector(".taux").textContent = `${Math.round(vueZoom.z * 100)} %`;
+    zoomEl.querySelector('[data-zoom="moins"]').disabled = vueZoom.z <= 1;
+    zoomEl.querySelector('[data-zoom="plus"]').disabled = vueZoom.z >= ZOOM_MAX;
+    zoomEl.querySelector('[data-zoom="ajuster"]').disabled = vueZoom.z <= 1;
+    conteneur.classList.toggle("zoome", vueZoom.z > 1);
   }
 
   function rendre() {
-    svg.setAttribute("viewBox", viewBox(schema.vue));
     svg.innerHTML = contenu(schema, UID);
-    if (selection) {
-      const g = svg.querySelector(`[data-id="${selection}"]`);
-      if (g) g.classList.add("sel");
-      else selection = null;
-    }
+    appliquerCadre();
+    sel = sel.filter((id) => schema.objets.some((o) => o.id === id));
+    for (const id of sel) svg.querySelector(`[data-id="${id}"]`)?.classList.add("sel");
     peindreOutils();
     peindreProps();
+  }
+
+  // remplacer l'élément d'un objet seul, sans redessiner la glace
+  function repeindreObjet(o) {
+    const g = svg.querySelector(`[data-id="${o.id}"]`);
+    if (!g) return;
+    const wrap = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    wrap.innerHTML = contenu({ vue: schema.vue, objets: [o] }, UID);
+    const neuf = wrap.querySelector(".obj");
+    if (neuf) {
+      if (sel.includes(o.id)) neuf.classList.add("sel");
+      g.replaceWith(neuf);
+    }
   }
 
   function peindreOutils() {
@@ -160,7 +302,29 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     svg.dataset.outil = outil;
   }
 
+  const coloriable = (o) => o.t !== "palet" && o.t !== "cage";
+  const pastilles = (actuelle) =>
+    `<div class="groupe couleurs" role="group" aria-label="Couleur">${Object.entries(COULEURS)
+      .map(([k, c]) => `<button type="button" class="couleur ${actuelle === k ? "actif" : ""}" data-prop="couleur" data-val="${k}" style="--c:${c}" title="${k}"></button>`)
+      .join("")}</div>`;
+
   function peindreProps() {
+    if (sel.length > 1) {
+      // plusieurs objets : ce qui a du sens pour un groupe
+      const pris = objetsSel();
+      const couleurs = new Set(pris.filter(coloriable).map((o) => o.couleur || (o.t === "cone" ? "orange" : "noir")));
+      propsEl.innerHTML =
+        `<span class="prop-nom">${pris.length} objets</span>` +
+        (pris.some(coloriable) ? pastilles(couleurs.size === 1 ? [...couleurs][0] : "") : "") +
+        `<div class="groupe" role="group" aria-label="Disposer">` +
+        `<button type="button" data-act="aligner-ligne" title="Même hauteur pour tous">Aligner en ligne</button>` +
+        `<button type="button" data-act="aligner-colonne" title="Même abscisse pour tous">En colonne</button>` +
+        (pris.length >= 3 ? `<button type="button" data-act="repartir" title="Écarts égaux entre le premier et le dernier">Répartir</button>` : "") +
+        `</div>` +
+        `<span class="spacer"></span><button type="button" data-act="dupliquer" title="Dupliquer (Ctrl+D)">Dupliquer</button><button type="button" class="danger" data-act="supprimer" title="Supprimer (Suppr)">Supprimer</button>`;
+      propsEl.hidden = false;
+      return;
+    }
     const o = objetSel();
     if (!o) {
       propsEl.hidden = true;
@@ -205,12 +369,8 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     } else {
       champs += `<span class="prop-nom">Palet</span>`;
     }
-    if (o.t !== "palet" && o.t !== "cage") {
-      champs += `<div class="groupe couleurs" role="group" aria-label="Couleur de l'objet">${Object.entries(COULEURS)
-        .map(([k, c]) => `<button type="button" class="couleur ${(o.couleur || (o.t === "cone" ? "orange" : "noir")) === k ? "actif" : ""}" data-prop="couleur" data-val="${k}" style="--c:${c}" title="${k}"></button>`)
-        .join("")}</div>`;
-    }
-    champs += `<span class="spacer"></span><button type="button" class="danger" data-act="supprimer" title="Supprimer (Suppr)">Supprimer</button>`;
+    if (coloriable(o)) champs += pastilles(o.couleur || (o.t === "cone" ? "orange" : "noir"));
+    champs += `<span class="spacer"></span><button type="button" data-act="dupliquer" title="Dupliquer (Ctrl+D)">Dupliquer</button><button type="button" class="danger" data-act="supprimer" title="Supprimer (Suppr)">Supprimer</button>`;
     propsEl.innerHTML = champs;
     propsEl.hidden = false;
   }
@@ -229,7 +389,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (!passe.length) return;
     futur.push(clone(schema));
     schema = passe.pop();
-    selection = null;
+    sel = [];
     rendre();
     onChange && onChange(clone(schema));
   }
@@ -238,7 +398,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (!futur.length) return;
     passe.push(clone(schema));
     schema = futur.pop();
-    selection = null;
+    sel = [];
     rendre();
     onChange && onChange(clone(schema));
   }
@@ -250,15 +410,66 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (!m) return { x: 0, y: 0 };
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
     return {
-      x: arrondi(Math.max(0, Math.min(LARGEUR, p.x))),
-      y: arrondi(Math.max(0, Math.min(HAUTEUR, p.y))),
+      x: arrondi(borne(p.x, 0, LARGEUR)),
+      y: arrondi(borne(p.y, 0, HAUTEUR)),
     };
+  }
+
+  // un point de l'écran dans les coordonnées de la glace, sans borne
+  function versGlace(cx, cy) {
+    const r = svg.getBoundingClientRect();
+    return { x: vueZoom.x + ((cx - r.left) / (r.width || 1)) * vueZoom.w, y: vueZoom.y + ((cy - r.top) / (r.height || 1)) * vueZoom.h };
   }
 
   function idSous(e) {
     const g = e.target.closest && e.target.closest(".obj[data-id]");
     return g ? g.dataset.id : null;
   }
+
+  /* ── Zoom ──────────────────────────────────────────────────── */
+
+  /* Zoomer en gardant sous le doigt (ou la souris) le point de glace
+     qui y était : c'est ce qui rend le zoom prévisible. */
+  function zoomerAutour(z, p, cx, cy) {
+    const r = svg.getBoundingClientRect();
+    const V = cadreZoom(schema.vue, z);
+    const fx = (cx - r.left) / (r.width || 1);
+    const fy = (cy - r.top) / (r.height || 1);
+    vueZoom = cadreZoom(schema.vue, z, p.x - fx * V.w, p.y - fy * V.h);
+    appliquerCadre();
+  }
+
+  function zoomerDe(facteur, cx, cy) {
+    const r = svg.getBoundingClientRect();
+    if (cx === undefined) {
+      cx = r.left + r.width / 2;
+      cy = r.top + r.height / 2;
+    }
+    zoomerAutour(vueZoom.z * facteur, versGlace(cx, cy), cx, cy);
+  }
+
+  zoomEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.zoom === "plus") zoomerDe(1.5);
+    else if (b.dataset.zoom === "moins") zoomerDe(1 / 1.5);
+    else {
+      vueZoom = cadreZoom(schema.vue, 1);
+      appliquerCadre();
+    }
+  });
+
+  // Ctrl+molette — c'est aussi ce qu'envoie le pincement d'un pavé
+  // tactile. La molette seule fait défiler la page, comme partout.
+  svg.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      zoomerDe(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+    },
+    { passive: false },
+  );
 
   /* ── Gestes ────────────────────────────────────────────────── */
 
@@ -305,7 +516,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     }
     const avant = clone(schema);
     schema.objets.push(o);
-    selection = o.id;
+    sel = [o.id];
     commettre(avant);
     if (o.t === "texte") {
       const inp = propsEl.querySelector('input[name="texte"]');
@@ -316,13 +527,58 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     }
   }
 
+  /* Un second doigt arrive : ce que le premier avait commencé n'était
+     pas un geste de dessin. On le défait sans laisser de trace. */
+  function abandonnerGeste() {
+    if (trace) {
+      trace.el.remove();
+      trace = null;
+    }
+    if (glisse) {
+      if (glisse.bouge) schema = glisse.avant;
+      glisse = null;
+      rendre();
+    }
+    if (lasso) {
+      lasso.el.remove();
+      lasso = null;
+    }
+    appui = null;
+    pano = null;
+  }
+
+  function commencerPince() {
+    const [a, b] = [...pointeurs.values()];
+    const cx = (a.x + b.x) / 2;
+    const cy = (a.y + b.y) / 2;
+    pince = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: vueZoom.z, p0: versGlace(cx, cy) };
+    apresPince = true;
+  }
+
+  const SVGNS = "http://www.w3.org/2000/svg";
+
   svg.addEventListener("pointerdown", (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
+    if (e.button !== undefined && e.button !== 0 && e.button !== 1) return;
     e.preventDefault();
+    pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try {
+      svg.setPointerCapture(e.pointerId);
+    } catch {}
+    if (pointeurs.size === 2) {
+      abandonnerGeste();
+      commencerPince();
+      return;
+    }
+    if (pointeurs.size > 2 || apresPince) return;
+    // déplacer la vue : Espace + glisser, ou le bouton du milieu
+    if (espace || e.button === 1) {
+      pano = { cx: e.clientX, cy: e.clientY, x: vueZoom.x, y: vueZoom.y };
+      return;
+    }
     const pt = point(e);
     if (outil.startsWith("l:")) {
       trace = { style: outil.slice(2), pts: [pt], el: null };
-      trace.el = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      trace.el = document.createElementNS(SVGNS, "path");
       trace.el.setAttribute("class", "en-cours");
       trace.el.setAttribute("fill", "none");
       trace.el.setAttribute("stroke", COULEURS[couleur]);
@@ -331,25 +587,52 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       trace.el.setAttribute("stroke-linejoin", "round");
       trace.el.setAttribute("stroke-dasharray", "4 3");
       svg.appendChild(trace.el);
-      svg.setPointerCapture(e.pointerId);
       return;
     }
     if (outil === "sel") {
       const id = idSous(e);
+      const ajout = e.shiftKey || e.ctrlKey || e.metaKey;
       if (id) {
-        selection = id;
-        glisse = { id, depart: pt, avant: clone(schema), bouge: false };
-        svg.setPointerCapture(e.pointerId);
+        if (ajout) {
+          // Maj+clic : prendre ou rendre cet objet, sans toucher aux autres
+          sel = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id];
+          if (!sel.includes(id)) {
+            rendre();
+            return;
+          }
+        } else if (!sel.includes(id)) sel = [id];
+        glisse = { ids: [...sel], depart: pt, avant: clone(schema), bouge: false };
+        rendre();
       } else {
-        selection = null;
+        // dans le vide : un lasso
+        lasso = { depart: pt, fin: pt, ajout, base: ajout ? [...sel] : [], el: document.createElementNS(SVGNS, "rect") };
+        lasso.el.setAttribute("class", "lasso");
+        lasso.el.setAttribute("x", pt.x);
+        lasso.el.setAttribute("y", pt.y);
+        svg.appendChild(lasso.el);
       }
-      rendre();
       return;
     }
-    poser(pt);
+    // poser attend le relâcher : un pincement ne doit rien poser
+    appui = { pt, cx: e.clientX, cy: e.clientY };
   });
 
   svg.addEventListener("pointermove", (e) => {
+    if (!pointeurs.has(e.pointerId)) return;
+    pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pince && pointeurs.size >= 2) {
+      const [a, b] = [...pointeurs.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomerAutour(pince.z0 * (d / pince.d0), pince.p0, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      return;
+    }
+    if (pano) {
+      const r = svg.getBoundingClientRect();
+      vueZoom = cadreZoom(schema.vue, vueZoom.z, pano.x - ((e.clientX - pano.cx) / r.width) * vueZoom.w, pano.y - ((e.clientY - pano.cy) / r.height) * vueZoom.h);
+      appliquerCadre();
+      return;
+    }
+    if (appui && Math.hypot(e.clientX - appui.cx, e.clientY - appui.cy) > 12) appui = null;
     if (trace) {
       const pt = point(e);
       const d = trace.pts[trace.pts.length - 1];
@@ -358,38 +641,49 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       trace.el.setAttribute("d", "M" + trace.pts.map((p) => `${p.x},${p.y}`).join(" L"));
       return;
     }
+    if (lasso) {
+      const pt = point(e);
+      lasso.fin = pt;
+      lasso.el.setAttribute("x", Math.min(pt.x, lasso.depart.x));
+      lasso.el.setAttribute("y", Math.min(pt.y, lasso.depart.y));
+      lasso.el.setAttribute("width", Math.abs(pt.x - lasso.depart.x));
+      lasso.el.setAttribute("height", Math.abs(pt.y - lasso.depart.y));
+      return;
+    }
     if (glisse) {
       const pt = point(e);
-      const dx = pt.x - glisse.depart.x;
-      const dy = pt.y - glisse.depart.y;
+      let dx = pt.x - glisse.depart.x;
+      let dy = pt.y - glisse.depart.y;
       if (!glisse.bouge && Math.hypot(dx, dy) < 1) return;
       glisse.bouge = true;
-      const orig = glisse.avant.objets.find((o) => o.id === glisse.id);
-      const o = schema.objets.find((o) => o.id === glisse.id);
-      if (!orig || !o) return;
-      if (o.t === "trait") {
-        o.pts = orig.pts.map((p) => ({ x: arrondi(p.x + dx), y: arrondi(p.y + dy) }));
-      } else {
-        o.x = arrondi(orig.x + dx);
-        o.y = arrondi(orig.y + dy);
-      }
-      const g = svg.querySelector(`[data-id="${o.id}"]`);
-      if (g) {
-        // remplacer l'élément seul, sans redessiner la glace
-        const t = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        t.innerHTML = "";
-        const wrap = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        wrap.innerHTML = contenu({ vue: schema.vue, objets: [o] }, UID);
-        const neuf = wrap.querySelector(".obj");
-        if (neuf) {
-          neuf.classList.add("sel");
-          g.replaceWith(neuf);
-        }
+      const origines = glisse.avant.objets.filter((o) => glisse.ids.includes(o.id));
+      ({ dx, dy } = bornerDeplacement(origines, dx, dy));
+      for (const orig of origines) {
+        const i = schema.objets.findIndex((o) => o.id === orig.id);
+        if (i < 0) continue;
+        schema.objets[i] = deplacerObjet(orig, dx, dy);
+        repeindreObjet(schema.objets[i]);
       }
     }
   });
 
   function finir(e) {
+    pointeurs.delete(e.pointerId);
+    if (pince || apresPince) {
+      if (pointeurs.size < 2) pince = null;
+      if (pointeurs.size === 0) apresPince = false;
+      return;
+    }
+    if (pano) {
+      pano = null;
+      return;
+    }
+    if (appui) {
+      const a = appui;
+      appui = null;
+      if (e.type === "pointerup") poser(a.pt);
+      return;
+    }
     if (trace) {
       trace.el.remove();
       const pts = simplifier(trace.pts, 3);
@@ -399,9 +693,21 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
         const avant = clone(schema);
         const o = { id: nouvelId("o"), t: "trait", style: t.style, pts, couleur };
         schema.objets.push(o);
-        selection = o.id;
+        sel = [o.id];
         commettre(avant);
       }
+      return;
+    }
+    if (lasso) {
+      const l = lasso;
+      lasso = null;
+      l.el.remove();
+      const r = { x1: l.depart.x, y1: l.depart.y, x2: l.fin.x, y2: l.fin.y };
+      const petit = Math.abs(r.x2 - r.x1) < 3 && Math.abs(r.y2 - r.y1) < 3;
+      // un clic dans le vide désélectionne ; un lasso prend ce qu'il entoure
+      const pris = petit ? [] : schema.objets.filter((o) => dansRectangle(o, r)).map((o) => o.id);
+      sel = l.ajout ? [...new Set([...l.base, ...pris])] : pris;
+      rendre();
       return;
     }
     if (glisse) {
@@ -414,6 +720,60 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   svg.addEventListener("pointerup", finir);
   svg.addEventListener("pointercancel", finir);
 
+  /* ── Groupe : dupliquer, copier, coller, disposer ──────────── */
+
+  function dupliquer() {
+    const pris = objetsSel();
+    if (!pris.length) return;
+    const avant = clone(schema);
+    const neufs = copies(pris, 12);
+    schema.objets.push(...neufs);
+    sel = neufs.map((o) => o.id);
+    commettre(avant);
+  }
+
+  function copier() {
+    const pris = objetsSel();
+    if (!pris.length) return false;
+    pressePapier = clone(pris);
+    collages = 0;
+    return true;
+  }
+
+  function coller() {
+    if (!pressePapier || !pressePapier.length) return;
+    collages += 1;
+    const avant = clone(schema);
+    const neufs = copies(pressePapier, 12 * collages);
+    schema.objets.push(...neufs);
+    sel = neufs.map((o) => o.id);
+    outil = "sel";
+    commettre(avant);
+  }
+
+  function disposer(fn) {
+    const avant = clone(schema);
+    schema.objets = fn(schema.objets);
+    commettre(avant);
+  }
+
+  /* Les flèches poussent la sélection d'une demi-unité (Maj : de dix).
+     Une rafale de flèches ne fait qu'un pas dans l'historique. */
+  function pousser(dx, dy) {
+    const pris = objetsSel();
+    if (!pris.length) return;
+    ({ dx, dy } = bornerDeplacement(pris, dx, dy));
+    const maintenant = Date.now();
+    const avant = clone(schema);
+    schema.objets = schema.objets.map((o) => (sel.includes(o.id) ? deplacerObjet(o, dx, dy) : o));
+    if (maintenant - dernierePousse > 800) commettre(avant);
+    else {
+      rendre();
+      onChange && onChange(clone(schema));
+    }
+    dernierePousse = maintenant;
+  }
+
   /* ── Barre d'outils ────────────────────────────────────────── */
 
   outilsEl.addEventListener("click", (e) => {
@@ -421,16 +781,16 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (!b) return;
     if (b.dataset.outil) {
       outil = b.dataset.outil;
-      if (outil !== "sel") selection = null;
+      if (outil !== "sel") sel = [];
       rendre();
       return;
     }
     if (b.dataset.couleur) {
       couleur = b.dataset.couleur;
-      const o = objetSel();
-      if (o && o.t !== "palet" && o.t !== "cage") {
+      const pris = objetsSel().filter(coloriable);
+      if (pris.length) {
         const avant = clone(schema);
-        o.couleur = couleur;
+        for (const o of pris) o.couleur = couleur;
         commettre(avant);
       } else peindreOutils();
       return;
@@ -452,7 +812,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       // et « Annuler » (Ctrl+Z) ramène le schéma intact.
       const avant = clone(schema);
       schema.objets = [];
-      selection = null;
+      sel = [];
       commettre(avant);
     }
   });
@@ -462,6 +822,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   vueEl.addEventListener("change", () => {
     const avant = clone(schema);
     schema.vue = vueEl.value;
+    vueZoom = cadreZoom(schema.vue, 1);
     commettre(avant);
   });
 
@@ -469,16 +830,17 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
 
   propsEl.addEventListener("click", (e) => {
     const b = e.target.closest("button");
-    if (!b) return;
-    const o = objetSel();
-    if (!o) return;
-    if (b.dataset.act === "supprimer") {
-      supprimerSelection();
-      return;
-    }
+    if (!b || !sel.length) return;
+    const act = b.dataset.act;
+    if (act === "supprimer") return supprimerSelection();
+    if (act === "dupliquer") return dupliquer();
+    if (act === "aligner-ligne") return disposer((obj) => aligner(obj, sel, "ligne"));
+    if (act === "aligner-colonne") return disposer((obj) => aligner(obj, sel, "colonne"));
+    if (act === "repartir") return disposer((obj) => repartir(obj, sel));
     if (b.dataset.prop) {
       const avant = clone(schema);
-      o[b.dataset.prop] = b.dataset.val;
+      const cibles = b.dataset.prop === "couleur" ? objetsSel().filter(coloriable) : [objetSel()].filter(Boolean);
+      for (const o of cibles) o[b.dataset.prop] = b.dataset.val;
       if (b.dataset.prop === "couleur") couleur = b.dataset.val;
       commettre(avant);
     }
@@ -491,16 +853,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (!o || !c.name) return;
     if (!avantSaisie) avantSaisie = clone(schema);
     o[c.name] = c.value;
-    const g = svg.querySelector(`[data-id="${o.id}"]`);
-    if (g) {
-      const wrap = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      wrap.innerHTML = contenu({ vue: schema.vue, objets: [o] }, UID);
-      const neuf = wrap.querySelector(".obj");
-      if (neuf) {
-        neuf.classList.add("sel");
-        g.replaceWith(neuf);
-      }
-    }
+    repeindreObjet(o);
     if (c.tagName === "SELECT") {
       commettre(avantSaisie);
       avantSaisie = null;
@@ -515,38 +868,84 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   });
 
   function supprimerSelection() {
-    const o = objetSel();
-    if (!o) return;
+    if (!sel.length) return;
     const avant = clone(schema);
-    schema.objets = schema.objets.filter((x) => x.id !== o.id);
-    selection = null;
+    schema.objets = schema.objets.filter((x) => !sel.includes(x.id));
+    sel = [];
     commettre(avant);
   }
 
   /* ── Clavier ───────────────────────────────────────────────── */
 
+  // les raccourcis qui ont un sens ailleurs dans la page (Ctrl+A,
+  // Ctrl+C, les flèches qui font défiler) ne sont pris que si le
+  // dernier geste a eu lieu dans l'éditeur
+  function surAppui(e) {
+    ici = conteneur.contains(e.target);
+  }
+  document.addEventListener("pointerdown", surAppui, true);
+
   function surTouche(e) {
     const t = e.target;
+    // Espace ne sert au déplacement de la vue que si rien n'a le focus
+    // — sur un bouton de la barre, Espace doit rester « appuyer »
+    const libre = !t || t === document.body || t === svg;
+    if (e.key === " " && !e.repeat) espace = libre && ici;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     if (!document.body.contains(conteneur)) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+    if (mod && k === "z") {
       e.preventDefault();
       e.shiftKey ? retablir() : annuler();
-    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+    } else if (mod && k === "y") {
       e.preventDefault();
       retablir();
     } else if (e.key === "Delete" || e.key === "Backspace") {
-      if (selection) {
+      if (sel.length) {
         e.preventDefault();
         supprimerSelection();
       }
     } else if (e.key === "Escape") {
       outil = "sel";
-      selection = null;
+      sel = [];
       rendre();
+    } else if (!ici) {
+      return;
+    } else if (e.key === " " && libre) {
+      e.preventDefault(); // pas de défilement pendant Espace+glisser
+    } else if (mod && k === "a") {
+      e.preventDefault();
+      outil = "sel";
+      sel = schema.objets.map((o) => o.id);
+      rendre();
+    } else if (mod && k === "d") {
+      e.preventDefault();
+      dupliquer();
+    } else if (mod && k === "c") {
+      if (copier()) e.preventDefault();
+    } else if (mod && k === "x") {
+      if (copier()) {
+        e.preventDefault();
+        supprimerSelection();
+      }
+    } else if (mod && k === "v") {
+      if (pressePapier) {
+        e.preventDefault();
+        coller();
+      }
+    } else if (sel.length && e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      const pas = e.shiftKey ? 10 : 0.5;
+      const d = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[e.key];
+      if (d) pousser(d[0], d[1]);
     }
   }
+  function surRelache(e) {
+    if (e.key === " ") espace = false;
+  }
   document.addEventListener("keydown", surTouche);
+  document.addEventListener("keyup", surRelache);
 
   rendre();
 
@@ -554,6 +953,8 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     schema: () => clone(schema),
     detruire() {
       document.removeEventListener("keydown", surTouche);
+      document.removeEventListener("keyup", surRelache);
+      document.removeEventListener("pointerdown", surAppui, true);
     },
   };
 }

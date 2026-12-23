@@ -25,6 +25,7 @@ import { filtrer } from "./widgets/communs.js";
 import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
 import { estFaite, formaterCourt } from "./core/analyse.js";
+import { aligner, repartir, bornerDeplacement, dansRectangle, copies, cadreZoom } from "./widgets/editeur.js";
 import { proposerDeroule } from "./core/brouillon.js";
 import { Navigation, lireRoute } from "./core/navigation.js";
 import { Store } from "./core/store.js";
@@ -286,6 +287,30 @@ function verifierDatesCourtes() {
   const ici = formaterCourt(`${an}-12-16`);
   const ailleurs = formaterCourt(`${an - 1}-01-05`);
   dire(ici === "16 déc." && ailleurs === `5 janv. ${an - 1}` && formaterCourt("") === "", "Une date courte se lit « 16 déc. », l'année seulement si elle diffère", `${ici} · ${ailleurs}`);
+}
+
+/* L'éditeur : ce qu'on fait d'un groupe d'objets. */
+function verifierEditeur() {
+  groupe("Éditeur");
+  const objs = [
+    { id: "a", t: "cone", x: 100, y: 100 },
+    { id: "b", t: "cone", x: 150, y: 110 },
+    { id: "c", t: "cone", x: 260, y: 96 },
+    { id: "t", t: "trait", style: "patinage", pts: [{ x: 10, y: 10 }, { x: 30, y: 30 }] },
+  ];
+  const ligne = aligner(objs, ["a", "b", "c"], "ligne");
+  const ys = ligne.slice(0, 3).map((o) => o.y);
+  dire(ys.every((y) => y === ys[0]) && ligne[3] === objs[3], "Aligner en ligne donne la même hauteur aux seuls objets choisis", ys.join(" / "));
+  const rep = repartir(objs, ["a", "b", "c"]);
+  dire(rep[0].x === 100 && rep[1].x === 180 && rep[2].x === 260, "Répartir garde les extrêmes et égalise les écarts", rep.slice(0, 3).map((o) => o.x).join(" / "));
+  const b = bornerDeplacement(objs, -50, 0);
+  dire(b.dx === -10, "Un groupe poussé contre la bande s'arrête d'un bloc, sans se tasser", `dx ${b.dx}`);
+  const pris = objs.filter((o) => dansRectangle(o, { x1: 0, y1: 0, x2: 120, y2: 120 })).map((o) => o.id);
+  dire(pris.join() === "a,t", "Le lasso prend les objets dont le centre est dedans", pris.join());
+  const cs = copies([objs[0]], 12);
+  dire(cs[0].id !== "a" && cs[0].x === 112 && objs[0].x === 100, "Une copie a son identifiant, se décale et laisse l'original", `${cs[0].id} ${cs[0].x}`);
+  const z = cadreZoom("entiere", 2, 500, -20);
+  dire(z.w === 300 && z.h === 150 && z.x === 300 && z.y === 0, "Le zoom ne montre jamais au-delà de la glace", `${z.x} ${z.y} ${z.w} ${z.h}`);
 }
 
 /* ── D'où l'on vient ──────────────────────────────────────────
@@ -764,6 +789,7 @@ export async function lancer(conteneur, resume) {
   verifierNavigation();
   verifierBibliotheque();
   verifierDatesCourtes();
+  verifierEditeur();
   verifierRecherche();
   await verifierCoque();
   await verifierDistant();

@@ -31,7 +31,10 @@ Le patron vient de [GNomon](https://github.com/tbzt/GNomon) et de [ShadowHerds](
                    js/widgets/bilan.js      DÉBRIEFER : son propre écran, atteint par la fin de la séance
                    js/widgets/impression.js la feuille posée en HTML (elle s'imprime)
                    js/widgets/feuillepdf.js la MÊME feuille posée en PDF (schémas rendus en JPEG via canvas)
-2. Composants      js/widgets/editeur.js    l'éditeur de schéma (outils, gestes, historique)
+2. Composants      js/widgets/editeur.js    l'éditeur de schéma (outils, gestes, historique,
+                                            sélection multiple, presse-papiers, zoom ;
+                                            sa géométrie — aligner, répartir, borner,
+                                            lasso, cadreZoom — est pure et éprouvée)
                    js/widgets/patinoire.js  le rendu SVG : la glace et les objets
                    js/widgets/communs.js    pastilles, filtres, vignettes partagés
                    js/widgets/dialogue.js   une boîte de choix modale

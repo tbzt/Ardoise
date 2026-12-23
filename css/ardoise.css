@@ -1126,6 +1126,7 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   color: var(--accent-ink);
 }
 .editeur .cadre {
+  position: relative;
   background: var(--panel);
   border: 1px solid var(--rule);
   border-radius: var(--rayon);
@@ -1135,6 +1136,120 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   color: var(--ink-faint);
   font-size: var(--t-mention);
   margin: 0;
+}
+/* l'aide qui correspond à la main qu'on a : souris ou doigt */
+.editeur .aide-doigt {
+  display: none;
+}
+@media (pointer: coarse) {
+  .editeur .aide-doigt {
+    display: block;
+  }
+  .editeur .aide-souris {
+    display: none;
+  }
+}
+/* le lasso de la sélection multiple */
+svg.patinoire .lasso {
+  fill: rgba(21, 101, 192, 0.08);
+  stroke: #1565c0;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+/* Le zoom, sous la glace et à droite : posé dessus, il cachait les
+   joueurs du coin au moment même où l'on zoomait pour les voir. */
+.editeur .zoom {
+  display: flex;
+  gap: 1px;
+  width: max-content;
+  margin: var(--e1) 0 0 auto;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  border-radius: var(--rayon-petit);
+  overflow: hidden;
+}
+.editeur .zoom button {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 0;
+  background: var(--ground);
+  justify-content: center;
+  font-family: var(--chiffres);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-second);
+}
+.editeur .zoom button:disabled {
+  color: var(--ink-faint);
+}
+.editeur .zoom .taux {
+  min-width: 48px;
+}
+/* à 100 %, seul « + » a un sens */
+.editeur:not(.zoome) .zoom [data-zoom="moins"],
+.editeur:not(.zoome) .zoom .taux {
+  display: none;
+}
+.editeur .g-histoire .signe {
+  display: none;
+}
+/* AU TÉLÉPHONE, la barre d'outils prenait 330 px pour une glace de
+   180 : chaque famille d'outils tient désormais sur UNE ligne qui
+   défile du doigt, l'historique passe en flèches, et la glace remonte
+   sous le pouce. */
+@media (max-width: 640px) {
+  .editeur .outils {
+    gap: var(--e1) var(--e2);
+  }
+  .editeur .vue {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .editeur .g-poser,
+  .editeur .g-tracer {
+    order: 2;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .editeur .g-poser::-webkit-scrollbar,
+  .editeur .g-tracer::-webkit-scrollbar {
+    display: none;
+  }
+  .editeur .g-poser button,
+  .editeur .g-tracer button {
+    flex: none;
+    min-height: 36px;
+  }
+  .editeur .outils .couleurs {
+    order: 3;
+  }
+  .editeur .outils > [data-act="legende"] {
+    order: 3;
+    margin-left: auto;
+  }
+  .editeur .g-histoire .signe {
+    display: inline;
+    font-size: var(--t-section);
+    line-height: 1;
+  }
+  .editeur .g-histoire .mot {
+    display: none;
+  }
+  .editeur .outils > .effacer {
+    order: 3;
+  }
+  .editeur .cadre {
+    padding: 2px;
+  }
+  .editeur .props .spacer {
+    display: none;
+  }
 }
 
 /* ── La fiche ───────────────────────────────────────────────── */
