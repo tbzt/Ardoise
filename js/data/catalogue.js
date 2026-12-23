@@ -1194,7 +1194,7 @@ export function exercicesDeBase() {
         "Deux attaquants partent de la ligne bleue, un défenseur les attend au haut des cercles, le gardien en cage. Les attaquants montent, se font une passe ou deux, et concluent : tir, ou passe pour le tir du partenaire. Le défenseur essaie de couper la passe, sans charge.\n\nOn tourne : le défenseur devient attaquant, un attaquant devient défenseur.",
       points_cles: ["Le porteur attaque le défenseur, il ne l'attend pas", "Le partenaire reste à hauteur, palette au sol, sur l'autre côté", "Si le défenseur vient sur moi, je passe ; s'il reste, je tire"],
       materiel: "20 palets",
-      variantes: "Trois contre deux. Le défenseur part deux mètres en retard.",
+      variantes: "Trois contre deux. Le défenseur part deux mètres en retard. Côté défenseur : il prend le porteur seulement s'il est seul à pouvoir tirer ; sinon il reste entre les deux, et dès que l'autre attaquant file au poteau, il le suit des yeux et met sa palette dans la passe.",
       schema: {
         vue: "moitie",
         objets: [
@@ -3274,7 +3274,7 @@ export function exercicesDeBase() {
       points_cles: ["Attaquant : de la vitesse et une décision — feinte ou tir", "Défenseur : reculer à la vitesse de l'attaquant, crosse au sol dans la ligne du palet", "Pas de charge, jamais"],
       corrections: ["Le défenseur se jette → attendre que l'attaquant se décide", "L'attaquant ralentit devant le défenseur → garder la vitesse, aller à l'extérieur"],
       materiel: "20 palets",
-      variantes: "Le défenseur part avec deux mètres de retard. Un contre un puis le défenseur contre-attaque sur l'autre cage.",
+      variantes: "Le défenseur part avec deux mètres de retard. Un contre un puis le défenseur contre-attaque sur l'autre cage. Le défenseur sans crosse : il tient l'écart avec ses patins et son placement, pas avec sa palette.",
       schema: {
         vue: "moitie",
         objets: [
@@ -4822,7 +4822,7 @@ export function exercicesDeBase() {
         "Le coach envoie le palet dans le coin. L'attaquant part dessus et attaque la cage soit par en haut (il contourne par la ligne de but), soit par en bas (il remonte devant la cage) — il choisit. Le défenseur part du haut du cercle en marche arrière, contrôle l'écart, et doit rester entre l'attaquant et la cage jusqu'au bout.\n\nLe duel se termine sur un tir, une récupération ou un palet sorti.",
       points_cles: ["Attaquant : décider vite, haut ou bas, et s'y engager", "Défenseur : rester D-side, palette à palette, sans se jeter sur le palet", "Le duel se termine au tir ou à la récupération, pas avant"],
       materiel: "Palets\nUn plot pour marquer le départ du défenseur",
-      variantes: "Avec gardien en cage. Le défenseur part avec un temps de retard pour équilibrer. Même chose de l'autre coin.",
+      variantes: "Avec gardien en cage. Le défenseur part avec un temps de retard pour équilibrer. Même chose de l'autre coin. Avec ou sans écart : le coach envoie le palet près du défenseur, qui ferme tout de suite et bloque l'attaquant contre la bande, crosse sur le palet ; ou loin de lui, et il ferme en angle, sans se précipiter.",
       schema: {
         vue: "moitie",
         objets: [
@@ -5027,7 +5027,7 @@ export function exercicesDeBase() {
       ],
       materiel: "4 plots\n1 palet par duo\nChasubles",
       variantes:
-        "Deux contre deux : chacun son joueur, et on annonce qui on prend. Avec cage et gardien. L'attaquant a le droit de s'arrêter net — c'est là que le défenseur se fait prendre.",
+        "Deux contre deux : chacun son joueur, et on annonce qui on prend. Avec cage et gardien. L'attaquant a le droit de s'arrêter net — c'est là que le défenseur se fait prendre. En miroir : l'attaquant patine en avant, le défenseur en arrière face à lui, à deux ou trois mètres ; au sifflet l'attaquant repart vers sa ligne, le défenseur pivote et le suit, puis se retourne quand l'attaquant revient.",
       schema: {
         vue: "moitie",
         objets: [
@@ -5212,7 +5212,7 @@ export function exercicesDeBase() {
       points_cles: ["On couvre un espace, pas un maillot qui court partout", "Le palet derrière la cage : les deux défenseurs échangent de côté sans sortir de la boîte", "Jamais deux joueurs sur le même porteur pendant qu'un adversaire est seul devant le gardien"],
       corrections: ["La boîte s'étire vers le palet et laisse l'enclave vide → celui qui n'y va pas resserre vers le centre, pas vers le coin", "Deux joueurs suivent le même adversaire → rappeler : on échange l'homme, pas la course"],
       materiel: "Chasubles\n10 palets",
-      variantes: "Cinq contre quatre pour que l'attaque trouve le joueur libre. Avec un gardien qui annonce le côté fort.",
+      variantes: "Cinq contre quatre pour que l'attaque trouve le joueur libre. Avec un gardien qui annonce le côté fort. Défenseurs la crosse tenue d'une main : ils ne peuvent plus piquer le palet, ils doivent être à leur place ; puis crosse normale.",
       schema: {
         vue: "moitie",
         objets: [

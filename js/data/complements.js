@@ -2061,5 +2061,222 @@ export function exercicesComplementaires({ ex, J, P, K, T, CG, L, objet }) {
         ],
       },
     }),
+    /* ── Défendre à plusieurs, loin du palet (24 décembre) ────────── */
+
+    ex({
+      id: "cat_presser_et_couvrir",
+      forme: "vagues",
+      nom: "Défendre à deux : celui qui presse, celui qui couvre",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Ne jamais aller à deux sur le porteur : l'un presse, l'autre couvre, et les rôles s'échangent à chaque passe.",
+      description:
+        "Dans un coin de la zone, deux attaquants, deux défenseurs et le gardien. Première série, au pas : les attaquants se passent le palet entre la bande et le bas du cercle, sans chercher à passer. Le défenseur le plus proche du porteur presse, crosse sur le palet, sans charge. L'autre se tient une longueur de crosse derrière lui, du côté de la cage, crosse au sol.\n\nÀ chaque passe, les rôles s'échangent : celui qui couvrait part presser le nouveau porteur, celui qui pressait recule en ligne droite vers la cage et devient le couvreur. Deuxième série, en jeu : vingt secondes, les attaquants cherchent à tirer, les défenseurs gagnent s'ils sortent le palet au-dessus du haut du cercle. Puis deux nouveaux attaquants et deux nouveaux défenseurs.",
+      points_cles: ["Le presseur annonce « j'ai le porteur », le couvreur « je suis derrière »", "Couvreur : une longueur de crosse derrière, côté cage, jamais à la hauteur de son partenaire", "Changer de rôle en ligne droite, pas en arc"],
+      corrections: ["Les deux vont au porteur → un seul presse, l'autre s'arrête une crosse derrière", "Le couvreur se colle au presseur → il garde l'espace d'une crosse, pour reprendre le porteur s'il passe", "L'ancien presseur suit la passe des yeux et des patins → il recule vers la cage"],
+      materiel: "10 palets\nChasubles",
+      variantes: "Plus simple : les attaquants restent sur place et se passent le palet à l'arrêt. Plus dur : un troisième attaquant attend au poteau opposé ; les défenseurs décident ensemble quand le lâcher.",
+      schema: {
+        vue: "moitie",
+        nomPhase: "L'un presse, l'autre couvre",
+        objets: [
+          J(54, 150, "G"), J(66, 272), P(74, 278), J(132, 252),
+          J(86, 256, "O", "P", "bleu"), J(84, 222, "O", "C", "bleu"),
+          L("passe", [[80, 276], [124, 256]], "rouge"),
+          T(120, 128, "P presse le porteur.\nC couvre, une crosse\nderrière, côté cage.", "noir", "petit"),
+        ],
+        suite: [
+          {
+            nom: "La passe : on échange",
+            objets: [
+              J(54, 150, "G"), J(66, 272), J(132, 252), P(126, 258),
+              J(114, 240, "O", "P", "bleu"), J(94, 212, "O", "C", "bleu"),
+              L("patin", [[86, 224], [110, 238]], "bleu"), L("patin", [[86, 254], [92, 218]], "bleu"),
+              T(120, 128, "Celui qui couvrait\npresse ; l'autre\nrecule, tout droit.", "noir", "petit"),
+            ],
+          },
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_glisser_vers_le_troisieme",
+      forme: "vagues",
+      nom: "Devant la cage : glisser vers le troisième attaquant",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Défendre loin du palet : se décaler à mi-chemin vers l'attaquant libre sans abandonner l'enclave.",
+      description:
+        "Trois attaquants, trois défenseurs, le gardien. Deux contre deux dans un coin, comme dans « Défendre à deux » ; le troisième attaquant se promène sans palet dans le haut de l'enclave et vers le poteau opposé. Le troisième défenseur garde le devant de la cage.\n\nIl ne suit pas le troisième attaquant : il se décale à mi-chemin vers lui, assez près pour couper une passe, assez près de la cage pour aider dans le coin. Quand l'attaquant bouge, il bouge. Première série au pas, les attaquants du coin se passent le palet sans attaquer ; deuxième série en jeu, vingt secondes, le palet peut sortir du coin vers le troisième. Les défenseurs gagnent s'ils sortent le palet au-dessus du haut du cercle.",
+      points_cles: ["À mi-chemin : ni collé à l'attaquant, ni planté devant le gardien", "La tête tourne : le palet, son joueur, le palet", "On ne quitte l'enclave que si un partenaire l'a reprise"],
+      corrections: ["Il colle le troisième attaquant → il revient à mi-chemin, l'enclave d'abord", "Il ne regarde que le coin → un coup d'œil derrière lui toutes les deux secondes", "Le palet sort du coin et il reste figé → il se décale avec la passe, crosse dans la ligne"],
+      materiel: "10 palets\nChasubles",
+      variantes: "Plus simple : le troisième attaquant reste immobile, le coach le déplace d'un geste. Plus dur : le troisième attaquant peut entrer dans le coin et créer un trois contre deux ; le défenseur devant la cage annonce s'il le suit.",
+      schema: {
+        vue: "moitie",
+        nomPhase: "Le palet au coin",
+        objets: [
+          J(54, 150, "G"), J(66, 272), P(74, 278), J(132, 252),
+          J(86, 256, "O", "", "bleu"), J(84, 222, "O", "", "bleu"),
+          J(150, 110, "X", "3"), J(86, 136, "O", "D", "bleu"),
+          L("patin", [[72, 152], [86, 138]], "bleu"),
+          T(125, 158, "D se décale à\nmi-chemin vers 3,\nsans quitter\nl'enclave", "noir", "petit"),
+        ],
+        suite: [
+          {
+            nom: "Le troisième file au poteau",
+            objets: [
+              J(54, 150, "G"), J(66, 272), P(74, 278), J(132, 252),
+              J(86, 256, "O", "", "bleu"), J(84, 222, "O", "", "bleu"),
+              J(66, 104, "X", "3"), J(70, 128, "O", "D", "bleu"),
+              L("patin", [[146, 112], [96, 96], [70, 102]]), L("patin", [[86, 136], [72, 130]], "bleu"),
+              L("libre", [[80, 272], [70, 112]], "orange"),
+              T(125, 158, "D reste entre 3\net la cage, crosse\ndans la passe", "noir", "petit"),
+            ],
+          },
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_marquer_a_l_ombre",
+      forme: "groupes3",
+      nom: "Marquer à l'ombre : chacun son joueur, pas le palet",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Suivre son joueur et couper les passes plutôt que courir après le palet.",
+      description:
+        "Une zone, trois contre trois, sans tir : la cage de la zone ne sert que de repère. L'équipe qui a le palet essaie de le garder trente secondes en se faisant des passes. Chaque défenseur a son joueur, annoncé au départ, et le suit comme son ombre : toujours entre lui et la cage de la zone, à deux ou trois mètres loin de la cage et de plus en plus près en s'en approchant, collé dans l'enclave, la crosse tenue d'une main et la palette au sol dans la ligne de passe.\n\nPremière manche : les défenseurs n'ont pas le droit de prendre le palet au porteur, seulement de couper une passe. Une passe touchée vaut un point. Deuxième manche : on joue le palet normalement, sans charge ; l'équipe qui le récupère le garde à son tour. On change de rôle à chaque manche. Au Québec, ce rôle porte un nom : le surveillant, celui qui marque le non-porteur.",
+      points_cles: ["Entre son joueur et la cage, jamais derrière lui", "Palette au sol, du côté où la passe va arriver", "Quand son joueur s'arrête, on s'arrête aussi : on garde la distance"],
+      corrections: ["Les trois défenseurs regardent le palet → chacun regarde son joueur, le palet du coin de l'œil", "Il se jette sur une passe et laisse son joueur → il coupe seulement si la passe passe à portée de crosse", "Il se fait semer dans un virage → croisés, et l'on garde l'intérieur"],
+      materiel: "6 palets\nChasubles\n4 plots pour borner la zone si besoin",
+      variantes: "Plus simple : deux contre deux, et le porteur ne peut pas bouger. Plus dur : on ajoute les deux cages ; marquer exige trois passes de suite.",
+      schema: {
+        vue: "moitie",
+        nomPhase: "Chacun son ombre",
+        objets: [
+          J(180, 70), P(188, 76), J(200, 220), J(110, 180),
+          J(160, 82, "O", "", "bleu"), J(178, 210, "O", "", "bleu"), J(92, 172, "O", "", "bleu"),
+          L("libre", [[190, 82], [200, 212]], "orange"), L("libre", [[184, 80], [114, 176]], "orange"),
+          T(56, 252, "Entre son joueur\net la cage", "bleu", "petit"),
+        ],
+        suite: [
+          {
+            nom: "Couper la passe",
+            objets: [
+                  J(180, 70), J(200, 220), P(194, 160), J(110, 180),
+              J(160, 82, "O", "", "bleu"), J(192, 166, "O", "", "bleu"), J(92, 172, "O", "", "bleu"),
+              L("passe", [[186, 80], [194, 156]], "rouge"), L("patin", [[178, 210], [190, 172]], "bleu"),
+              T(56, 252, "Passe touchée :\nun point", "bleu", "petit"),
+            ],
+          },
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_defenseur_dirige_le_repli",
+      forme: "vagues",
+      nom: "Deux contre un : le défenseur dirige celui qui revient",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Transformer un deux contre un en deux contre deux : celui qui voit le jeu de face dit à celui qui revient qui prendre.",
+      description:
+        "Deux attaquants partent de la ligne rouge avec un palet, un défenseur les attend à sa ligne bleue, le gardien en cage. Un troisième joueur, le revenant, part en même temps qu'eux mais depuis la bleue opposée : il a quelques mètres de retard.\n\nLe défenseur recule et parle : « prends le porteur » ou « prends le deuxième », à voix haute, dès qu'il voit le revenant arriver. Le revenant prend celui qu'on lui a donné, le défenseur l'autre. L'action va jusqu'au tir ou jusqu'à la récupération du palet. Ensuite, trois contre deux avec un revenant : les deux défenseurs se mettent d'accord, l'un des deux parle.",
+      points_cles: ["Le défenseur parle tôt et fort, avant la bleue", "Le revenant revient par le milieu et ne quitte plus le joueur qu'on lui a donné", "Tant que le revenant n'est pas là, le défenseur protège la cage, il ne va pas au porteur"],
+      corrections: ["Le défenseur ne dit rien → un mot imposé, « porteur » ou « deuxième »", "Le revenant fonce sur le palet → il prend celui qu'on lui a annoncé, même sans palet", "Le défenseur sort sur le porteur trop tôt → il attend d'entendre le revenant arriver"],
+      materiel: "15 palets",
+      variantes: "Plus simple : le revenant part en même temps que les attaquants, sans retard. Plus dur : le revenant part plus loin ; le défenseur doit tenir seul plus longtemps et choisir au dernier moment.",
+      schema: {
+        vue: "entiere",
+        nomPhase: "Le défenseur parle",
+        objets: [
+          J(54, 150, "G"), J(296, 100), P(304, 106), J(296, 205),
+          J(220, 150, "O", "D", "bleu"), J(372, 150, "O", "R", "bleu"),
+          L("conduite", [[296, 106], [220, 100], [150, 110]]), L("patin", [[296, 205], [220, 205], [150, 190]]),
+          L("arriere", [[214, 150], [150, 150]], "bleu"), L("patin", [[364, 150], [300, 152], [230, 160]], "bleu"),
+          T(160, 40, "« Prends le deuxième ! »", "bleu", "moyen"),
+        ],
+        suite: [
+          {
+            nom: "Chacun le sien",
+            objets: [
+              J(54, 150, "G"), J(120, 112), P(114, 118), J(118, 196),
+              J(104, 130, "O", "D", "bleu"), J(130, 182, "O", "R", "bleu"),
+              L("patin", [[190, 170], [150, 178], [132, 180]], "bleu"),
+              T(160, 40, "D sur le porteur, R sur le deuxième", "noir", "petit"),
+            ],
+          },
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_echec_avant_a_deux",
+      forme: "vagues",
+      nom: "Échec avant à deux : le premier coupe la glace en deux",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Presser la relance à deux, avec un plan : le premier pousse le porteur vers une bande, le second ferme cette bande.",
+      description:
+        "Deux relanceurs défendent la cage avec le gardien. Le coach envoie le palet dans un coin. Les relanceurs le récupèrent et veulent sortir de la zone avec le palet, par une passe ou en patinant. Deux joueurs d'échec avant partent de la ligne bleue dès que le palet est envoyé.\n\nLe premier arrive sur le porteur en courbe, de l'intérieur vers l'extérieur : il lui enlève le retour derrière la cage et le milieu, et le pousse vers une bande. Le second lit le côté choisi et ferme cette bande, un peu plus haut, sur la passe ou sur le porteur. Sans charge : on joue le palet et la crosse. Dix secondes : palet repris ou bloqué en zone, l'échec avant gagne ; palet sorti, la relance gagne. Rotation des quatre rôles.",
+      points_cles: ["Le premier arrive en courbe, un peu derrière l'épaule du porteur : il doit pouvoir lire son numéro", "Sa crosse ferme le milieu ; son corps ferme le retour derrière la cage", "Le second ne suit pas le premier : il attend plus haut, du côté où le porteur est poussé"],
+      corrections: ["Le premier arrive tout droit et se fait contourner → courbe large, il ralentit avant le contact", "Les deux vont au palet → le second s'arrête à hauteur du point de mise au jeu", "Le premier laisse le milieu ouvert → crosse au sol côté intérieur"],
+      materiel: "15 palets\nChasubles",
+      variantes: "Plus simple : un seul relanceur, le second joueur d'échec avant reste au haut du cercle. Plus dur : un troisième relanceur au centre ; le premier joueur d'échec avant revient le couvrir dès que le second a pris la bande.",
+      schema: {
+        vue: "moitie",
+        nomPhase: "Le premier pousse vers la bande",
+        objets: [
+          J(54, 150, "G"), J(36, 214), P(42, 220), J(94, 100),
+          J(118, 220, "O", "1", "bleu"), J(200, 250, "O", "2", "bleu"),
+          L("patin", [[210, 170], [150, 200], [120, 216]], "bleu"), L("conduite", [[42, 222], [62, 262]]),
+          T(120, 125, "1 arrive en courbe :\nni retour derrière\nla cage, ni milieu", "noir", "petit"),
+        ],
+        suite: [
+          {
+            nom: "Le second ferme la bande",
+            objets: [
+              J(54, 150, "G"), J(72, 268), P(78, 274), J(94, 100),
+              J(88, 250, "O", "1", "bleu"), J(150, 272, "O", "2", "bleu"),
+              L("patin", [[200, 250], [170, 266], [156, 270]], "bleu"), L("libre", [[82, 270], [150, 280]], "orange"),
+              T(120, 125, "2 ferme la bande,\nplus haut, sur la\npasse ou le porteur", "noir", "petit"),
+            ],
+          },
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_revenir_par_le_milieu",
+      forme: "vagues",
+      nom: "Revenir par le milieu après le tir",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Passer de l'attaque au repli sans attendre : cinq poussées, par le milieu, crosse au sol.",
+      description:
+        "Une file à chaque bout, en diagonale. Le premier de la file A descend le long de la bande avec un palet et tire sur la cage d'en face. Au moment où il tire, le premier de la file B part en sens inverse avec un palet et attaque l'autre cage.\n\nLe tireur se retourne aussitôt : cinq poussées fortes, puis il revient entre les points de mise au jeu de la zone neutre, par le milieu, crosse au sol. Il vient reprendre le porteur par derrière, du côté de la crosse, et ne touche que le palet. Le porteur va jusqu'au tir. Puis on inverse les files.",
+      points_cles: ["Pas de glisse après le tir : cinq poussées tout de suite", "Revenir par le milieu, entre les points, pas le long de la bande", "Reprendre le porteur côté crosse, palette sur le palet"],
+      corrections: ["Il regarde son tir avant de repartir → il se retourne dès que le palet est parti", "Il revient le long de la bande → il coupe vers le milieu dès la ligne bleue", "Il arrive dans le dos et pousse → il vise le palet, jamais les jambes"],
+      materiel: "20 palets",
+      variantes: "Plus simple : le porteur part une seconde après le tir. Plus dur : le porteur a un partenaire, et le revenant doit choisir qui prendre.",
+      schema: {
+        vue: "entiere",
+        nomPhase: "Tirer, puis revenir",
+        objets: [
+          J(54, 150, "G"), J(546, 150, "G", "", "bleu"),
+          J(380, 272, "X", "A"), J(220, 28, "X", "B"), P(232, 34),
+          L("conduite", [[388, 270], [500, 262]]), L("tir", [[500, 262], [552, 156]], "rouge"), L("patin", [[500, 262], [440, 220], [380, 160], [300, 150], [240, 150]], "bleu"),
+          L("conduite", [[232, 36], [160, 70], [110, 120]]),
+          T(300, 120, "Cinq poussées,\npar le milieu", "bleu", "petit"),
+        ],
+      },
+    }),
   ];
 }

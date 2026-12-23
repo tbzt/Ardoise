@@ -22,14 +22,14 @@ Lacunes relevées : défense (angle, écart, crosse), transitions et relances, e
 | Maniement | 25 | 3 | 28 |
 | Passes | 28 | 9 | 37 |
 | Tirs | 26 | 4 | 30 |
-| Jeu | 41 | 31 | 72 |
+| Jeu | 41 | 37 | 78 |
 | Gardien | 15 | 11 | 26 |
 | Retour au calme | 4 | 1 | 5 |
 
 | Niveau | Avant | Ajoutés | Total |
 |---|--:|--:|--:|
 | Débutant | 153 | 17 | 170 |
-| Intermédiaire | 39 | 41 | 80 |
+| Intermédiaire | 39 | 47 | 86 |
 | Tous | 3 | 9 | 12 |
 
 Les catégories n'ont pas été multipliées : défense, transitions et tactique collective sont rangées sous « Jeu » ou « Passes », le hors glace sous l'échauffement, le patinage ou le maniement, avec « Hors glace » en tête du nom.
@@ -44,6 +44,7 @@ Les catégories n'ont pas été multipliées : défense, transitions et tactique
 | 4 | Passes, maniement, tirs | 13 |
 | 5 | Appuis, coordination, échauffement, retour au calme | 10 |
 | 6 | Gardiens | 11 |
+| 7 | Défendre à plusieurs, loin du palet (24 décembre) | 6 |
 
 Bilan de sélection : 89 exercices notés, 22 écartés (14 doublons conceptuels, 1 pour intérêt pédagogique insuffisant, 7 pour sécurité, public ou matériel). Notes des retenus : de 81 à 91.
 
@@ -59,6 +60,6 @@ Bilan de sélection : 89 exercices notés, 22 écartés (14 doublons conceptuels
 ## Ce qui reste ouvert
 
 - **Aucune fiche n'a été essayée sur la glace.** Dosages et distances sont à ajuster.
-- Le retour au calme reste mince (5 fiches). Le jeu de puissance, l'infériorité numérique et l'échec avant organisé ne sont pas couverts.
+- Le retour au calme reste mince (5 fiches). Le jeu de puissance et l'infériorité numérique ne sont pas couverts ; l'échec avant n'a qu'une fiche, à deux.
 - Physique : hors glace d'introduction seulement, pas de préparation de saison.
-- Un appareil déjà installé ne reçoit les nouvelles fiches qu'avec « Réinstaller le catalogue » (menu ⋯), qui n'écrase pas les fiches retouchées.
+- Un appareil déjà installé reçoit les nouvelles fiches à l'ouverture suivante. Une fiche qu'il possède déjà n'est jamais réécrite : une correction ou une variante ajoutée à une fiche existante ne l'atteint pas.

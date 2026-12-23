@@ -106,3 +106,20 @@
 | 1c1 avec mise en échec | [HCH](sources.md#hch) | Sécurité, public ou matériel | mise en échec | 15·13·9·11·3·7 | 58 |
 | Plongeon (sweep) à plat ventre | [STK](sources.md#stk) | Sécurité, public ou matériel | risque de blessure pour des débutants | 11·9·13·10·3·6 | 52 |
 | Anneau de ringuette | [U12](sources.md#u12) | Sécurité, public ou matériel | matériel rare en France | 16·14·12·11·3·7 | 63 |
+
+## Second passage : défendre à plusieurs (24 décembre 2026)
+
+Le catalogue couvrait le duel (angle, côté défensif, crosse) mais pas ce qui se joue à deux ou trois loin du palet. Ces fiches n'ont pas reçu de note sur cent : le classement s'est fait par comparaison avec les 80 fiches « Jeu » existantes. Même lecture qu'au-dessus pour observé et déduit.
+
+| Fiche | Source | Exercice d'origine | Observé | Déduit |
+|---|---|---|---|---|
+| Défendre à deux : celui qui presse, celui qui couvre<br>`cat_presser_et_couvrir` | [HCT](sources.md#hct), [HQM](sources.md#hqm) | 2 vs 2 Hinge Rotation | presseur et soutien à une crosse, échange à chaque passe | série au pas puis en jeu, règle de victoire |
+| Devant la cage : glisser vers le troisième attaquant<br>`cat_glisser_vers_le_troisieme` | [HCT](sources.md#hct), [IIT](sources.md#iit) | 3 vs 3 Shade ; sagging | décalage à mi-chemin vers le troisième homme | deux séries, variantes |
+| Marquer à l'ombre<br>`cat_marquer_a_l_ombre` | [IIT](sources.md#iit), [HQM](sources.md#hqm), [HQC](sources.md#hqc) | Team Shadowing Two-on-Two | marquage individuel, lignes de passe coupées | crosse d'une main au lieu de retournée, point à la passe touchée |
+| Deux contre un : le défenseur dirige celui qui revient<br>`cat_defenseur_dirige_le_repli` | [UPM](sources.md#upm) | 2 on 1 / 3 on 2 With Backchecker | le défenseur dit au revenant qui prendre | mot imposé, écart de départ |
+| Échec avant à deux<br>`cat_echec_avant_a_deux` | [HCT](sources.md#hct), [UPM](sources.md#upm), [HQM](sources.md#hqm) | Offensive Zone Forecheck ; Angling | le premier coupe la glace en deux, le second ferme | dix secondes, rotation, sans charge |
+| Revenir par le milieu après le tir<br>`cat_revenir_par_le_milieu` | [HCT](sources.md#hct) | Transition Track | cinq poussées, repli entre les points | files, reprise côté crosse |
+
+Variantes ajoutées à des fiches d'origine : le miroir (« Le côté défensif »), le défenseur sans crosse (« Un contre un depuis la bleue »), avec ou sans écart (« Un contre un dans le coin »), le défenseur face au second attaquant (« Deux contre un depuis la ligne bleue »), la crosse d'une main (« Couverture défensive : la boîte basse »). Une installation existante garde ses fiches telles qu'elle les a reçues : ces variantes n'y apparaissent pas.
+
+Écartés : les exercices de charge (King Pin, Forcing, côté faible et fort neutre, Bull in the Ring, Gauntlet) pour la même raison qu'au premier passage ; les systèmes complets (1-2-2 en zone neutre et en échec avant) qui sont des plans de jeu ; « Sweep the Porch » et le triangle défensif à deux contre un, déjà couverts par « Garder la maison » et « Deux contre un depuis le coin » ; « L'Entonnoir », proche de « Couper la sortie » et « Barrer le milieu » ; « Le singe au centre », proche de la première manche de `cat_marquer_a_l_ombre`.

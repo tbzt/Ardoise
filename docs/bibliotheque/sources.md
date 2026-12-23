@@ -172,3 +172,57 @@ Droits : aucune licence trouvée : droits incertains. Consulté, rien de repris.
 <https://www.hockeyfrance.com/wp-content/uploads/2023/02/Usep_hockey_glace_hockey_balle.pdf>  
 Droits : aucune licence trouvée : droits incertains. Consulté, rien de repris.
 
+
+## Second passage : défendre à plusieurs (24 décembre 2026)
+
+Neuf documents de plus. Les quatre de Hockey Québec et le recueil USG ne sont pas accessibles aux robots : le mainteneur les a téléchargés lui-même et déposés, ils ont été lus à partir de ces copies.
+
+### HCT
+
+**Team Play Package, Coach 2 (U17)** · Hockey Canada (2021) · en  
+<https://hockeysask.ca/pub/Coaching/coach-2---u17-team-play-package---coach-resource---2021.pdf>  
+Droits : aucune licence trouvée : droits incertains. Fiches : `cat_presser_et_couvrir`, `cat_glisser_vers_le_troisieme`, `cat_echec_avant_a_deux`, `cat_revenir_par_le_milieu`.
+
+### UPM
+
+**14U, 16U/18U Practice Plan Manual** · USA Hockey (2010) · en  
+<https://usahockey.cachefly.net/Coaching/Manuals/14_16_18UPracticePlan.pdf>  
+Droits : « All rights reserved » ou © déclaré. Fiches : `cat_defenseur_dirige_le_repli`, `cat_echec_avant_a_deux` ; variantes de `cat_cote_defensif` et de « Un contre un depuis la bleue ».
+
+### IIT
+
+**Coach Development Program, Level I : Tactical** · IIHF · en  
+<https://www.functionalhockey.com/files/cc_IIHF_CoachDevelopment_Tactical.pdf>  
+Droits : aucune mention trouvée : droits incertains. Fiches : `cat_marquer_a_l_ombre` ; variante de « Deux contre un depuis la ligne bleue ».
+
+### USG
+
+**Small Area Competitive Games, Handbook** · USA Hockey · en  
+<https://cdn2.sportngin.com/attachments/document/38c0-3079160/USA_Hockey_Small_Area_Competitive_Games.pdf>  
+Droits : aucune mention dans le texte extrait. Hôte refusant les robots ; copie déposée par le mainteneur. Proche de [USB](#usb), déjà exploité. Consulté, rien de repris.
+
+### HQS
+
+**Plan M11, semaine 27 : défensive** · Hockey Québec · fr  
+<https://media.publicationsports.com/509/1f11d5e8-d343-60f4-929d-0242ac120003>  
+Droits : aucune licence trouvée : droits incertains. Hôte refusant les robots ; copie déposée par le mainteneur. Idée reprise : la crosse tenue d'une main en défense, variante de « Couverture défensive : la boîte basse ».
+
+### HQM
+
+**Module 3 : éléments de référence, enseignement de la mise en échec** · Hockey Québec (2011) · fr  
+<https://www.publicationsports.com/ressources/files/511/Module_3_-_elements_de_reference_enseignement_de_la_mise_en_echec_(entraineurs)5203c2cae7eb0.pdf>  
+Droits : aucune licence trouvée : droits incertains. `robots.txt` excluant les robots d'IA ; copie déposée par le mainteneur. Idées reprises : l'écart qui se resserre à l'approche de la cage (`cat_marquer_a_l_ombre`), « lire le numéro » du porteur qu'on dirige (`cat_echec_avant_a_deux`).
+
+### HQO
+
+**Guide des objectifs d'entraînement** · Hockey Québec · fr  
+<https://media.publicationsports.com/1354/6c2a23a1-2f69-11f0-80ed-0611ff2db335>  
+Droits : aucune licence trouvée. Copie déposée par le mainteneur. Objectifs par catégorie d'âge, sans exercice. Consulté, rien de repris.
+
+### HQC
+
+**Guide du cheminement du joueur et des gardiens (3ᵉ édition, 2009)** · Hockey Québec · fr  
+<https://www.publicationsports.com/ressources/files/511/Guide_du_cheminement_du_joueur_et_des_gardiens520398c408af0.pdf>  
+Droits : aucune licence trouvée. Copie déposée par le mainteneur. Vocabulaire repris : chasseur et surveillant (`cat_marquer_a_l_ombre`).
+
+Non lus : *Small Games* de la Fédération suisse (adresse introuvable).
