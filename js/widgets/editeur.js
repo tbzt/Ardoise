@@ -194,12 +194,34 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   const MOT = (txt) => `<span class="mot">${txt}</span>`;
   conteneur.classList.add("editeur");
   conteneur.innerHTML = `
-    <div class="outils" role="toolbar" aria-label="Outils de dessin">
-      <select class="vue" title="Cadrage de la glace">
+    <!-- DEUX BARRES. Les outils de dessin s'empilaient en quatre bandes
+         au-dessus de la glace : 190 px, et sur un portable on dessinait
+         sur la moitié de la patinoire. Ce qui regarde le schéma entier
+         — cadrage, historique, légende — reste en tête, sur une ligne ;
+         les outils de dessin passent à côté de la glace dès que la
+         place le permet, et juste au-dessus d'elle sinon. -->
+    <div class="outils" role="toolbar" aria-label="Schéma">
+      <select class="vue" title="Cadrage de la glace" aria-label="Cadrage de la glace">
         ${Object.entries(VUES)
           .map(([k, v]) => `<option value="${k}">${v.libelle}</option>`)
           .join("")}
       </select>
+      <div class="groupe g-histoire" role="group" aria-label="Historique">
+        <button type="button" data-act="annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler"><span class="signe" aria-hidden="true">↶</span>${MOT("Annuler")}</button>
+        <button type="button" data-act="retablir" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><span class="signe" aria-hidden="true">↷</span>${MOT("Rétablir")}</button>
+      </div>
+      <button type="button" data-act="effacer" class="effacer" title="Repartir d'une glace vierge" aria-label="Tout effacer"><span class="long">Tout effacer</span><span class="court" aria-hidden="true">Effacer</span></button>
+      <button type="button" data-act="legende" class="legende-bouton ${Storage.lire("legende_editeur", false) ? "actif" : ""}" aria-pressed="${Storage.lire("legende_editeur", false)}" aria-label="Légende des symboles" title="Afficher ou masquer les symboles et leur nom"><span class="signe" aria-hidden="true">?</span><span class="mot">${Storage.lire("legende_editeur", false) ? "Masquer la légende" : "Légende"}</span></button>
+    </div>
+    <div class="legende" data-legende ${Storage.lire("legende_editeur", false) ? "" : "hidden"}>
+      <button type="button" class="legende-fermer" data-act="legende" aria-label="Masquer la légende" title="Masquer la légende">×</button>
+      <div class="legende-col"><h4>Symboles</h4><ul>${LEGENDE.symboles.map((x) => `<li>${x.svg}<span>${x.nom}</span></li>`).join("")}</ul></div>
+      <div class="legende-col"><h4>Déplacements et passes</h4><ul>${LEGENDE.traits.map((x) => `<li>${x.svg}<span>${x.nom}</span></li>`).join("")}</ul></div>
+    </div>
+    <div class="phases" data-phases></div>
+    <div class="editeur-plan">
+    <div class="props" hidden></div>
+    <div class="rail" role="toolbar" aria-label="Outils de dessin">
       <div class="groupe g-sel" role="group" aria-label="Sélection">
         <button type="button" class="outil" data-outil="sel" title="Sélectionner, déplacer (Échap)">Sélection</button>
       </div>
@@ -229,20 +251,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
           .map(([k, c]) => `<button type="button" class="couleur" data-couleur="${k}" style="--c:${c}" title="${k}"></button>`)
           .join("")}
       </div>
-      <div class="groupe g-histoire" role="group" aria-label="Historique">
-        <button type="button" data-act="annuler" title="Annuler (Ctrl+Z)" aria-label="Annuler"><span class="signe" aria-hidden="true">↶</span>${MOT("Annuler")}</button>
-        <button type="button" data-act="retablir" title="Rétablir (Ctrl+Y)" aria-label="Rétablir"><span class="signe" aria-hidden="true">↷</span>${MOT("Rétablir")}</button>
-      </div>
-      <button type="button" data-act="effacer" class="effacer" title="Repartir d'une glace vierge">Tout effacer</button>
-      <button type="button" data-act="legende" class="${Storage.lire("legende_editeur", false) ? "actif" : ""}" title="Afficher ou masquer les symboles et leur nom">${Storage.lire("legende_editeur", false) ? "Masquer la légende" : "Légende"}</button>
     </div>
-    <div class="legende" data-legende ${Storage.lire("legende_editeur", false) ? "" : "hidden"}>
-      <button type="button" class="legende-fermer" data-act="legende" aria-label="Masquer la légende" title="Masquer la légende">×</button>
-      <div class="legende-col"><h4>Symboles</h4><ul>${LEGENDE.symboles.map((x) => `<li>${x.svg}<span>${x.nom}</span></li>`).join("")}</ul></div>
-      <div class="legende-col"><h4>Déplacements et passes</h4><ul>${LEGENDE.traits.map((x) => `<li>${x.svg}<span>${x.nom}</span></li>`).join("")}</ul></div>
-    </div>
-    <div class="props" hidden></div>
-    <div class="phases" data-phases></div>
     <div class="cadre">
       <svg class="patinoire interactive" data-uid="${UID}" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="zoom" role="group" aria-label="Zoom">
@@ -251,12 +260,14 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
         <button type="button" data-zoom="plus" title="Zoomer" aria-label="Zoomer">+</button>
       </div>
     </div>
+    </div>
     <p class="aide aide-souris">Un clic pose l'objet choisi ; un glissé trace le trait choisi. En sélection : glisser autour de plusieurs objets pour les prendre ensemble, Maj+clic pour en ajouter un, flèches pour ajuster, Ctrl+D pour dupliquer, Ctrl+C puis Ctrl+V pour copier — d'un schéma à l'autre aussi —, Suppr pour retirer. Ctrl+molette zoome, Espace+glisser déplace la vue, Page suivante et précédente changent de phase.</p>
     <p class="aide aide-doigt">Un appui pose l'objet choisi ; un glissé trace le trait choisi. En sélection : entourer plusieurs objets du doigt pour les prendre ensemble. Deux doigts pour zoomer et déplacer la vue.</p>
   `;
 
   const svg = conteneur.querySelector("svg.interactive");
   const outilsEl = conteneur.querySelector(".outils");
+  const railEl = conteneur.querySelector(".rail");
   const propsEl = conteneur.querySelector(".props");
   const vueEl = conteneur.querySelector(".vue");
   const zoomEl = conteneur.querySelector(".zoom");
@@ -303,8 +314,14 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   }
 
   function peindreOutils() {
-    outilsEl.querySelectorAll(".outil").forEach((b) => b.classList.toggle("actif", b.dataset.outil === outil));
-    outilsEl.querySelectorAll(".couleur").forEach((b) => b.classList.toggle("actif", b.dataset.couleur === couleur));
+    railEl.querySelectorAll(".outil").forEach((b) => {
+      b.classList.toggle("actif", b.dataset.outil === outil);
+      b.setAttribute("aria-pressed", String(b.dataset.outil === outil));
+    });
+    railEl.querySelectorAll(".couleur").forEach((b) => {
+      b.classList.toggle("actif", b.dataset.couleur === couleur);
+      b.setAttribute("aria-pressed", String(b.dataset.couleur === couleur));
+    });
     outilsEl.querySelector('[data-act="annuler"]').disabled = passe.length === 0;
     outilsEl.querySelector('[data-act="retablir"]').disabled = futur.length === 0;
     vueEl.value = schema.vue;
@@ -332,6 +349,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
         `</div>` +
         `<span class="spacer"></span><button type="button" data-act="dupliquer" title="Dupliquer (Ctrl+D)">Dupliquer</button><button type="button" class="danger" data-act="supprimer" title="Supprimer (Suppr)">Supprimer</button>`;
       propsEl.hidden = false;
+      placerProps();
       return;
     }
     const o = objetSel();
@@ -382,6 +400,19 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     champs += `<span class="spacer"></span><button type="button" data-act="dupliquer" title="Dupliquer (Ctrl+D)">Dupliquer</button><button type="button" class="danger" data-act="supprimer" title="Supprimer (Suppr)">Supprimer</button>`;
     propsEl.innerHTML = champs;
     propsEl.hidden = false;
+    placerProps();
+  }
+
+  /* Le panneau d'un objet s'ouvrait AU-DESSUS de la glace et la
+     repoussait d'une centaine de pixels : poser un joueur le
+     sélectionne, la glace sautait sous la souris, et le clic suivant
+     tombait ailleurs. Quand l'éditeur a la place, le panneau se pose
+     SUR la glace, du côté opposé à ce qu'on a pris — rien ne bouge. */
+  function placerProps() {
+    const pris = objetsSel();
+    if (!pris.length) return;
+    const cy = pris.reduce((s, o) => s + centreObjet(o).y, 0) / pris.length;
+    propsEl.classList.toggle("en-bas", (cy - vueZoom.y) / vueZoom.h < 0.5);
   }
 
   /* ── Les phases ────────────────────────────────────────────── */
@@ -869,7 +900,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
 
   /* ── Barre d'outils ────────────────────────────────────────── */
 
-  outilsEl.addEventListener("click", (e) => {
+  function surOutil(e) {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.outil) {
@@ -893,7 +924,8 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       l.hidden = !l.hidden;
       const bouton = outilsEl.querySelector('[data-act="legende"]');
       bouton.classList.toggle("actif", !l.hidden);
-      bouton.textContent = l.hidden ? "Légende" : "Masquer la légende";
+      bouton.setAttribute("aria-pressed", String(!l.hidden));
+      bouton.querySelector(".mot").textContent = l.hidden ? "Légende" : "Masquer la légende";
       Storage.ecrire("legende_editeur", !l.hidden);
       return;
     }
@@ -908,7 +940,9 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       sel = [];
       commettre(avant);
     }
-  });
+  }
+  outilsEl.addEventListener("click", surOutil);
+  railEl.addEventListener("click", surOutil);
 
   conteneur.querySelector(".legende-fermer").addEventListener("click", () => outilsEl.querySelector('[data-act="legende"]').click());
 

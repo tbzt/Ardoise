@@ -956,6 +956,7 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   gap: var(--e2);
 }
 .editeur .outils,
+.editeur .rail,
 .editeur .props {
   display: flex;
   flex-wrap: wrap;
@@ -967,6 +968,139 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
 .fiche-schema {
   min-width: 0;
   max-width: 100%;
+}
+/* l'éditeur se règle sur SA largeur, pas sur celle de la fenêtre : dans
+   la fiche, il n'a que la colonne de gauche */
+.editeur {
+  container-type: inline-size;
+  container-name: editeur;
+}
+.editeur .editeur-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+  min-width: 0;
+}
+
+/* LE RAIL. Dès que l'éditeur a la place, les outils de dessin passent
+   en colonne à gauche de la glace : quatre bandes de 190 px au-dessus
+   d'elle la repoussaient sous le pli. Les familles se séparent par un
+   filet, plus par un fond ; l'outil pris se lit à son cadre. */
+@container editeur (min-width: 540px) {
+  .editeur .editeur-plan {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    gap: var(--e3);
+    align-items: start;
+  }
+  .editeur .editeur-plan > .rail {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .editeur .editeur-plan > .cadre {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  /* le panneau de l'objet pris, posé sur la glace : en haut, ou en bas
+     si c'est en haut qu'on travaille — au-dessus du zoom */
+  .editeur .editeur-plan > .props {
+    grid-column: 2;
+    grid-row: 1;
+    z-index: 2;
+    align-self: start;
+    margin: var(--e3);
+    border: 1px solid var(--rule-controle);
+  }
+  .editeur .editeur-plan > .props.en-bas {
+    align-self: end;
+    margin-bottom: calc(var(--e3) + 36px);
+  }
+  /* posé sur la glace, il se fait petit : deux lignes au plus */
+  .editeur .editeur-plan > .props {
+    gap: var(--e1) var(--e2);
+    padding: var(--e1) var(--e2);
+  }
+  .editeur .editeur-plan > .props button {
+    min-height: 28px;
+    padding: 2px 8px;
+  }
+  .editeur .editeur-plan > .props .groupe button {
+    padding: 2px 6px;
+  }
+  .editeur .editeur-plan > .props button.glyphe {
+    min-width: 28px;
+  }
+  .editeur .editeur-plan > .props input,
+  .editeur .editeur-plan > .props select {
+    min-height: 28px;
+    padding: 2px 6px;
+  }
+  .editeur .editeur-plan > .props input[name="label"] {
+    width: 56px;
+  }
+  .editeur .editeur-plan > .props input[name="texte"] {
+    width: 180px;
+  }
+  .editeur .editeur-plan > .props .couleur {
+    width: 22px;
+    height: 22px;
+  }
+  .editeur .rail {
+    position: sticky;
+    top: var(--e3);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+  }
+  .editeur .rail .groupe {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    padding: var(--e2) 0;
+    background: none;
+    border-radius: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .editeur .rail .groupe:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
+  .editeur .rail .g-sel {
+    grid-template-columns: 1fr;
+  }
+  /* trois par ligne : quatorze objets en cinq rangées, et le rail entier
+     tient à côté d'une demi-patinoire sur un écran de 768 px */
+  .editeur .rail .g-poser {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .editeur .rail .g-poser [data-outil="cage"] {
+    font-size: var(--t-micro);
+  }
+  .editeur .rail .groupe button {
+    min-width: 0;
+    min-height: 30px;
+    padding: 2px;
+    justify-content: center;
+  }
+  .editeur .rail .groupe button:hover {
+    background: var(--panel);
+  }
+  .editeur .rail .g-tracer button {
+    min-height: 26px;
+  }
+  .editeur .rail .icone-trait {
+    width: 100%;
+    max-width: 46px;
+  }
+  .editeur .rail .couleurs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    row-gap: var(--e1);
+  }
+  .editeur .rail .couleurs .couleur {
+    min-height: 0;
+  }
 }
 .editeur .groupe {
   display: flex;
@@ -1088,7 +1222,9 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   border-radius: 50%;
   background: var(--c) !important;
   border: 2px solid transparent;
-  box-shadow: inset 0 0 0 2px var(--panel);
+  /* un filet extérieur : en thème sombre, la pastille noire se fondait
+     dans le fond */
+  box-shadow: inset 0 0 0 2px var(--panel), 0 0 0 1px var(--rule-controle);
 }
 .couleurs .couleur.actif {
   border-color: var(--ink);
@@ -1257,7 +1393,9 @@ svg.patinoire .lasso {
 .editeur:not(.zoome) .zoom .taux {
   display: none;
 }
-.editeur .g-histoire .signe {
+.editeur .g-histoire .signe,
+.editeur .legende-bouton .signe,
+.editeur .effacer .court {
   display: none;
 }
 /* AU TÉLÉPHONE, la barre d'outils prenait 330 px pour une glace de
@@ -1265,7 +1403,8 @@ svg.patinoire .lasso {
    défile du doigt, l'historique passe en flèches, et la glace remonte
    sous le pouce. */
 @media (max-width: 640px) {
-  .editeur .outils {
+  .editeur .outils,
+  .editeur .rail {
     gap: var(--e1) var(--e2);
   }
   .editeur .vue {
@@ -1290,11 +1429,7 @@ svg.patinoire .lasso {
     flex: none;
     min-height: 36px;
   }
-  .editeur .outils .couleurs {
-    order: 3;
-  }
   .editeur .outils > [data-act="legende"] {
-    order: 3;
     margin-left: auto;
   }
   .editeur .g-histoire .signe {
@@ -1305,8 +1440,25 @@ svg.patinoire .lasso {
   .editeur .g-histoire .mot {
     display: none;
   }
-  .editeur .outils > .effacer {
-    order: 3;
+  /* la ligne de tête tient sur un téléphone sans écraser le cadrage
+     (« Demi-patinoire » se lisait « Dem ») */
+  .editeur .vue {
+    min-width: 8.5rem;
+  }
+  .editeur .effacer .long,
+  .editeur .legende-bouton .mot {
+    display: none;
+  }
+  .editeur .effacer .court {
+    display: inline;
+  }
+  .editeur .legende-bouton .signe {
+    display: inline;
+    font-weight: 700;
+  }
+  .editeur .legende-bouton {
+    min-width: 36px;
+    justify-content: center;
   }
   .editeur .cadre {
     padding: 2px;
