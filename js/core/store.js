@@ -207,7 +207,7 @@ export function exerciceSain(ex) {
   if ("nomPhase" in e.schema && (!e.schema.suite || typeof e.schema.nomPhase !== "string" || !e.schema.nomPhase.trim())) delete e.schema.nomPhase;
   // Les collections du coach (« Mes classiques », « Pour les ados »).
   // Le champ n'existe que s'il porte quelque chose : l'ajouter vide à
-  // chaque exercice changerait l'empreinte des 195 et la synchro les
+  // chaque exercice changerait l'empreinte de tout le catalogue et la synchro les
   // réécrirait tous — et Firebase ne garde de toute façon pas un
   // tableau vide.
   if ("collections" in e) {

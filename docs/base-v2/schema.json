@@ -1,0 +1,619 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Base d'exercices Ardoise v2",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "version",
+  "lexique",
+  "exercices",
+  "seances"
+ ],
+ "properties": {
+  "format": {
+   "const": "ardoise-exercices"
+  },
+  "version": {
+   "const": 2
+  },
+  "lexique": {
+   "type": "object"
+  },
+  "exercices": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "nom",
+     "type",
+     "categorie",
+     "theme",
+     "niveau",
+     "effectif",
+     "espace",
+     "duree",
+     "rythme",
+     "materiel",
+     "objectif",
+     "organisation",
+     "etapes",
+     "points_cles",
+     "erreurs",
+     "plus_simple",
+     "plus_dur",
+     "securite",
+     "techniques",
+     "critere_reussite",
+     "provenance",
+     "remplace"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^(evo|ex|cat)_[a-z0-9_]+$"
+     },
+     "nom": {
+      "type": "string",
+      "minLength": 1
+     },
+     "type": {
+      "enum": [
+       "evolutif",
+       "exercice"
+      ]
+     },
+     "categorie": {
+      "enum": [
+       "echauffement",
+       "patinage",
+       "maniement",
+       "passe",
+       "tir",
+       "duel",
+       "collectif",
+       "jeu",
+       "gardien",
+       "physique",
+       "retour"
+      ]
+     },
+     "theme": {
+      "enum": [
+       "mise_en_train",
+       "coordination",
+       "reaction",
+       "equilibre",
+       "carres",
+       "poussee",
+       "freinage",
+       "demarrage",
+       "virage",
+       "croise",
+       "arriere",
+       "pivot",
+       "enchainement",
+       "mains",
+       "vision",
+       "feinte",
+       "protection",
+       "lever",
+       "patins",
+       "conduite",
+       "technique",
+       "mouvement",
+       "appui",
+       "conservation",
+       "bande",
+       "longue",
+       "poignet",
+       "revers",
+       "frappe",
+       "sur_passe",
+       "en_mouvement",
+       "trafic",
+       "rebond",
+       "duel_gardien",
+       "precision",
+       "un_contre_un",
+       "coin",
+       "orientation",
+       "surnombre",
+       "crosse",
+       "placement",
+       "relance",
+       "entree",
+       "echec_avant",
+       "repli",
+       "defense_zone",
+       "superiorite",
+       "inferiorite",
+       "mise_au_jeu",
+       "jeu_reduit",
+       "transition",
+       "jeu_traditionnel",
+       "relais",
+       "match",
+       "deplacement",
+       "arret",
+       "angle",
+       "poteau",
+       "jeu",
+       "mise_en_route",
+       "force",
+       "appuis",
+       "adresse",
+       "calme",
+       "etirement"
+      ]
+     },
+     "niveau": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "de",
+       "a"
+      ],
+      "properties": {
+       "de": {
+        "enum": [
+         1,
+         2,
+         3
+        ]
+       },
+       "a": {
+        "enum": [
+         1,
+         2,
+         3
+        ]
+       }
+      }
+     },
+     "effectif": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "min",
+       "ideal",
+       "max",
+       "gardiens",
+       "gardien_facultatif"
+      ],
+      "properties": {
+       "min": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "ideal": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "max": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "gardiens": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "gardien_facultatif": {
+        "type": "boolean"
+       }
+      }
+     },
+     "espace": {
+      "enum": [
+       "glace_entiere",
+       "moitie",
+       "zone",
+       "zone_neutre",
+       "cercle",
+       "largeur",
+       "couloir",
+       "bande",
+       "enclave",
+       "hors_glace"
+      ]
+     },
+     "duree": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "rythme": {
+      "anyOf": [
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "effort_s",
+         "repos_s",
+         "series"
+        ],
+        "properties": {
+         "effort_s": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "repos_s": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "series": {
+          "type": "integer",
+          "minimum": 1
+         }
+        }
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "materiel": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "article",
+        "quantite",
+        "par"
+       ],
+       "properties": {
+        "article": {
+         "enum": [
+          "palet",
+          "plot",
+          "crosse_au_sol",
+          "cage_mobile",
+          "petite_cage",
+          "chasuble",
+          "balle",
+          "ballon",
+          "separateur",
+          "cerceau",
+          "chronometre",
+          "cible",
+          "echelle",
+          "corde",
+          "masque",
+          "obstacle"
+         ]
+        },
+        "quantite": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "par": {
+         "enum": [
+          "seance",
+          "joueur",
+          "duo",
+          "trio",
+          "file",
+          "equipe",
+          "cercle",
+          "atelier",
+          "gardien"
+         ]
+        }
+       }
+      },
+      "minItems": 0
+     },
+     "objectif": {
+      "type": "string",
+      "minLength": 1
+     },
+     "organisation": {
+      "type": "string",
+      "minLength": 1
+     },
+     "etapes": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "n",
+        "nom",
+        "minutes",
+        "consigne",
+        "passage",
+        "schema"
+       ],
+       "properties": {
+        "n": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "nom": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minutes": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "consigne": {
+         "type": "string",
+         "minLength": 1
+        },
+        "passage": {
+         "anyOf": [
+          {
+           "type": "string",
+           "minLength": 1
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "vue",
+          "objets"
+         ],
+         "properties": {
+          "vue": {
+           "enum": [
+            "moitie",
+            "entiere"
+           ]
+          },
+          "objets": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "id",
+             "t"
+            ]
+           },
+           "minItems": 1
+          },
+          "repris_de": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        }
+       }
+      },
+      "minItems": 1
+     },
+     "points_cles": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 3,
+      "maxItems": 4
+     },
+     "erreurs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "constat",
+        "correction"
+       ],
+       "properties": {
+        "constat": {
+         "type": "string",
+         "minLength": 1
+        },
+        "correction": {
+         "type": "string",
+         "minLength": 1
+        }
+       }
+      },
+      "minItems": 1
+     },
+     "plus_simple": {
+      "type": "string",
+      "minLength": 1
+     },
+     "plus_dur": {
+      "type": "string",
+      "minLength": 1
+     },
+     "securite": {
+      "anyOf": [
+       {
+        "type": "string",
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "techniques": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "minItems": 0
+     },
+     "critere_reussite": {
+      "anyOf": [
+       {
+        "type": "string",
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "origine",
+       "sources"
+      ],
+      "properties": {
+       "origine": {
+        "enum": [
+         "inspire",
+         "ardoise"
+        ]
+       },
+       "sources": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "code",
+          "reperes"
+         ],
+         "properties": {
+          "code": {
+           "enum": [
+            "USC",
+            "USB",
+            "US2",
+            "U12",
+            "U14",
+            "CHK",
+            "DRY",
+            "STK",
+            "BER",
+            "KOH",
+            "OMH",
+            "U17",
+            "HSG",
+            "HCI",
+            "HDE",
+            "HPU",
+            "HSH",
+            "HSK",
+            "HCH",
+            "HOF",
+            "ALT",
+            "AGO",
+            "AU1",
+            "SGO",
+            "SCH",
+            "OFS",
+            "SWE",
+            "USP"
+           ]
+          },
+          "reperes": {
+           "type": "string",
+           "minLength": 1
+          }
+         }
+        },
+        "minItems": 0
+       }
+      }
+     },
+     "remplace": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^cat_"
+      },
+      "minItems": 0
+     }
+    }
+   },
+   "minItems": 1
+  },
+  "seances": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "titre",
+     "objectif",
+     "notes",
+     "duree",
+     "blocs"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "titre": {
+      "type": "string",
+      "minLength": 1
+     },
+     "objectif": {
+      "type": "string",
+      "minLength": 1
+     },
+     "notes": {
+      "type": "string"
+     },
+     "duree": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "blocs": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "exerciceId",
+        "etapes",
+        "duree",
+        "note"
+       ],
+       "properties": {
+        "exerciceId": {
+         "anyOf": [
+          {
+           "type": "string",
+           "minLength": 1
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "etapes": {
+         "type": "array",
+         "items": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "minItems": 0
+        },
+        "duree": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "note": {
+         "type": "string"
+        }
+       }
+      },
+      "minItems": 1
+     }
+    }
+   },
+   "minItems": 0
+  }
+ }
+}

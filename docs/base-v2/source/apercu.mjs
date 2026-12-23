@@ -1,0 +1,31 @@
+/* Page unique et autonome pour feuilleter la base (aucune requête réseau). */
+import * as pat from "../../../js/widgets/patinoire.js";
+import { texteMateriel } from "./versv1.mjs";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+export const LIB = { echauffement: "Échauffement", patinage: "Patinage", maniement: "Maniement", passe: "Passe", tir: "Tir", duel: "Duel", collectif: "Jeu collectif", jeu: "Jeux", gardien: "Gardien", physique: "Hors glace", retour: "Retour au calme" };
+const NIV = ["", "débutant", "à l'aise", "confirmé"];
+const ESP = { glace_entiere: "glace entière", moitie: "demi-glace", zone: "une zone", zone_neutre: "zone neutre", cercle: "un cercle", largeur: "la largeur", couloir: "un couloir", bande: "le long de la bande", enclave: "devant la cage", hors_glace: "hors glace" };
+const li = (l) => `<ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+function fiche(f) {
+  const e = f.effectif, niv = f.niveau.de === f.niveau.a ? NIV[f.niveau.de] : `${NIV[f.niveau.de]} à ${NIV[f.niveau.a]}`;
+  const cherche = [f.nom, f.objectif, f.organisation, ...f.etapes.flatMap((t) => [t.nom, t.consigne])].join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return `<details data-c="${f.categorie}" data-de="${f.niveau.de}" data-a="${f.niveau.a}" data-min="${e.min}" data-max="${e.max}" data-t="${f.type}" data-q="${esc(cherche)}"><summary><strong>${esc(f.nom)}</strong><span>${LIB[f.categorie]} · ${f.type === "evolutif" ? `${f.etapes.length} étapes` : "une situation"} · ${f.duree} min · ${niv}</span></summary>
+<div class="corps"><p class="but">${esc(f.objectif)}</p><p>${e.min} à ${e.max} patineurs, ${e.ideal} pour bien travailler${e.gardiens ? `, ${e.gardiens} gardien${e.gardiens > 1 ? "s" : ""}${e.gardien_facultatif ? " si possible" : ""}` : ""} · ${ESP[f.espace]} · ${esc(texteMateriel(f.materiel).replaceAll("\n", ", "))}${f.rythme ? ` · ${f.rythme.effort_s} s d'effort, ${f.rythme.repos_s} s de repos, ${f.rythme.series} fois` : ""}</p>
+<p>${esc(f.organisation)}</p><ol class="etapes">${f.etapes.map((t) => `<li>${f.type === "evolutif" ? `<h3>${t.n}. ${esc(t.nom)} <small>${t.minutes} min</small></h3>` : ""}${pat.svg(t.schema)}<p>${esc(t.consigne)}</p>${t.passage ? `<p class="passage"><b>Étape suivante quand :</b> ${esc(t.passage)}</p>` : ""}</li>`).join("")}</ol>
+${f.critere_reussite ? `<p class="passage"><b>Réussi quand :</b> ${esc(f.critere_reussite)}</p>` : ""}<div class="cols"><div><h4>À dire</h4>${li(f.points_cles.map(esc))}</div><div><h4>À corriger</h4>${li(f.erreurs.map((x) => `${esc(x.constat)} : ${esc(x.correction)}`))}</div><div><h4>Adapter</h4>${li([`<b>Plus simple.</b> ${esc(f.plus_simple)}`, `<b>Plus dur.</b> ${esc(f.plus_dur)}`])}</div></div>
+${f.securite ? `<p class="secu"><b>Sécurité.</b> ${esc(f.securite)}</p>` : ""}<p class="src">${f.id}${f.provenance.sources.length ? " · d'après " + f.provenance.sources.map((s) => `${s.code} (${esc(s.reperes)})`).join(", ") : ""}${f.remplace.length ? ` · remplace ${f.remplace.length} fiche${f.remplace.length > 1 ? "s" : ""}` : ""}</p></div></details>`;
+}
+export function page(base) {
+  const css = pat.CSS_PATINOIRE || "";
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ardoise, base d'exercices v2</title><style>${css}
+:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1b1f24;background:#f3f5f7}main{max-width:1080px;margin:auto;padding:24px 16px 80px}h1{font-size:1.6rem;margin:0 0 4px}
+form{position:sticky;top:0;z-index:2;background:#f3f5f7;padding:12px 0;display:flex;flex-wrap:wrap;gap:8px}input,select{font:inherit;padding:8px 10px;border:1px solid #b9c2cb;border-radius:6px;background:#fff;max-width:100%}input[type=search]{flex:1 1 220px}input[type=number]{width:9.5em}
+details{background:#fff;border:1px solid #d9dfe5;border-radius:8px;margin:8px 0}summary{cursor:pointer;padding:12px 16px;display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between}summary span{color:#56616c;font-size:.9rem}.corps{padding:0 16px 16px}.but{font-size:1.1rem;margin:4px 0}
+.etapes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}.etapes li{max-width:560px}.etapes svg{width:100%;height:auto;display:block}h3{font-size:1rem;margin:0 0 6px}h4{margin:8px 0 0}small{color:#56616c;font-weight:400}.passage{background:#eaf3ec;padding:8px 10px;border-radius:6px}.secu{background:#fdeeee;padding:8px 10px;border-radius:6px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:4px 24px}ul{padding-left:1.1em;margin:4px 0}.src{color:#56616c;font-size:.85rem}[hidden]{display:none!important}
+@media print{form{display:none}details{break-inside:avoid}}</style></head><body><main><h1>Base d'exercices, version 2</h1><p>${base.length} exercices, dont ${base.filter((f) => f.type === "evolutif").length} en plusieurs étapes. Dosages, effectifs et critères sont des propositions à éprouver sur la glace.</p>
+<form onsubmit="return false"><input type="search" id="q" placeholder="Chercher" aria-label="Chercher"><select id="c" aria-label="Catégorie"><option value="">Toutes catégories</option>${Object.entries(LIB).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select><select id="n" aria-label="Niveau"><option value="">Tous niveaux</option><option value="1">Débutant</option><option value="2">À l'aise</option><option value="3">Confirmé</option></select><input type="number" id="p" min="1" max="30" placeholder="Nb de joueurs" aria-label="Nombre de joueurs"><output id="o"></output></form>
+${base.map(fiche).join("\n")}</main><script>
+const f=[...document.querySelectorAll("details")],v=i=>document.getElementById(i).value;
+function t(){const q=v("q").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/\\s+/).filter(Boolean),c=v("c"),n=+v("n"),p=+v("p");let k=0;for(const d of f){const s=d.dataset,ok=(!c||s.c===c)&&(!n||(+s.de<=n&&n<=+s.a))&&(!p||(+s.min<=p&&p<=+s.max))&&q.every(m=>s.q.includes(m));d.hidden=!ok;k+=ok}document.getElementById("o").textContent=k+" exercice"+(k>1?"s":"")}
+document.querySelector("form").addEventListener("input",t);t();</script></body></html>`;
+}

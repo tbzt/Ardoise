@@ -614,7 +614,7 @@ export function contenu(schema, uid, fantomes = []) {
    en place sans rien savoir des suivantes. Les suivantes vivent dans
    `schema.suite`, qui n'existe que s'il y en a : un schéma d'une
    seule phase est écrit exactement comme avant, et la synchro ne
-   réécrit pas les 195 exercices. */
+   réécrit pas le catalogue. */
 export function phasesDe(schema) {
   const s = schema || {};
   const premiere = { nom: typeof s.nomPhase === "string" ? s.nomPhase : "", objets: Array.isArray(s.objets) ? s.objets : [] };

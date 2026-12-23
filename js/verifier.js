@@ -536,6 +536,9 @@ function verifierCatalogue() {
   const sansSchema = ex.filter((e) => !e.schema || !Array.isArray(e.schema.objets) || !e.schema.objets.length);
   dire(!sansSchema.length, "Tous les exercices ont un schéma", sansSchema.map((e) => e.id).join(", "));
 
+  const phaseVide = ex.filter((e) => phasesDe(e.schema).some((p) => !p.objets.length));
+  dire(!phaseVide.length, "Aucune phase de schéma vide", phaseVide.map((e) => e.id).join(", "));
+
   const mauvaisStyle = new Set();
   const mauvaisType = new Set();
   const mauvaiseCouleur = new Set();
@@ -543,7 +546,8 @@ function verifierCatalogue() {
   const hors = [];
   for (const e of ex) {
     const limite = e.schema.vue === "moitie" ? 310 : 600;
-    for (const o of e.schema.objets) {
+    // toutes les phases, pas seulement la mise en place
+    for (const o of phasesDe(e.schema).flatMap((p) => p.objets)) {
       if (!TYPES.includes(o.t)) mauvaisType.add(`${e.id} : ${o.t}`);
       if (o.t === "trait" && !STYLES.includes(o.style)) mauvaisStyle.add(o.style);
       if (o.couleur && !COULEURS.includes(o.couleur)) mauvaiseCouleur.add(o.couleur);

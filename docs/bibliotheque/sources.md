@@ -1,0 +1,174 @@
+# Sources
+
+28 documents récupérés et consultés ; **16** ont nourri au moins une fiche. Consultation : décembre 2026.
+
+Aucun texte, schéma ni image de ces documents n'est repris dans Ardoise. Une idée de jeu et une règle sont reprises ; la rédaction et le dessin sont originaux. La mention « droits incertains » signifie qu'aucune licence n'a été trouvée dans le document : cette absence ne vaut pas autorisation.
+
+### USC
+
+**Teaching Concepts Through Small Area Games** · USA Hockey (2019) · en  
+<https://cdn1.sportngin.com/attachments/document/1acd-1877750/Teaching-Concepts-Through-SAG.pdf>  
+Droits : « All rights reserved » ou © déclaré. Fiches : `cat_appui_derriere_cage`, `cat_jouer_avec_la_pointe`, `cat_changer_de_ligne`, `cat_attaque_repli_relance`, `cat_ballon_a_la_main`.
+
+### USB
+
+**Small Area Games Book** · USA Hockey (2009) · en  
+<https://cloud.rampinteractive.com/juandefucamha/files/coaches/SmallAreaGamesBook.pdf>  
+Droits : « All rights reserved » ou © déclaré ; hôte excluant les robots IA. Fiches : `cat_joueur_libre`, `cat_regle_qui_change`, `cat_baseball_sur_glace`.
+
+### US2
+
+**Small-Area Games** · hébergé par un club américain · en  
+<https://cdn1.sportngin.com/attachments/document/0048/2063/Small-Area_Games.pdf>  
+Droits : aucune licence trouvée : droits incertains. Consulté, rien de repris.
+
+### U12
+
+**12U Practice Planner** · USA Hockey (2017) · en  
+<https://cdn4.sportngin.com/attachments/document/3aa2-2541454/12U_Practice_Planner_2017_FINAL.pdf>  
+Droits : « All rights reserved » ou © déclaré. Fiches : `cat_appui_derriere_cage`, `cat_joueur_libre`, `cat_toujours_deux_contre_un`, `cat_ressortir_avant_attaquer`, `cat_jouer_avec_la_pointe`, `cat_garder_la_maison`, `cat_poursuite_dans_le_dos`, `cat_passe_et_chasse`, `cat_partir_au_bon_moment`, `cat_moins_de_palets`, `cat_trois_tirs_en_reculant`, `cat_dix_palets_a_deux`, `cat_autour_de_sa_crosse`, `cat_ballon_a_la_main`.
+
+### U14
+
+**14U Practice Planner** · USA Hockey (2017) · en  
+<https://cdn4.sportngin.com/attachments/document/0585-2536280/14U_Practice_Planner_2017_FINAL.pdf>  
+Droits : « All rights reserved » ou © déclaré. Fiches : `cat_ressortir_avant_attaquer`, `cat_palet_partage`, `cat_attaque_repli_relance`, `cat_traverser_l_axe`, `cat_mise_au_jeu_points`, `cat_trois_roles_en_attaque`, `cat_traverser_le_carre`.
+
+### CHK
+
+**Checking Manual** · USA Hockey · en  
+<https://portal.usahockey.com/cx/hockey-development-coordinator/coaching-development/checking_manual.pdf>  
+Droits : « All rights reserved » ou © déclaré. Fiches : `cat_poursuite_dans_le_dos`, `cat_couper_les_lignes_de_tir`, `cat_deux_contre_un_coin`, `cat_barrer_le_milieu`, `cat_trois_vagues_ecart`, `cat_percer_au_filet`.
+
+### DRY
+
+**10U-12U Dryland Training, phases 1-3** · USA Hockey · en  
+<https://portal.usahockey.com/cx/hockey-development-coordinator/coaching-development/10u-12u_dryland_training_Phase_1-3.pdf>  
+Droits : « All rights reserved » ou © déclaré. Fiches : `cat_echelle_au_sol`, `cat_sauts_du_patineur`, `cat_relais_des_animaux`.
+
+### STK
+
+**Teaching Checking Progression : Stick Checks** · hébergé par un club américain · en  
+<https://cdn1.sportngin.com/attachments/document/0109/1742/teaching_checking_progression_stick_checks.pdf>  
+Droits : aucune licence trouvée : droits incertains. Fiches : `cat_crosse_sur_palet`.
+
+### BER
+
+**Mini-Drill Book (gardiens)** · Joseph Bertagna Goaltending / Mass. Hockey · en  
+<https://cdn1.sportngin.com/attachments/document/27c5-2536483/2021_JB-MA_Hky_Mini-Drill_Book-_Corrected_Sept_3_25__87_.pdf>  
+Droits : © 2019 déclaré. Consulté, rien de repris.
+
+### KOH
+
+**Goaltending Program Book** · KOHA Goaltending · en  
+<https://cdn1.sportngin.com/attachments/document/cbea-3028700/Goaltending_Program_Book.pdf>  
+Droits : aucune licence trouvée : droits incertains. Fiches : `cat_gardien_quatre_palets`, `cat_gardien_deux_menaces`, `cat_gardien_course_au_poteau`, `cat_gardien_vers_la_cage_vide`, `cat_gardien_balles_a_travers`, `cat_gardien_tir_contre`, `cat_gardien_trois_palets`, `cat_gardien_chat`.
+
+### OMH
+
+**Coaches Drill Book, V3** · OMHA (Ontario) · en  
+<https://cloud.rampinteractive.com/hockeyregina/files/Drills/Various/OMHA_COACHES_DRILL_BOOK_-_V3.pdf>  
+Droits : © ; hôte excluant les robots IA. Fiches : `cat_toujours_deux_contre_un`, `cat_appuis_exterieurs`, `cat_equipe_qui_grandit`, `cat_deux_cages_au_choix`, `cat_cages_dos_a_dos`, `cat_cage_vers_la_bande`, `cat_surnombre_alterne`, `cat_relance_def_def`, `cat_deux_contre_deux_continu`, `cat_percer_au_filet`, `cat_ralentir_et_servir`, `cat_reculer_remiser_repartir`, `cat_bande_en_zone_neutre`, `cat_tire_et_va_masquer`, `cat_quatre_relais_un_tir`, `cat_toujours_face_au_plot`.
+
+### U17
+
+**U-17 Technical Curriculum : Goalie** · Hockey Canada · en  
+<https://cloud.rampinteractive.com/hockeyregina/files/Drills/Various/U-17technicalcurriculum_-_goalie.pdf>  
+Droits : © ; hôte excluant les robots IA. Fiches : `cat_poursuite_dans_le_dos`, `cat_tire_et_va_masquer`, `cat_gardien_lettres`, `cat_gardien_deux_menaces`, `cat_gardien_course_au_poteau`, `cat_gardien_palet_qui_circule`, `cat_gardien_premiere_relance`.
+
+### HSG
+
+**Small Area Hockey : Game Stations** · Hockey Canada (2018-19) · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Players/Downloads/2018/2018-19-small-area-hockey-game-stations-e.pdf>  
+Droits : © Hockey Canada. Consulté, rien de repris.
+
+### HCI
+
+**Small Area Games Cross-Ice** · Hockey Canada (2020) · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Players/Downloads/2020/small-area-games-cross-ice-e.pdf>  
+Droits : © Hockey Canada. Consulté, rien de repris.
+
+### HDE
+
+**Developing Defence** · Hockey Canada (2020) · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Players/Downloads/2020/developing-defence-overview-e.pdf>  
+Droits : © Hockey Canada. Fiches : `cat_recuperer_et_choisir`, `cat_relance_def_def`.
+
+### HPU
+
+**Puck Control** · Hockey Canada (2020) · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Players/Downloads/2020/puck-control-overview-e.pdf>  
+Droits : © Hockey Canada. Consulté, rien de repris.
+
+### HSH
+
+**Shooting and Scoring** · Hockey Canada (2020) · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Players/Downloads/2020/shooting-and-scoring-overview-e.pdf>  
+Droits : © Hockey Canada. Consulté, rien de repris.
+
+### HSK
+
+**Skating** · Hockey Canada (2020) · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Players/Downloads/2020/skating-overview-e.pdf>  
+Droits : © Hockey Canada. Consulté, rien de repris.
+
+### HCH
+
+**Developing Checking Skills : Drills** · Hockey Canada · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Coaching/Checking/Downloads/developing_checking_skills_drills_e.pdf>  
+Droits : © Hockey Canada. Fiches : `cat_diriger_vers_la_bande`, `cat_crosse_sur_palet`, `cat_garder_le_point`.
+
+### HOF
+
+**Off-Ice Hockey Training Manual, Level 1** · Hockey Canada (2018) · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Players/Downloads/2018/off-ice-hockey-training-manual-level-1-e.pdf>  
+Droits : © Hockey Canada. Fiches : `cat_circuit_mains_hors_glace`, `cat_balle_en_l_air_mur`, `cat_echelle_au_sol`, `cat_sauts_du_patineur`.
+
+### ALT
+
+**Learn to Play : Skill Development Guidebook** · Hockey Alberta · en  
+<https://www.hockeyalberta.ca/uploads/source/Intro_To_Hockey/LearntoPlaySkillDevelopmentGuidebook.pdf>  
+Droits : © Hockey Alberta. Fiches : `cat_palets_musicaux`.
+
+### AGO
+
+**Goaltender Guide** · Hockey Alberta · en  
+<https://www.hockeyalberta.ca/uploads/source/Intro_To_Hockey/HockeyAlbertaGoaltenderGuide.pdf>  
+Droits : © Hockey Alberta. Consulté, rien de repris.
+
+### AU1
+
+**U11 Practice Plan** · Hockey Alberta · en  
+<https://www.hockeyalberta.ca/uploads/source/LTPD/Practice%20Plans/U11_Practice_Plan.pdf>  
+Droits : © Hockey Alberta. Consulté, rien de repris.
+
+### SGO
+
+**Goaltending 1 : Reference Material (2021)** · Hockey Saskatchewan · en  
+<https://hockeysask.ca/pub/Coaching/goaltending-1_reference-material_2021-en.pdf>  
+Droits : aucune licence trouvée : droits incertains. Consulté, rien de repris.
+
+### SCH
+
+**U13 Checking Skills, plan 2 (2023)** · Hockey Saskatchewan · en  
+<https://hockeysask.ca/pub/Where%20Fun%20Wins/3-u13---checking-skills-plan-2---2023.pdf>  
+Droits : aucune licence trouvée : droits incertains. Fiches : `cat_diriger_vers_la_bande`, `cat_couper_la_sortie`, `cat_garder_le_point`, `cat_semer_son_ombre`.
+
+### OFS
+
+**Apprentissage : hockey (janvier 2015)** · OFSPO, mobilesport.ch (Suisse) · fr  
+<https://www.mobilesport.ch/assets/lbwp-cdn/mobilesport/files/2015/01/Apprentissage_Hockey.pdf>  
+Droits : © OFSPO. Fiches : `cat_appuis_exterieurs`, `cat_cages_dos_a_dos`, `cat_dedans_dehors`.
+
+### SWE
+
+**Roligare ishockey** · Fédération suédoise (SIF) · sv  
+<https://www.swehockey.se/media/tyiim5ic/roligare-ishockey-verktyg.pdf>  
+Droits : aucune licence trouvée : droits incertains. Consulté, rien de repris.
+
+### USP
+
+**Hockey sur glace, hockey balle** · USEP / FFHG (2023) · fr  
+<https://www.hockeyfrance.com/wp-content/uploads/2023/02/Usep_hockey_glace_hockey_balle.pdf>  
+Droits : aucune licence trouvée : droits incertains. Consulté, rien de repris.
+
