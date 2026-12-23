@@ -1603,6 +1603,25 @@ svg.patinoire .lasso {
 .blocs .duree .unite {
   margin: 0 var(--e1) 0 -3px;
 }
+/* Vingt petites boîtes −/+ en colonne écrasaient les titres d'un
+   déroulé de dix blocs. À la souris, elles paraissent sur la rangée
+   qu'on survole ou qu'on parcourt au clavier, et gardent leur place :
+   la durée ne bouge pas quand elles viennent. Au doigt, où il n'y a
+   pas de survol, elles restent. */
+@media (hover: hover) {
+  .blocs .duree button:not(.duree-touche) {
+    opacity: 0;
+    transition: opacity var(--dur-court) var(--sortie);
+  }
+  .blocs .bloc:hover .duree button,
+  .blocs .bloc:focus-within .duree button {
+    opacity: 1;
+  }
+}
+.blocs .duree .duree-touche,
+.blocs .reglette {
+  display: none;
+}
 .blocs .duree input {
   /* Les flèches d'un champ nombre sont du bruit dans un document, et
      elles mangeaient le second chiffre : « 10 » s'affichait « 1 ». */
@@ -1714,50 +1733,7 @@ svg.patinoire .lasso {
   margin: 0;
 }
 
-/* Le point d'insertion : discret tant qu'on ne survole pas le
-   déroulé, net dès qu'on y est, et nommé quand il est posé. */
-.blocs .entre {
-  height: 0;
-  overflow: visible;
-}
-.blocs .entre button {
-  display: block;
-  width: 100%;
-  margin-left: var(--e3);
-  padding: 1px 0;
-  border: none;
-  background: none;
-  text-align: left;
-  min-height: 0;
-  font-size: var(--t-micro);
-  color: var(--ink-faint);
-  opacity: 0;
-  transition: opacity var(--dur-court) var(--sortie);
-}
-.blocs:hover .entre button {
-  opacity: 0.6;
-}
-.blocs .entre button:hover,
-.blocs .entre button:focus-visible {
-  opacity: 1;
-  color: var(--accent);
-}
-.blocs .entre.vise {
-  height: auto;
-}
-.blocs .entre.vise button {
-  opacity: 1;
-  color: var(--accent);
-  font-weight: 600;
-}
 @media (hover: none) {
-  .blocs .entre {
-    height: auto;
-  }
-  .blocs .entre button {
-    opacity: 0.7;
-    min-height: var(--tap-menu);
-  }
   .blocs .note {
     opacity: 1;
     border-color: var(--rule);
@@ -1775,9 +1751,36 @@ svg.patinoire .lasso {
 
 .ajouts {
   display: flex;
-  gap: var(--e2);
+  align-items: center;
+  gap: var(--e2) var(--e4);
   flex-wrap: wrap;
   margin-bottom: var(--e4);
+}
+.ajouts-mots {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--e3);
+  margin: 0;
+  font-size: var(--t-second);
+}
+.ajouts-dit {
+  color: var(--ink-faint);
+}
+.ajouts-mots .mot {
+  min-height: var(--tap-menu);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+.ajouts-mots .mot:hover {
+  color: var(--accent-ink);
+  text-decoration-color: currentColor;
 }
 
 /* ── La colonne bibliothèque ─────────────────────────────────
@@ -2026,15 +2029,113 @@ svg.patinoire .lasso {
   }
 }
 @media (max-width: 640px) {
-  /* Sur téléphone, toujours une ligne : les −/+ s'effacent (la durée
-     se tape dans son champ), le titre prend la place. */
+  /* L'heure, la poignée, la durée, le cadenas et « ⋯ » ne laissaient
+     au titre qu'un tiers de la largeur : trois lignes par titre. Le
+     titre prend la rangée ; l'heure et la durée passent dessous, en
+     mention ; le cadenas et « ⋯ » couvrent les deux lignes, cibles
+     pleines pour le pouce. La durée se règle d'un toucher. */
   .blocs .bloc {
-    grid-template-columns: 14px 2.75rem minmax(0, 1fr) auto 32px 32px;
-    gap: 2px var(--e1);
-    padding-left: var(--e2);
+    grid-template-columns: 14px auto minmax(0, 1fr) 36px 36px;
+    grid-template-areas:
+      "poignee titre titre cadenas menu"
+      "poignee heure duree cadenas menu";
+    gap: 0 var(--e2);
+    padding: var(--e2) 0 var(--e1) var(--e2);
   }
-  .blocs .duree button {
+  .blocs .poignee {
+    grid-area: poignee;
+    align-self: stretch;
+  }
+  .blocs .heure {
+    grid-area: heure;
+  }
+  .blocs .bloc-titre {
+    grid-area: titre;
+  }
+  .blocs .duree {
+    grid-area: duree;
+    justify-content: flex-start;
+  }
+  .blocs .cadenas {
+    grid-area: cadenas;
+  }
+  .blocs .bloc-menu {
+    grid-area: menu;
+  }
+  .blocs .duree > :not(.duree-touche) {
     display: none;
+  }
+  .blocs .duree .duree-touche {
+    display: inline-flex;
+    min-height: 32px;
+    min-width: 0;
+    padding: 0 var(--e2);
+    margin-left: calc(-1 * var(--e2));
+    border: none;
+    background: none;
+    font-family: var(--chiffres);
+    font-size: var(--t-corps);
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline dotted var(--rule-controle);
+    text-underline-offset: 4px;
+  }
+  .blocs .duree .duree-touche[aria-expanded="true"] {
+    color: var(--accent-ink);
+    text-decoration-color: currentColor;
+  }
+  .blocs .reglette {
+    display: grid;
+    gap: var(--e2);
+    padding: var(--e2) 0 var(--e3) var(--e3);
+    border-left: 3px solid var(--c, var(--rule));
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+  .blocs .reglette-pas {
+    display: flex;
+    align-items: center;
+    gap: var(--e2);
+  }
+  .blocs .reglette .pas {
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: 0;
+    justify-content: center;
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+  .blocs .reglette output {
+    min-width: 4.5ch;
+    text-align: center;
+    font-family: var(--chiffres);
+    font-size: 1.375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .blocs .reglette .fermer {
+    margin-left: auto;
+    margin-right: var(--e2);
+    min-height: var(--tap);
+  }
+  .blocs .reglette-durees {
+    display: flex;
+    gap: var(--e1);
+  }
+  .blocs .reglette-durees button {
+    flex: 1;
+    min-height: 40px;
+    min-width: 0;
+    padding: 0;
+    justify-content: center;
+    font-family: var(--chiffres);
+    font-size: var(--t-corps);
+    font-variant-numeric: tabular-nums;
+  }
+  .blocs .reglette-durees [aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--ground);
   }
   .blocs .bloc-apercu {
     grid-template-columns: 1fr;
@@ -4557,16 +4658,37 @@ button.lien:hover {
   border-radius: 0;
   transition: opacity var(--dur-court) var(--sortie);
 }
-.blocs:hover .entre button,
+/* Survoler le déroulé allumait les neuf interstices à la fois — neuf
+   pointillés « insérer ici » entre les rangées, et au doigt, où le
+   survol reste collé après un toucher, ils ne s'éteignaient plus. Seul
+   l'interstice sous le pointeur se montre ; au doigt, on pose le point
+   par « ⋯ › Insérer après ce bloc », et seul le point posé se voit. */
+@media (hover: hover) {
+  .blocs .entre button:hover {
+    opacity: 1;
+    border-top-color: var(--rule-controle);
+    color: var(--accent-ink);
+  }
+}
 .blocs .entre button:focus-visible {
   opacity: 1;
   border-top-color: var(--rule-controle);
+}
+@media (hover: none) {
+  .blocs .entre:not(.vise) button {
+    visibility: hidden;
+  }
 }
 .blocs .entre.vise button {
   opacity: 1;
   color: var(--accent-ink);
   border-top: 2px solid var(--accent);
   font-weight: 600;
+}
+/* posé, le point a sa propre hauteur : son libellé ne chevauche plus
+   la rangée suivante */
+.blocs .entre.vise {
+  height: 22px;
 }
 
 /* ── Entraîner : un mode, pas un écran ────────────────────────

@@ -103,10 +103,16 @@ export const Seance = {
           <ol class="blocs" data-blocs></ol>
           <div class="ajouts">
             <button type="button" class="proposer" data-act="proposer" title="Un déroulé complet, calé sur le temps de glace et l'historique du groupe, à retoucher">✦ Proposer un déroulé</button>
-            <button type="button" data-act="libre" data-titre="">+ Bloc libre</button>
-            <button type="button" data-act="libre" data-titre="Pause eau" data-duree="2">+ Pause eau</button>
-            <button type="button" data-act="libre" data-titre="Mot du coach" data-duree="3">+ Mot du coach</button>
-            <button type="button" data-act="inserer-modele" title="Les blocs d'un modèle — un échauffement type, une séquence qu'on refait — au point d'insertion">+ Depuis un modèle…</button>
+            <!-- Cinq boutons encadrés passaient sur deux lignes, « Depuis
+                 un modèle… » seul sur la seconde, à égalité avec
+                 « Proposer ». Un seul bouton porte le geste principal ;
+                 les ajouts ponctuels se lisent comme une phrase. -->
+            <p class="ajouts-mots"><span class="ajouts-dit">Ajouter :</span>
+              <button type="button" class="mot" data-act="libre" data-titre="">bloc libre</button>
+              <button type="button" class="mot" data-act="libre" data-titre="Pause eau" data-duree="2">pause eau</button>
+              <button type="button" class="mot" data-act="libre" data-titre="Mot du coach" data-duree="3">mot du coach</button>
+              <button type="button" class="mot" data-act="inserer-modele" title="Les blocs d'un modèle — un échauffement type, une séquence qu'on refait — au point d'insertion">un modèle…</button>
+            </p>
           </div>
           <label class="notes">Notes <textarea name="notes" rows="4" placeholder="Matériel à sortir, joueurs à surveiller, ce qu'on refera…">${esc(se.notes)}</textarea></label>
         </div>
@@ -145,6 +151,9 @@ export const Seance = {
        remonter à coups de flèche. On pose un point d'insertion entre
        deux blocs, et tout ce qu'on ajoute y va. */
     let insertion = null;
+    /* Le bloc dont on règle la durée au doigt : sa réglette s'ouvre
+       sous lui. Un seul à la fois. */
+    let reglee = null;
 
     const blocsEl = sec.querySelector("[data-blocs]");
     const friseEl = sec.querySelector("[data-frise]");
@@ -248,6 +257,51 @@ export const Seance = {
        existe — un champ vide sous chaque titre doublait la hauteur. */
     const notesOuvertes = new Set();
 
+    /* RÉGLER UNE DURÉE AU DOIGT. Toucher « 4′ » ouvrait un champ de
+       trente pixels et le clavier, pour taper un chiffre. La réglette
+       garde la minute près (− et + larges) et met à portée les durées
+       qu'on donne vraiment à un exercice. */
+    const DUREES = [3, 5, 8, 10, 12, 15];
+    function reglette(b, c) {
+      const d = Number(b.duree) || 1;
+      return `
+        <li class="reglette" data-regle-de="${b.id}" style="--c:${c}">
+          <div class="reglette-pas" role="group" aria-label="Durée du bloc">
+            <button type="button" class="pas" data-act="moins" aria-label="Une minute de moins" ${d <= 1 ? "disabled" : ""}>−</button>
+            <output aria-live="polite">${d} min</output>
+            <button type="button" class="pas" data-act="plus" aria-label="Une minute de plus" ${d >= 120 ? "disabled" : ""}>+</button>
+            <button type="button" class="fermer" data-act="regler">OK</button>
+          </div>
+          <div class="reglette-durees" role="group" aria-label="Durées courantes">
+            ${DUREES.map((m) => `<button type="button" data-act="fixer" data-min="${m}" aria-pressed="${m === d}">${m}</button>`).join("")}
+          </div>
+        </li>`;
+    }
+
+    /* Une durée change : la rangée et sa réglette se mettent à jour sur
+       place, sans repeindre — le bouton garde le focus et se laisse
+       marteler, au doigt comme au clavier. */
+    function majDuree(b) {
+      const d = Number(b.duree) || 1;
+      const ligne = blocsEl.querySelector(`li[data-id="${b.id}"]`);
+      if (ligne) {
+        ligne.querySelector("input[name='duree']").value = d;
+        ligne.querySelector("[data-act='moins']").disabled = d <= 1;
+        const touche = ligne.querySelector(".duree-touche");
+        touche.textContent = `${d} min`;
+        touche.setAttribute("aria-label", `Durée : ${d} minutes — régler`);
+      }
+      const r = blocsEl.querySelector(`li[data-regle-de="${b.id}"]`);
+      if (r) {
+        r.querySelector("output").textContent = `${d} min`;
+        r.querySelector("[data-act='moins']").disabled = d <= 1;
+        r.querySelector("[data-act='plus']").disabled = d >= 120;
+        for (const p of r.querySelectorAll("[data-act='fixer']")) p.setAttribute("aria-pressed", String(Number(p.dataset.min) === d));
+      }
+      peindreTemps();
+      toucher();
+    }
+
     function peindreBlocs() {
       blocsEl.innerHTML = se.blocs.length
         ? se.blocs
@@ -274,6 +328,7 @@ export const Seance = {
                     <button type="button" data-act="moins" aria-label="Une minute de moins" ${Number(b.duree) <= 1 ? "disabled" : ""}>−</button>
                     <input type="number" name="duree" min="1" max="120" value="${esc(b.duree)}" aria-label="Durée en minutes"><span class="unite">′</span>
                     <button type="button" data-act="plus" aria-label="Une minute de plus">+</button>
+                    <button type="button" class="duree-touche" data-act="regler" aria-expanded="${reglee === b.id}" aria-label="Durée : ${esc(b.duree)} minutes — régler">${esc(b.duree)} min</button>
                   </span>
                   <button type="button" class="cadenas" data-act="verrou" aria-pressed="${!!b.verrou}" title="${b.verrou ? "Cadenassé : « Compléter » le garde tel quel" : "Cadenasser : « Proposer » gardera ce bloc et complétera autour"}" aria-label="Cadenasser ce bloc">${CADENAS(!!b.verrou)}</button>
                   <details class="menu bloc-menu">
@@ -281,6 +336,7 @@ export const Seance = {
                     <div class="menu-liste">
                       ${ex ? `<button type="button" data-act="atelier">Fiche atelier (PDF)</button>` : ""}
                       ${b.note ? "" : `<button type="button" data-act="consigne">Ajouter une consigne</button>`}
+                      <button type="button" data-act="inserer-apres">${insertion === i + 1 ? "Ne plus insérer après ce bloc" : "Insérer après ce bloc"}</button>
                       <button type="button" data-act="dupliquer-bloc">Dupliquer</button>
                       <button type="button" data-act="monter" ${i === 0 ? "disabled" : ""}>Monter</button>
                       <button type="button" data-act="descendre" ${i === se.blocs.length - 1 ? "disabled" : ""}>Descendre</button>
@@ -289,6 +345,7 @@ export const Seance = {
                     </div>
                   </details>
                 </li>
+                ${reglee === b.id ? reglette(b, c) : ""}
                 ${ouvert ? apercuBloc(b, ex) : ""}
                 <li class="entre ${insertion === i + 1 ? "vise" : ""}"><button type="button" data-inserer="${i + 1}" title="Insérer ici ce qu'on ajoutera">${insertion === i + 1 ? "on insère ici — cliquer pour annuler" : "insérer ici"}</button></li>`;
             })
@@ -365,6 +422,14 @@ export const Seance = {
       document.addEventListener("pointercancel", finir);
     });
 
+    blocsEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !reglee || !e.target.closest("li.reglette")) return;
+      const id = reglee;
+      reglee = null;
+      peindreBlocs();
+      blocsEl.querySelector(`li[data-id="${id}"] .duree-touche`)?.focus();
+    });
+
     blocsEl.addEventListener("input", (e) => {
       const li = e.target.closest("li[data-id]");
       if (!li) return;
@@ -387,9 +452,9 @@ export const Seance = {
         return;
       }
       const btn = e.target.closest("button[data-act]");
-      const li = e.target.closest("li[data-id], li[data-apercu-de]");
+      const li = e.target.closest("li[data-id], li[data-apercu-de], li[data-regle-de]");
       if (!btn || !li) return;
-      const id = li.dataset.id || li.dataset.apercuDe;
+      const id = li.dataset.id || li.dataset.apercuDe || li.dataset.regleDe;
       const i = se.blocs.findIndex((x) => x.id === id);
       if (i < 0) return;
       const menu = btn.closest("details.menu");
@@ -397,12 +462,26 @@ export const Seance = {
       const b = se.blocs[i];
       if (btn.dataset.act === "moins" || btn.dataset.act === "plus") {
         b.duree = Math.max(1, Math.min(120, (Number(b.duree) || 1) + (btn.dataset.act === "plus" ? 1 : -1)));
-        // on repeint la rangée seulement : le bouton garde le focus et
-        // se laisse marteler, au doigt comme au clavier
-        li.querySelector("input[name='duree']").value = b.duree;
-        li.querySelector("[data-act='moins']").disabled = b.duree <= 1;
-        peindreTemps();
-        toucher();
+        majDuree(b);
+        return;
+      }
+      if (btn.dataset.act === "fixer") {
+        b.duree = Number(btn.dataset.min);
+        majDuree(b);
+        return;
+      }
+      if (btn.dataset.act === "regler") {
+        const ouvrir = reglee !== id;
+        reglee = ouvrir ? id : null;
+        peindreBlocs();
+        blocsEl
+          .querySelector(ouvrir ? `li[data-regle-de="${id}"] [data-act='plus']` : `li[data-id="${id}"] .duree-touche`)
+          ?.focus();
+        return;
+      }
+      if (btn.dataset.act === "inserer-apres") {
+        insertion = insertion === i + 1 ? null : i + 1;
+        peindreBlocs();
         return;
       }
       if (btn.dataset.act === "verrou") {
