@@ -23,6 +23,7 @@ import { choisir } from "./dialogue.js";
 import { exporterFicheAtelier, pastille, mention, blocTechnique } from "./communs.js";
 import { svg } from "./patinoire.js";
 import { estFaite, formaterCourt } from "../core/analyse.js";
+import { Navigation } from "../core/navigation.js";
 
 export const Exercice = {
   afficher(main, id, action) {
@@ -45,7 +46,7 @@ function lire(sec, ex) {
   sec.classList.add("fiche-lecture");
   sec.innerHTML = `
     <div class="entete">
-      <a class="retour" href="#/exercices">← Bibliothèque</a>
+      ${Navigation.lienRetour("#/exercices", "Bibliothèque")}
       <span class="spacer"></span>
       <button type="button" data-act="seance">+ Ajouter à une séance…</button>
       <a class="bouton primaire" href="#/exercice/${ex.id}/modifier">✎ Modifier</a>

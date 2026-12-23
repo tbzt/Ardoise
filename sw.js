@@ -58,6 +58,7 @@ const COQUE = [
   "./js/core/ids.js",
   "./js/core/installation.js",
   "./js/core/materiel.js",
+  "./js/core/navigation.js",
   "./js/core/pdf.js",
   "./js/core/storage.js",
   "./js/core/store.js",

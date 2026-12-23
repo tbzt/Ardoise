@@ -21,6 +21,7 @@ import { choisir } from "./widgets/dialogue.js";
 import { brancherCompte } from "./widgets/compte.js";
 import { brancherRecherche } from "./widgets/recherche.js";
 import { Installation } from "./core/installation.js";
+import { Navigation } from "./core/navigation.js";
 
 const main = document.getElementById("main");
 let ecran = null;
@@ -46,7 +47,9 @@ function monter() {
   const [nom, id, action] = h.split("/");
   if (ecran && ecran.detruire) ecran.detruire();
   ecran = null;
-  if (!location.hash.includes("#", 1)) window.scrollTo(0, 0);
+  // revenir à un écran déjà traversé reprend où l'on en était ; un
+  // écran neuf part du haut (sauf ancre interne : #/seance/x#bilan)
+  const reprise = Navigation.arriver(location.hash || "#/seances");
 
   /* L'accueil est « Séances », et non plus la bibliothèque : on ouvre
      Ardoise pour préparer ou mener sa prochaine séance, pas pour
@@ -94,7 +97,24 @@ function monter() {
      un nom à lui, et non celui de la première partie de l'adresse, qui
      vaut « seance » aussi bien pour la préparation que pour le banc. */
   document.body.dataset.ecran = (nom === "seance" && action) || nom || "seances";
+  if (!location.hash.includes("#", 1)) window.scrollTo(0, reprise || 0);
 }
+
+/* Le navigateur sait aussi restaurer le défilement d'une entrée
+   d'historique, mais avant que l'écran ne soit remonté — donc sur
+   l'ancien contenu. C'est la pile de Navigation qui s'en charge. */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+/* « ← … » vers l'écran d'où l'on vient : un pas en arrière dans
+   l'historique, plutôt qu'une entrée de plus. */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-retour]");
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  if (Navigation.estPrecedent(a.getAttribute("href"))) {
+    e.preventDefault();
+    history.back();
+  }
+});
 
 
 /* ── Démarrage ─────────────────────────────────────────────────── */

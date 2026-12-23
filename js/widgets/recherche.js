@@ -16,6 +16,7 @@ import { Store, blocDepuisExercice } from "../core/store.js";
 import { esc, statut, formaterDuree, formaterJour, sansAccents, debounce } from "../core/dom.js";
 import { pastille, mention, exporterFicheAtelier } from "./communs.js";
 import { estFaite, libelleUsage, usageExercices, seancesFaites, formaterCourt } from "../core/analyse.js";
+import { Navigation } from "../core/navigation.js";
 
 const MAX = 6;
 
@@ -37,12 +38,109 @@ function correspond(meule, mots) {
   return mots.every((x) => m.includes(x));
 }
 
+function usageCible() {
+  const cible = prochaine();
+  return cible && cible.groupeId ? usageExercices(seancesFaites(cible.groupeId)) : null;
+}
+
+const SEP = `<span class="sep">·</span>`;
+
+function itemExercice(e, usage) {
+  return {
+    type: "exercice",
+    id: e.id,
+    nom: e.nom || "Sans nom",
+    detail: `${pastille(e.categorie)}${SEP}${mention(formaterDuree(e.duree))}${
+      usage ? `${SEP}${mention(libelleUsage(usage.get(e.id)), usage.get(e.id) ? "" : "attire")}` : ""
+    }`,
+  };
+}
+
+function itemSeance(s) {
+  return {
+    type: "seance",
+    id: s.id,
+    nom: s.titre || "Séance sans titre",
+    detail: `${mention(s.modele ? "modèle" : formaterJour(s.date) || "sans date")}${s.groupe ? `${SEP}${mention(s.groupe)}` : ""}${
+      estFaite(s) ? `${SEP}${mention("faite")}` : ""
+    }`,
+  };
+}
+
+function itemGroupe(g) {
+  return {
+    type: "groupe",
+    id: g.id,
+    nom: g.nom || "Groupe sans nom",
+    detail: mention(`${seancesFaites(g.id).length} séances faites`),
+  };
+}
+
+/* LES COMMANDES. La palette ne savait que trouver ; elle sait aussi
+   faire ce qu'on vient y chercher le plus souvent sans avoir à le
+   nommer : préparer la prochaine séance, la mener, créer quelque chose.
+   Elles s'affichent avant toute frappe, et se retrouvent ensuite par
+   leurs mots (« nouv », « glace », « sombre »). */
+function commandes() {
+  const liste = [];
+  const s = prochaine();
+  if (s) {
+    const quand = `${formaterJour(s.date) || "sans date"}${s.groupe ? ` · ${s.groupe}` : ""}`;
+    liste.push({ id: "preparer", nom: "Préparer la prochaine séance", detail: mention(quand), mots: "preparer prochaine seance deroule", faire: () => (location.hash = `#/seance/${s.id}`) });
+    if (s.blocs.length)
+      liste.push({ id: "glace", nom: "Mener la prochaine séance au bord de la glace", detail: mention(quand), mots: "bord glace mener entrainer chrono", faire: () => (location.hash = `#/seance/${s.id}/glace`) });
+  }
+  liste.push(
+    {
+      id: "nouvelle-seance",
+      nom: "Nouvelle séance",
+      mots: "nouvelle creer seance ajouter",
+      faire: () => (location.hash = `#/seance/${Store.seances.creer().id}`),
+    },
+    {
+      id: "nouvel-exercice",
+      nom: "Nouvel exercice",
+      mots: "nouvel nouveau creer exercice dessiner schema",
+      faire: () => (location.hash = `#/exercice/${Store.exercices.creer().id}/modifier`),
+    },
+    {
+      id: "nouveau-groupe",
+      nom: "Nouveau groupe",
+      mots: "nouveau creer groupe equipe",
+      faire: () => (location.hash = `#/groupe/${Store.groupes.creer().id}`),
+    },
+    { id: "theme", nom: "Changer de thème", detail: mention("clair, sombre, automatique"), mots: "theme sombre clair nuit jour couleur", faire: () => document.getElementById("act-theme")?.click() },
+    { id: "exporter", nom: "Exporter mes données", detail: mention("un fichier JSON"), mots: "exporter sauvegarder archive json donnees", faire: () => document.getElementById("act-exporter")?.click() },
+  );
+  return liste.map((c) => ({ ...c, type: "commande", detail: c.detail || "" }));
+}
+
+/* Avant qu'on tape : ce qu'on a ouvert récemment, puis les commandes. */
+function avantFrappe() {
+  const usage = usageCible();
+  const recents = Navigation.recents()
+    .map((r) => {
+      if (r.type === "exercice") {
+        const e = Store.exercices.get(r.id);
+        return e && itemExercice(e, usage);
+      }
+      if (r.type === "seance") {
+        const s = Store.seances.get(r.id);
+        return s && itemSeance(s);
+      }
+      const g = Store.groupes.get(r.id);
+      return g && itemGroupe(g);
+    })
+    .filter(Boolean)
+    .slice(0, 5);
+  return { recents, commandes: commandes() };
+}
+
 function chercher(q) {
   const mots = sansAccents(q).split(/\s+/).filter(Boolean);
-  if (!mots.length) return { exercices: [], seances: [], groupes: [] };
+  if (!mots.length) return { exercices: [], seances: [], groupes: [], commandes: [] };
 
-  const cible = prochaine();
-  const usage = cible && cible.groupeId ? usageExercices(seancesFaites(cible.groupeId)) : null;
+  const usage = usageCible();
 
   const exercices = Store.exercices
     .tous()
@@ -53,41 +151,26 @@ function chercher(q) {
       ),
     )
     .slice(0, MAX)
-    .map((e) => ({
-      type: "exercice",
-      id: e.id,
-      nom: e.nom || "Sans nom",
-      detail: `${pastille(e.categorie)}<span class="sep">·</span>${mention(formaterDuree(e.duree))}${
-        usage ? `<span class="sep">·</span>${mention(libelleUsage(usage.get(e.id)), usage.get(e.id) ? "" : "attire")}` : ""
-      }`,
-    }));
+    .map((e) => itemExercice(e, usage));
 
   const seances = Store.seances
     .toutes()
     .filter((s) => correspond([s.titre, s.groupe, s.lieu, s.objectif, s.date].join(" "), mots))
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     .slice(0, MAX)
-    .map((s) => ({
-      type: "seance",
-      id: s.id,
-      nom: s.titre || "Séance sans titre",
-      detail: `${mention(formaterJour(s.date) || "sans date")}${s.groupe ? `<span class="sep">·</span>${mention(s.groupe)}` : ""}${
-        estFaite(s) ? `<span class="sep">·</span>${mention("faite")}` : ""
-      }`,
-    }));
+    .map(itemSeance);
 
   const groupes = Store.groupes
     .tous()
     .filter((g) => correspond([g.nom, g.description].join(" "), mots))
     .slice(0, MAX)
-    .map((g) => ({
-      type: "groupe",
-      id: g.id,
-      nom: g.nom || "Groupe sans nom",
-      detail: mention(`${seancesFaites(g.id).length} séances faites`),
-    }));
+    .map(itemGroupe);
 
-  return { exercices, seances, groupes };
+  const cmds = commandes()
+    .filter((c) => correspond(`${c.nom} ${c.mots}`, mots))
+    .slice(0, 4);
+
+  return { exercices, seances, groupes, commandes: cmds };
 }
 
 /* Les actions possibles sur un résultat. La première est celle
@@ -112,10 +195,15 @@ function actions(r) {
     liste.push({ id: "bilan", libelle: s && s.bilan && s.bilan.fait ? "Voir le bilan" : "Faire le bilan" });
     return liste;
   }
+  if (r.type === "commande") return [{ id: "ouvrir", libelle: "Lancer" }];
   return [{ id: "ouvrir", libelle: "Ouvrir le groupe" }];
 }
 
 function agir(r, quoi, d) {
+  if (r.type === "commande") {
+    r.faire();
+    return;
+  }
   if (r.type === "exercice") {
     if (quoi === "ajouter") {
       const cible = prochaine();
@@ -176,19 +264,21 @@ export function ouvrirRecherche(depart = "") {
   let selAction = 0;
 
   function peindre() {
-    const r = chercher(champ.value);
-    plats = [
-      ...r.exercices.map((x) => ({ ...x, groupe: "Exercices" })),
-      ...r.seances.map((x) => ({ ...x, groupe: "Séances" })),
-      ...r.groupes.map((x) => ({ ...x, groupe: "Groupes" })),
-    ];
+    const vide = !champ.value.trim();
+    if (vide) {
+      const r = avantFrappe();
+      plats = [...r.recents.map((x) => ({ ...x, groupe: "Récents" })), ...r.commandes.map((x) => ({ ...x, groupe: "Commandes" }))];
+    } else {
+      const r = chercher(champ.value);
+      plats = [
+        ...r.exercices.map((x) => ({ ...x, groupe: "Exercices" })),
+        ...r.seances.map((x) => ({ ...x, groupe: "Séances" })),
+        ...r.groupes.map((x) => ({ ...x, groupe: "Groupes" })),
+        ...r.commandes.map((x) => ({ ...x, groupe: "Commandes" })),
+      ];
+    }
     if (sel >= plats.length) sel = Math.max(0, plats.length - 1);
 
-    if (!champ.value.trim()) {
-      corps.innerHTML = `<p class="palette-vide">Tapez quelques lettres. La recherche pardonne les accents et l'ordre des mots : « tir revers » trouve « Réception en revers et tir ».</p>`;
-      pied.innerHTML = "";
-      return;
-    }
     if (!plats.length) {
       corps.innerHTML = `<p class="palette-vide">Rien ne correspond.</p>`;
       pied.innerHTML = "";
@@ -206,6 +296,7 @@ export function ouvrirRecherche(depart = "") {
       html += `<li class="${i === sel ? "sel" : ""}" data-i="${i}"><span class="nom">${esc(x.nom)}</span><span class="detail">${x.detail}</span></li>`;
     });
     html += `</ul>`;
+    if (vide) html += `<p class="palette-vide">La recherche pardonne les accents et l'ordre des mots : « tir revers » trouve « Réception en revers et tir ».</p>`;
     corps.innerHTML = html;
     peindrePied();
     const el = corps.querySelector("li.sel");
@@ -297,7 +388,13 @@ export function ouvrirRecherche(depart = "") {
     if (b) valider(b.dataset.action);
   });
 
+  // un changement d'écran qui ne vient pas d'elle (bouton précédent,
+  // lien externe) referme la palette : elle restait ouverte par-dessus
+  // un écran qui n'était plus celui où on l'avait appelée
+  const fermerSurNavigation = () => d.open && d.close();
+  window.addEventListener("hashchange", fermerSurNavigation);
   d.addEventListener("close", () => {
+    window.removeEventListener("hashchange", fermerSurNavigation);
     d.remove();
     ouverte = null;
   });

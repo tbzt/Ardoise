@@ -7,9 +7,10 @@ import { CATEGORIES } from "../data/catalogue.js";
 import { pastille, mention, vignette, codesTechniques, barreFiltres, filtrer, trier, exporterPdf, exporterCarte, exporterFicheAtelier } from "./communs.js";
 import { svg } from "./patinoire.js";
 import { seancesDuGroupe, seancesFaites, usageExercices, recouvrement, aRevoir, libelleUsage, formaterCourt, estFaite, cycleCourant } from "../core/analyse.js";
-import { apercu, choisir } from "./dialogue.js";
+import { apercu, choisir, demander } from "./dialogue.js";
 import { proposerDeroule } from "../core/brouillon.js";
 import { nouvelId } from "../core/ids.js";
+import { Navigation } from "../core/navigation.js";
 
 /* Le cadenas, ouvert ou fermé : dessiné plutôt qu'en émoji, pour qu'il
    prenne la couleur du texte et la même taille partout. */
@@ -31,7 +32,7 @@ export const Seance = {
 
     sec.innerHTML = `
       <div class="entete">
-        <a class="retour" href="#/seances">← Séances</a>
+        ${Navigation.lienRetour("#/seances", "Séances", (r) => ["groupe", "groupes", "seances", "exercices", "exercice"].includes(r.nom))}
         <span class="spacer"></span>
         <span class="etat" data-etat>Enregistré</span>
         ${actionPrincipale(se)}
@@ -781,13 +782,23 @@ export const Seance = {
       if (c.name === "duree_glace") se.duree_glace = Math.max(1, Number(c.value) || 1);
       else if (c.name === "groupeId") {
         if (c.value === "__nouveau") {
-          const nom = prompt("Nom du nouveau groupe :", "");
-          if (nom && nom.trim()) {
-            const g = Store.groupes.parNom(nom) || Store.groupes.creer({ nom: nom.trim() });
+          // la boîte est asynchrone : le sélecteur revient tout de
+          // suite au groupe d'avant, puis passe au nouveau s'il y en a un
+          c.innerHTML = optionsGroupes(se);
+          demander({ titre: "Nouveau groupe", libelle: "Nom du groupe", valider: "Créer et rattacher" }).then((nom) => {
+            if (!nom) return;
+            const g = Store.groupes.parNom(nom) || Store.groupes.creer({ nom });
             se.groupeId = g.id;
             se.groupe = g.nom;
-          }
-          c.innerHTML = optionsGroupes(se);
+            appliquerCreneau(g);
+            c.innerHTML = optionsGroupes(se);
+            peindreContexte();
+            peindreBibli();
+            peindreTemps();
+            peindreResume();
+            toucher();
+          });
+          return;
         } else {
           se.groupeId = c.value || null;
           const g = se.groupeId ? Store.groupes.get(se.groupeId) : null;
@@ -834,9 +845,9 @@ export const Seance = {
         if (!choix) return;
         let [mode, gid] = choix.split(":");
         if (mode === "nouveau") {
-          const nom = prompt("Nom du nouveau groupe :", "");
-          if (!nom || !nom.trim()) return;
-          gid = (Store.groupes.parNom(nom) || Store.groupes.creer({ nom: nom.trim() })).id;
+          const nom = await demander({ titre: "Nouveau groupe", libelle: "Nom du groupe", valider: "Créer et y copier la séance" });
+          if (!nom) return;
+          gid = (Store.groupes.parNom(nom) || Store.groupes.creer({ nom })).id;
           mode = "copie";
         }
         const g = Store.groupes.get(gid);

@@ -26,6 +26,7 @@ import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
 import { estFaite } from "./core/analyse.js";
 import { proposerDeroule } from "./core/brouillon.js";
+import { Navigation, lireRoute } from "./core/navigation.js";
 import { Store } from "./core/store.js";
 import { seancesDeBase } from "./data/catalogue.js";
 import { Distant, HorsLigne, clefCourriel } from "./core/distant.js";
@@ -235,6 +236,37 @@ function verifierAssainissement() {
   // ce que l'écran Séances fait vraiment, et qui plantait
   const total = [amputee, indexee].reduce((t, s) => t + s.blocs.length, 0);
   dire(total === 2, "« blocs.length » ne lève plus sur une donnée revenue amputée");
+}
+
+/* ── D'où l'on vient ──────────────────────────────────────────
+
+   Revenir à un écran déjà traversé doit le retrouver (et oublier ce
+   qu'on a ouvert depuis) ; un écran neuf part du haut. Les routes de
+   l'épreuve sont des listes : elles ne s'inscrivent pas dans les
+   récents de l'utilisateur. */
+
+function verifierNavigation() {
+  groupe("Navigation");
+  const r = lireRoute("#/seance/abc/glace?x=1#bilan");
+  dire(r.nom === "seance" && r.id === "abc" && r.action === "glace", "Une adresse se lit en écran, objet et vue", `${r.nom} / ${r.id} / ${r.action}`);
+  const neufs = [Navigation.arriver("#/seances"), Navigation.arriver("#/exercices?categorie=tir"), Navigation.arriver("#/groupes")];
+  const retour = Navigation.arriver("#/exercices?categorie=tir");
+  const p = Navigation.provenance();
+  dire(
+    neufs.every((x) => x === null) && typeof retour === "number" && p && p.hash === "#/seances" && p.direct,
+    "Revenir à l'écran précédent reprend sa position",
+    `neufs : ${JSON.stringify(neufs)} · retour : ${retour} · provenance : ${p && p.hash}`,
+  );
+  // rouvrir par un autre chemin un écran vu plus tôt est une visite
+  // neuve : le chemin réel (groupes → séances) ne doit pas se perdre
+  Navigation.arriver("#/groupes");
+  const revisite = Navigation.arriver("#/seances");
+  const q = Navigation.provenance();
+  dire(
+    revisite === null && q && q.hash === "#/groupes",
+    "Rouvrir un écran vu plus tôt garde le chemin réel",
+    `reprise : ${revisite} · provenance : ${q && q.hash}`,
+  );
 }
 
 /* ── Compléter autour des cadenas ─────────────────────────────
@@ -679,6 +711,7 @@ export async function lancer(conteneur, resume) {
   verifierAssainissement();
   verifierConflits();
   verifierCadenas();
+  verifierNavigation();
   verifierRecherche();
   await verifierCoque();
   await verifierDistant();

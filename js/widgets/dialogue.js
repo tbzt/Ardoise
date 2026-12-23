@@ -44,6 +44,39 @@ export function choisir({ titre, texte = "", options, vide = "Rien à proposer."
   });
 }
 
+/* Demander un mot — le nom d'un groupe, par exemple. Remplace le
+   prompt() du navigateur : une boîte grise du système, titrée de
+   l'adresse du site, qu'aucun thème ne touche et qui, sur téléphone,
+   ressemblait à une alerte de sécurité. Renvoie le texte saisi, sans
+   espaces autour, ou null si on renonce. */
+export function demander({ titre, texte = "", libelle, valeur = "", valider = "Valider", annuler = "Annuler" }) {
+  return new Promise((resoudre) => {
+    const d = document.createElement("dialog");
+    d.className = "dialogue";
+    d.innerHTML = `
+      <form method="dialog">
+        <h2>${esc(titre)}</h2>
+        ${texte ? `<p class="dialogue-texte">${esc(texte)}</p>` : ""}
+        <label class="dialogue-champ">${esc(libelle)}<input name="valeur" value="${esc(valeur)}" autocomplete="off" required></label>
+        <div class="dialogue-pied">
+          <button type="button" data-annuler>${esc(annuler)}</button>
+          <button type="submit" class="primaire" value="ok">${esc(valider)}</button>
+        </div>
+      </form>`;
+    document.body.appendChild(d);
+    const champ = d.querySelector("input");
+    d.querySelector("[data-annuler]").addEventListener("click", () => d.close(""));
+    d.addEventListener("close", () => {
+      const ok = d.returnValue === "ok" && champ.value.trim();
+      d.remove();
+      resoudre(ok ? champ.value.trim() : null);
+    });
+    d.showModal();
+    champ.focus();
+    champ.select();
+  });
+}
+
 /* L'aperçu d'un exercice : le schéma et l'essentiel du texte, sans
    quitter l'écran. Renvoie "ajouter", "fiche" ou null. */
 export function apercu(ex) {

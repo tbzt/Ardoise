@@ -32,6 +32,7 @@ import { choisir } from "./dialogue.js";
 import { panneauCoachs, badgePartage, nomDuProprietaire } from "./partage.js";
 import { FICHES, FAMILLES, fichesParFamille } from "../data/referentiel.js";
 import { CIBLE, seancesDuGroupe, seancesFaites, estFaite, repartition, usageExercices, aRevoir, noteMoyenne, blocsFaits, formaterCourt, cycleCourant } from "../core/analyse.js";
+import { Navigation } from "../core/navigation.js";
 
 /* Sous ce seuil, une analyse d'équilibre ne mesure rien : elle décrit
    une séance et la présente comme une tendance. */
@@ -62,7 +63,7 @@ export const Groupe = {
 
       sec.innerHTML = `
         <div class="entete">
-          <a class="retour" href="#/groupes">← Groupes</a>
+          ${Navigation.lienRetour("#/groupes", "Groupes", (r) => ["groupes", "seance", "seances"].includes(r.nom))}
           <span class="spacer"></span>
           <span class="etat" data-etat>Enregistré</span>
           <button type="button" class="primaire" data-act="proposer-seance" title="Une séance proposée d'après l'historique, à retoucher">✦ Proposer une séance</button>

@@ -627,6 +627,13 @@ main {
 .entete .retour {
   text-decoration: none;
   font-weight: 600;
+  /* le retour porte maintenant le nom de ce qu'on a quitté — « ← Tirs
+     du poignet depuis le haut du cercle » ne doit pas pousser le reste
+     de l'en-tête hors de l'écran */
+  max-width: min(22rem, 55vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Le seul retour que donne l'auto-enregistrement. Il était en gris
    clair, collé au lien de retour : le seul signe que le travail est à
@@ -1960,6 +1967,19 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
 .palette-corps li.sel {
   background: var(--accent-soft);
 }
+/* Au téléphone, le détail passe sous le nom : côte à côte, « Préparer
+   la prochaine séance » se lisait « Préparer la prochaine s… ». */
+@media (max-width: 640px) {
+  .palette-corps li {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: var(--e2);
+  }
+  .palette-corps li .nom {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+}
 .palette-corps li.sel .nom {
   font-weight: 600;
   color: var(--accent-ink);
@@ -2062,6 +2082,18 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   justify-content: flex-end;
   gap: var(--e2);
   align-items: center;
+}
+.dialogue-champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e1);
+  margin-bottom: var(--e4);
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+}
+.dialogue-champ input {
+  font-size: var(--t-corps);
+  color: var(--ink);
 }
 
 /* ── La feuille imprimée ────────────────────────────────────── */
