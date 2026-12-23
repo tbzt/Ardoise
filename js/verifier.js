@@ -24,7 +24,7 @@ import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT, cadrage } from "./wid
 import { filtrer } from "./widgets/communs.js";
 import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
-import { estFaite } from "./core/analyse.js";
+import { estFaite, formaterCourt } from "./core/analyse.js";
 import { proposerDeroule } from "./core/brouillon.js";
 import { Navigation, lireRoute } from "./core/navigation.js";
 import { Store } from "./core/store.js";
@@ -276,6 +276,16 @@ function verifierBibliotheque() {
     "Les collections ne s'écrivent que si elles portent quelque chose",
     `vide → absent ; [" Ados ","Ados","",3] → ${JSON.stringify(avec.collections)}`,
   );
+}
+
+/* Les dates courtes se lisent comme on les dit : « Le mettre au
+   16 déc. », et l'année n'apparaît que si ce n'est pas celle-ci. */
+function verifierDatesCourtes() {
+  groupe("Dates");
+  const an = new Date().getFullYear();
+  const ici = formaterCourt(`${an}-12-16`);
+  const ailleurs = formaterCourt(`${an - 1}-01-05`);
+  dire(ici === "16 déc." && ailleurs === `5 janv. ${an - 1}` && formaterCourt("") === "", "Une date courte se lit « 16 déc. », l'année seulement si elle diffère", `${ici} · ${ailleurs}`);
 }
 
 /* ── D'où l'on vient ──────────────────────────────────────────
@@ -753,6 +763,7 @@ export async function lancer(conteneur, resume) {
   verifierCadenas();
   verifierNavigation();
   verifierBibliotheque();
+  verifierDatesCourtes();
   verifierRecherche();
   await verifierCoque();
   await verifierDistant();

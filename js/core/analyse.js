@@ -179,10 +179,18 @@ export function conseils(groupeId) {
   return out;
 }
 
+/* « 16 déc. », et l'année seulement si ce n'est pas celle-ci. C'était
+   « 16/12/2026 » : une date de formulaire administratif, dans des
+   phrases comme « Le mettre au 16/12/2026 » ou « à revoir au bilan du
+   16/12/2026 », qui se lisent mieux comme on les dit. */
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 export function formaterCourt(iso) {
   if (!iso) return "";
-  const [a, m, j] = iso.split("-");
-  return `${j}/${m}/${a}`;
+  const [a, m, j] = String(iso).split("-");
+  const mois = MOIS_COURTS[Number(m) - 1];
+  if (!mois || !j) return String(iso);
+  const annee = Number(a) !== new Date().getFullYear() ? ` ${a}` : "";
+  return `${Number(j)} ${mois}${annee}`;
 }
 
 /* « fait il y a 2 séances », « jamais fait », pour la bibliothèque. */

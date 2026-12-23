@@ -2492,17 +2492,19 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   gap: var(--e3);
   margin: var(--e2) 0 var(--e5);
 }
+/* Quatre chiffres, pas quatre cartes : le nombre dans la voix des
+   chiffres, son nom dessous, un filet pour séparer. */
 .groupe-chiffres div {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--rayon);
-  padding: var(--e3) var(--e4);
+  border-top: 1px solid var(--ink);
+  padding: var(--e2) 0 0;
   display: flex;
   flex-direction: column;
 }
 .groupe-chiffres strong {
+  font-family: var(--chiffres);
+  font-weight: 600;
   font-size: var(--t-titre);
-  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 .groupe-chiffres span {
   color: var(--ink-faint);
@@ -2574,6 +2576,128 @@ details.groupe-section[open] summary::before {
   padding: var(--e1) 0;
   border-bottom: 1px solid var(--rule);
 }
+/* « À revoir » : ce qu'il faut revoir, puis le geste qui le remet au
+   programme, en bout de ligne */
+.revoir li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e1) var(--e3);
+}
+.revoir li .quoi {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.revoir li .geste {
+  flex: none;
+}
+
+/* LA CHRONOLOGIE — une ligne de temps : la date en marge, un filet
+   vertical, un point par séance, un losange par début de cycle. */
+.chronologie {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.chronologie::before {
+  content: "";
+  position: absolute;
+  left: 5.5rem;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--rule);
+}
+.chronologie > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  column-gap: var(--e4);
+  padding: var(--e2) 0 var(--e3);
+}
+.chronologie > li > :not(.quand) {
+  grid-column: 2;
+  margin: 0;
+}
+.chronologie > li::after {
+  content: "";
+  position: absolute;
+  left: calc(5.5rem - 4px);
+  top: 0.9em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ground);
+  border: 2px solid var(--ink);
+}
+.chronologie > li.sans-bilan::after {
+  border-color: var(--warning);
+}
+.chronologie > li.jalon::after {
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: var(--ink);
+}
+.chronologie .quand {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  font-family: var(--chiffres);
+  font-weight: 600;
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+  padding-right: var(--e3);
+}
+.chronologie .titre a {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.chronologie .titre a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chronologie .titre .meta {
+  display: block;
+  font-size: var(--t-second);
+  color: var(--ink-faint);
+}
+.chronologie .retenir {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink);
+  margin-top: var(--e1);
+}
+.chronologie .marque {
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.chronologie .revoir-marque {
+  color: var(--warning);
+}
+.chronologie .revoir-marque a {
+  color: inherit;
+}
+.chronologie .jalon p {
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+}
+@media (max-width: 640px) {
+  .chronologie::before {
+    left: 4rem;
+  }
+  .chronologie > li {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: var(--e3);
+  }
+  .chronologie > li::after {
+    left: calc(4rem - 4px);
+  }
+}
 .jamais li {
   line-height: 1.8;
 }
@@ -2589,19 +2713,19 @@ details.groupe-section[open] summary::before {
   margin-bottom: var(--e1);
   font-size: var(--t-second);
 }
-.equilibre .barre {
+.equilibre .part {
   position: relative;
   height: 14px;
   background: var(--panel);
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
   overflow: visible;
 }
-.equilibre .barre i {
+.equilibre .part i {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--rayon-petit);
 }
-.equilibre .barre b {
+.equilibre .part b {
   position: absolute;
   top: -3px;
   bottom: -3px;
@@ -2613,6 +2737,10 @@ details.groupe-section[open] summary::before {
   text-align: right;
 }
 .equilibre .legende {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
   color: var(--ink-faint);
   font-size: var(--t-mention);
   margin-top: var(--e2);
@@ -4603,6 +4731,47 @@ body[data-ecran="glace"] main {
 .tout-vu {
   color: var(--ok);
   font-size: var(--t-second);
+}
+/* Chaque fiche : son nom, la date de son dernier travail (ou
+   « jamais »), et le lien vers les exercices qui la travaillent. */
+.fiches-datees {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--t-second);
+}
+.fiches-datees li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--e2);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.fiches-datees .nom {
+  color: var(--ink);
+}
+.fiches-datees .quand {
+  font-family: var(--chiffres);
+  color: var(--ink-faint);
+  text-align: right;
+}
+.fiches-datees .jamais-vue .quand {
+  color: var(--warning);
+  font-weight: 600;
+}
+.fiches-datees .avance .nom {
+  color: var(--ink-faint);
+}
+.fiches-datees a {
+  grid-column: 1 / -1;
+  font-size: var(--t-mention);
+  justify-self: start;
+}
+.fiches-suite > summary {
+  cursor: pointer;
+  padding: var(--e1) 0;
+  font-size: var(--t-second);
+  color: var(--ink-soft);
 }
 
 /* Un cycle sait où il en est : il était une note dans un repli, sans

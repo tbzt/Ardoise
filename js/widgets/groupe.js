@@ -25,9 +25,9 @@
 
 import { Store, cycleVierge, GLACE_PAR_DEFAUT } from "../core/store.js";
 import { proposerDeroule } from "../core/brouillon.js";
-import { esc, debounce, statut, formaterDate, formaterDuree } from "../core/dom.js";
+import { esc, debounce, statut, formaterDate, formaterDuree, aujourdhuiIso } from "../core/dom.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
-import { pastille, mention } from "./communs.js";
+import { pastille, mention, mettreAuProgramme } from "./communs.js";
 import { choisir } from "./dialogue.js";
 import { panneauCoachs, badgePartage, nomDuProprietaire } from "./partage.js";
 import { FICHES, FAMILLES, fichesParFamille } from "../data/referentiel.js";
@@ -193,6 +193,9 @@ export const Groupe = {
         Store.groupes.sauver(g);
         const se = Store.seances.creer({ groupeId: g.id, groupe: g.nom });
         location.hash = `#/seance/${se.id}`;
+      } else if (b.dataset.act === "reprendre") {
+        mettreAuProgramme(b.dataset.seance, b.dataset.exercice);
+        rendre();
       } else if (b.dataset.act === "rattacher") {
         await rattacher(g);
         rendre();
@@ -235,6 +238,16 @@ export const Groupe = {
 
 /* ── Onglet 1 : ce qui vient ──────────────────────────────────── */
 
+/* Un « à revoir » se LISAIT ici ; il se traite maintenant au même
+   endroit : le remettre à la prochaine séance du groupe (devant le
+   retour au calme), ou dire qu'il y est déjà. */
+function gesteRevoir(r, prochaine) {
+  if (!r.exerciceId || !Store.exercices.get(r.exerciceId) || !prochaine) return "";
+  if ((prochaine.blocs || []).some((b) => b.exerciceId === r.exerciceId))
+    return `<span class="geste">${mention(`au programme du ${formaterCourt(prochaine.date)}`, "bien")}</span>`;
+  return `<span class="geste"><button type="button" class="lien" data-act="reprendre" data-seance="${prochaine.id}" data-exercice="${r.exerciceId}">Le mettre au ${esc(formaterCourt(prochaine.date) || "prochain")}</button></span>`;
+}
+
 function ceQuiVient(g, faites, avenir) {
   const revoir = aRevoir(faites, 3);
   const retenir = faites.filter((s) => s.bilan && s.bilan.fait && s.bilan.retenir).slice(-1)[0];
@@ -248,7 +261,7 @@ function ceQuiVient(g, faites, avenir) {
              <ul class="revoir">${revoir
                .map(
                  (r) =>
-                   `<li>${r.exerciceId && Store.exercices.get(r.exerciceId) ? `<a href="#/exercice/${r.exerciceId}">${esc(r.titre)}</a>` : esc(r.titre)} <small>${esc(formaterCourt(r.date))}${r.commentaire ? ` — ${esc(r.commentaire)}` : ""}</small></li>`,
+                   `<li><span class="quoi">${r.exerciceId && Store.exercices.get(r.exerciceId) ? `<a href="#/exercice/${r.exerciceId}">${esc(r.titre)}</a>` : esc(r.titre)} <small>${esc(formaterCourt(r.date))}${r.commentaire ? ` — ${esc(r.commentaire)}` : ""}</small></span>${gesteRevoir(r, avenir[0])}</li>`,
                )
                .join("")}</ul>
            </section>`
@@ -306,20 +319,8 @@ function ceQuOnAFait(g, faites, tri) {
     </section>
 
     <section class="groupe-section">
-      <h2>Séances passées <small>${faites.length}</small></h2>
-      ${
-        faites.length
-          ? `<ul class="groupe-seances">${faites
-              .slice()
-              .reverse()
-              .map((s) => {
-                const bilan = s.bilan && s.bilan.fait;
-                const nm = noteMoyenne(s);
-                return `<li class="faite"><a href="#/seance/${s.id}"><span class="date">${esc(formaterDate(s.date, { year: undefined }))}</span><strong>${esc(s.titre) || "Séance sans titre"}</strong></a><span class="meta">${formaterDuree(Store.dureeSeance(s))}${bilan ? ` · ${etoiles(s.bilan.note)}${nm ? ` · blocs ${nm.toFixed(1)}/3` : ""}` : ` · <a href="#/seance/${s.id}/bilan">bilan à faire</a>`}</span></li>`;
-              })
-              .join("")}</ul>`
-          : `<p class="vide">Aucune séance faite pour l'instant.</p>`
-      }
+      <h2>Chronologie <small>${faites.length} séance${faites.length > 1 ? "s" : ""}</small></h2>
+      ${faites.length ? chronologie(g, faites) : `<p class="vide">Aucune séance faite pour l'instant.</p>`}
     </section>
 
     <details class="groupe-section">
@@ -336,6 +337,51 @@ function ceQuOnAFait(g, faites, tri) {
           : `<p class="vide">Rien encore : l'historique se remplit avec les séances faites.</p>`
       }
     </details>`;
+}
+
+/* LA CHRONOLOGIE. C'était une liste de titres et de dates ; ce que
+   le bilan avait appris — la note, « à retenir », ce qui était à
+   revoir, ce qui avait bien marché — restait enfermé dans chaque
+   séance. Une ligne de temps verticale, la plus récente en haut : on
+   lit l'histoire du groupe sans ouvrir une séance. Les débuts de
+   cycle s'y posent comme des jalons. */
+function chronologie(g, faites) {
+  const items = faites
+    .slice()
+    .reverse()
+    .map((s) => ({ date: s.date || "", html: etapeSeance(s) }));
+  for (const cy of g.cycles || []) {
+    if (!cy.debut) continue;
+    // seulement les cycles commencés dans l'intervalle de l'historique
+    if (faites.length && cy.debut >= (faites[0].date || "") && cy.debut <= aujourdhuiIso())
+      items.push({ date: cy.debut, jalon: true, html: `<li class="jalon"><span class="quand">${esc(formaterCourt(cy.debut))}</span><p>Début du cycle <strong>${esc(cy.nom || "sans nom")}</strong></p></li>` });
+  }
+  // la plus récente en haut ; à date égale, le jalon AU-DESSUS de la
+  // séance du même jour (le cycle commence avec elle)
+  items.sort((a, b) => b.date.localeCompare(a.date) || (a.jalon ? -1 : 0) - (b.jalon ? -1 : 0));
+  return `<ol class="chronologie">${items.map((x) => x.html).join("")}</ol>`;
+}
+
+function etapeSeance(s) {
+  const bilan = s.bilan && s.bilan.fait ? s.bilan : null;
+  const notes = (bilan && bilan.blocs) || {};
+  const parNote = (n) =>
+    (s.blocs || [])
+      .filter((b) => notes[b.id] && notes[b.id].note === n && notes[b.id].fait !== false)
+      .map((b) => (b.exerciceId && Store.exercices.get(b.exerciceId) ? `<a href="#/exercice/${b.exerciceId}">${esc(b.titre)}</a>` : esc(b.titre)));
+  const revoir = parNote(1);
+  const bien = parNote(3);
+  const nm = noteMoyenne(s);
+  return `
+    <li class="etape ${bilan ? "" : "sans-bilan"}">
+      <span class="quand">${esc(formaterCourt(s.date))}</span>
+      <p class="titre"><a href="#/seance/${s.id}">${esc(s.titre) || "Séance sans titre"}</a>
+        <span class="meta">${formaterDuree(Store.dureeSeance(s))}${bilan && bilan.note ? ` · <span class="etoiles" aria-label="${bilan.note} sur 5">${etoiles(bilan.note)}</span>` : ""}${nm ? ` · blocs ${nm.toFixed(1)}/3` : ""}${bilan && bilan.presents ? ` · ${esc(String(bilan.presents))} présents` : ""}</span></p>
+      ${bilan && bilan.retenir ? `<p class="retenir">${esc(bilan.retenir)}</p>` : ""}
+      ${revoir.length ? `<p class="marque revoir-marque">À revoir : ${revoir.join(", ")}</p>` : ""}
+      ${bien.length ? `<p class="marque bien-marque">Bien passé : ${bien.join(", ")}</p>` : ""}
+      ${bilan ? "" : `<p class="marque"><a href="#/seance/${s.id}/bilan">Bilan à faire</a></p>`}
+    </li>`;
 }
 
 /* ── Onglet 3 : ce qu'on n'a pas fait ─────────────────────────── */
@@ -398,14 +444,35 @@ function ceQuOnNaPasFait(g, faites) {
    invitation à en écrire un, pas une lacune du coach. */
 function techniques(g, faites) {
   const compte = {};
+  const derniere = {};
   for (const se of faites) {
     const vus = new Set();
     for (const b of blocsFaits(se)) {
       const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
       for (const code of (ex && ex.techniques) || []) vus.add(code);
     }
-    for (const code of vus) compte[code] = (compte[code] || 0) + 1;
+    for (const code of vus) {
+      compte[code] = (compte[code] || 0) + 1;
+      if (!derniere[code] || (se.date || "") > derniere[code]) derniere[code] = se.date || "";
+    }
   }
+  // combien d'exercices de la bibliothèque travaillent chaque fiche
+  const nbExos = {};
+  for (const e of Store.exercices.tous()) for (const code of e.techniques || []) nbExos[code] = (nbExos[code] || 0) + 1;
+  /* Chaque fiche dit QUAND elle a été travaillée pour la dernière fois
+     — « jamais », ou une date — et mène aux exercices qui la
+     travaillent, déjà filtrés pour ce groupe. C'était une liste des
+     seules manquantes : on savait ce qui manquait, pas ce qui datait,
+     et rien ne menait à de quoi y remédier. */
+  const ligneFiche = (f) => {
+    const n = nbExos[f.code] || 0;
+    const quand = derniere[f.code] ? `${formaterCourt(derniere[f.code])}${compte[f.code] > 1 ? ` · ${compte[f.code]} séances` : ""}` : "jamais";
+    return `<li class="${derniere[f.code] ? "vue" : "jamais-vue"} ${f.socle ? "" : "avance"}">
+      <span class="nom">${esc(f.nom)}${f.socle ? "" : ` <small>avancé</small>`}</span>
+      <span class="quand">${esc(quand)}</span>
+      ${n ? `<a href="#/exercices?technique=${encodeURIComponent(f.code)}&groupe=${encodeURIComponent(g.id)}" title="Les exercices qui travaillent « ${esc(f.nom)} »">${n} exercice${n > 1 ? "s" : ""}</a>` : ""}
+    </li>`;
+  };
   const visees = new Set(Store.exercices.tous().flatMap((e) => e.techniques || []));
   const parFamille = fichesParFamille();
   const couvertes = FICHES.filter((f) => compte[f.code]).length;
@@ -420,15 +487,28 @@ function techniques(g, faites) {
           .map(([fam, liste]) => {
             const acc = liste.filter((f) => visees.has(f.code));
             const vues = acc.filter((f) => compte[f.code]).length;
-            const manquantes = acc.filter((f) => !compte[f.code]);
+            // jamais travaillées d'abord (le socle avant l'avancé), puis
+            // de la plus ancienne à la plus récente : en tête, ce qui
+            // demande de l'attention
+            const ordre = acc.slice().sort((a, b) => {
+              const da = derniere[a.code] || "";
+              const db = derniere[b.code] || "";
+              if (!da !== !db) return da ? 1 : -1;
+              if (!da && a.socle !== b.socle) return a.socle ? -1 : 1;
+              return da.localeCompare(db);
+            });
             return `
               <div class="famille">
                 <h4>${esc(FAMILLES[fam])} <span class="mono">${vues} / ${acc.length}</span></h4>
                 <div class="jauge"><i style="width:${acc.length ? (vues / acc.length) * 100 : 0}%"></i></div>
+                ${vues === acc.length && acc.length ? `<p class="tout-vu">Toutes travaillées.</p>` : ""}
+                <ul class="fiches-datees">${ordre.slice(0, 8).map(ligneFiche).join("")}</ul>
                 ${
-                  manquantes.length
-                    ? `<ul class="manquantes">${manquantes.map((f) => `<li class="${f.socle ? "" : "avance"}">${esc(f.nom)}${f.socle ? "" : ` <small>avancé</small>`}</li>`).join("")}</ul>`
-                    : `<p class="tout-vu">Toutes travaillées.</p>`
+                  // les huit qui demandent de l'attention d'abord ; le
+                  // reste — travaillé récemment — se replie
+                  ordre.length > 8
+                    ? `<details class="fiches-suite"><summary>${ordre.length - 8} autre${ordre.length - 8 > 1 ? "s" : ""}</summary><ul class="fiches-datees">${ordre.slice(8).map(ligneFiche).join("")}</ul></details>`
+                    : ""
                 }
               </div>`;
           })
@@ -553,7 +633,7 @@ function equilibre(seances) {
       const cible = CIBLE[c];
       const lib = c === "libre" ? "Blocs libres" : CATEGORIES[c].libelle;
       const coul = c === "libre" ? "#8a97a3" : CATEGORIES[c].couleur;
-      return `<div class="equilibre-ligne"><span class="lib">${esc(lib)}</span><span class="barre"><i style="width:${Math.min(100, part)}%;background:${coul}"></i>${cible ? `<b style="left:${cible}%" title="conseillé : ${cible} %"></b>` : ""}</span><span class="mono val">${Math.round(part)} %${cible ? ` <small>/ ${cible}</small>` : ""}</span></div>`;
+      return `<div class="equilibre-ligne"><span class="lib">${esc(lib)}</span><span class="part"><i style="width:${Math.min(100, part)}%;background:${coul}"></i>${cible ? `<b style="left:${cible}%" title="conseillé : ${cible} %"></b>` : ""}</span><span class="mono val">${Math.round(part)} %${cible ? ` <small>/ ${cible}</small>` : ""}</span></div>`;
     })
     .join("")}<p class="legende">La barre pleine, c'est le temps réellement passé ; le trait, la part conseillée pour des adultes débutants. Un écart n'est pas une faute : c'est une information.</p></div>`;
 }

@@ -1,10 +1,12 @@
 /* Ce que plusieurs écrans partagent : la pastille de catégorie, le
    filtre de bibliothèque (recherche + catégories), les vignettes. */
-import { esc, statut, telechargerBlob, slug, sansAccents } from "../core/dom.js";
+import { esc, statut, telechargerBlob, slug, sansAccents, formaterDuree } from "../core/dom.js";
 import { seanceEnPdf, carteDePoche, ficheAtelier } from "./feuillepdf.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
 import { svg, cadrage } from "./patinoire.js";
+import { Store, blocDepuisExercice, estPause } from "../core/store.js";
+import { formaterCourt } from "../core/analyse.js";
 
 /* LA PASTILLE — le seul élément coloré de l'interface. Elle porte le
    système de couleurs qui sert aussi de trait de marge au déroulé, de
@@ -211,4 +213,37 @@ export async function exporterFicheAtelier(ex, bouton, opts = {}) {
       bouton.textContent = libelle;
     }
   }
+}
+
+/* « À revoir, et dans aucune séance à venir » : le geste qui comble
+   ce manque est de le remettre au programme, pas d'aller consulter
+   une fiche de groupe. Partagé par l'accueil et la page d'un groupe. */
+export function mettreAuProgramme(seanceId, exerciceId) {
+  const se = Store.seances.get(seanceId);
+  const ex = Store.exercices.get(exerciceId);
+  if (!se || !ex) return;
+  const bloc = blocDepuisExercice(ex);
+  // Ajouté en queue, l'exercice tombait APRÈS le retour au calme : on
+  // le glisse devant les blocs de fin (retour au calme, et les pauses
+  // qui les entourent), là où un coach l'aurait mis.
+  let i = se.blocs.length;
+  while (i > 0) {
+    const b = se.blocs[i - 1];
+    const ex2 = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
+    if ((ex2 && ex2.categorie === "retour") || estPause(b)) i--;
+    else break;
+  }
+  if (i === 0) i = se.blocs.length;
+  const ou = i < se.blocs.length ? "avant le retour au calme" : "en fin de déroulé";
+  se.blocs.splice(i, 0, bloc);
+  Store.seances.sauver(se);
+  const glace = Number(se.duree_glace) || 0;
+  const total = Store.dureeSeance(se);
+  const depasse = glace && total > glace ? ` La séance dépasse maintenant de ${formaterDuree(total - glace)} : à reprendre dans le déroulé.` : "";
+  statut(`« ${ex.nom} » ajouté à la séance du ${formaterCourt(se.date)}, ${ou}.${depasse}`, {
+    annuler: () => {
+      se.blocs = se.blocs.filter((b) => b.id !== bloc.id);
+      Store.seances.sauver(se);
+    },
+  });
 }

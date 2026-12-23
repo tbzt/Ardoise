@@ -47,6 +47,10 @@ export const Exercices = {
       filtre.usage = filtre.groupeId && ["jamais", "revoir"].includes(params.get("usage")) ? params.get("usage") : "";
       // « #/exercices?collection=Mes classiques » : le lien d'une fiche
       filtre.collection = Store.exercices.collections().includes(params.get("collection")) ? params.get("collection") : "";
+      // « #/exercices?technique=TS.P 2&groupe=… » : depuis la page d'un groupe
+      filtre.technique = Store.exercices.tous().some((e) => (e.techniques || []).includes(params.get("technique"))) ? params.get("technique") : "";
+      // un tri qui a du sens quand on vient d'un groupe
+      if (filtre.groupeId && filtre.technique) filtre.ordre = "moins-fait";
     }
     const sec = document.createElement("section");
     sec.className = "ecran ecran-liste ecran-bibli";

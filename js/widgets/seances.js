@@ -22,9 +22,9 @@
    une action parmi d'autres, c'est la seule qui existe — elle devient
    le bouton principal, et seulement ce jour-là. */
 
-import { Store, blocDepuisExercice, estPause } from "../core/store.js";
+import { Store } from "../core/store.js";
 import { esc, formaterJour, formaterDuree, aujourdhuiIso, statut } from "../core/dom.js";
-import { mention } from "./communs.js";
+import { mention, mettreAuProgramme } from "./communs.js";
 import { proposerDeroule } from "../core/brouillon.js";
 import { estFaite, estModele, aRevoir, seancesFaites, cycleCourant, formaterCourt } from "../core/analyse.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
@@ -87,7 +87,7 @@ export const Seances = {
         const se = Store.seances.depuisModele(b.dataset.id);
         if (se) location.hash = `#/seance/${se.id}`;
       } else if (b.dataset.act === "reprendre") {
-        reprendre(b.dataset.seance, b.dataset.exercice);
+        mettreAuProgramme(b.dataset.seance, b.dataset.exercice);
       } else if (b.dataset.onglet) {
         onglet = b.dataset.onglet;
         rendre();
@@ -113,39 +113,6 @@ function proposerPour(id) {
   statut(`Déroulé proposé pour le ${formaterCourt(se.date)} — à retoucher.${r.objectif ? ` ${r.objectif}.` : ""}`, {
     annuler: () => {
       se.blocs = [];
-      Store.seances.sauver(se);
-    },
-  });
-}
-
-/* « À revoir, et dans aucune séance à venir » : le geste qui comble
-   ce manque est de le remettre au programme, pas d'aller consulter
-   une fiche de groupe. */
-function reprendre(seanceId, exerciceId) {
-  const se = Store.seances.get(seanceId);
-  const ex = Store.exercices.get(exerciceId);
-  if (!se || !ex) return;
-  const bloc = blocDepuisExercice(ex);
-  // Ajouté en queue, l'exercice tombait APRÈS le retour au calme : on
-  // le glisse devant les blocs de fin (retour au calme, et les pauses
-  // qui les entourent), là où un coach l'aurait mis.
-  let i = se.blocs.length;
-  while (i > 0) {
-    const b = se.blocs[i - 1];
-    const ex2 = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
-    if ((ex2 && ex2.categorie === "retour") || estPause(b)) i--;
-    else break;
-  }
-  if (i === 0) i = se.blocs.length;
-  const ou = i < se.blocs.length ? "avant le retour au calme" : "en fin de déroulé";
-  se.blocs.splice(i, 0, bloc);
-  Store.seances.sauver(se);
-  const glace = Number(se.duree_glace) || 0;
-  const total = Store.dureeSeance(se);
-  const depasse = glace && total > glace ? ` La séance dépasse maintenant de ${formaterDuree(total - glace)} : à reprendre dans le déroulé.` : "";
-  statut(`« ${ex.nom} » ajouté à la séance du ${formaterCourt(se.date)}, ${ou}.${depasse}`, {
-    annuler: () => {
-      se.blocs = se.blocs.filter((b) => b.id !== bloc.id);
       Store.seances.sauver(se);
     },
   });
