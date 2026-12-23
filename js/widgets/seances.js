@@ -161,36 +161,36 @@ function rangee(s, passee) {
     .join(`<span class="sep">·</span>`);
 
   return `
-    <article class="rang ${aujourdhui ? "aujourdhui" : ""} ${passee ? "passee" : ""}">
+    <article class="rang rang-cible ${aujourdhui ? "aujourdhui" : ""} ${passee ? "passee" : ""}">
       <p class="quand">
         ${aujourdhui ? `<span class="jour">Aujourd'hui</span>` : `<span class="jour">${esc(formaterJour(s.date))}</span>`}
         ${aujourdhui ? `${esc(formaterJour(s.date))} · ` : ""}${s.heure ? esc(s.heure.replace(":", " h ")) : ""}
       </p>
       <div class="quoi">
-        <h3><a href="#/seance/${s.id}">${esc(s.titre) || "Séance sans titre"}</a></h3>
+        <h3><a class="couvre-rang" href="#/seance/${s.id}">${esc(s.titre) || "Séance sans titre"}</a></h3>
         <p class="ligne-meta">${meta}</p>
         ${s.objectif && !passee ? `<p class="objectif">${esc(s.objectif)}</p>` : ""}
         <p class="gestes">${gestes(s, aujourdhui, passee)}</p>
       </div>
+      <span class="chevron" aria-hidden="true"></span>
     </article>`;
 }
 
-/* Un seul geste est primaire, et il dépend du jour. */
+/* Un seul geste est primaire, et il dépend du jour.
+
+   Chaque branche portait en plus un lien — « Préparer », « Revoir le
+   déroulé » — qui menait à l'adresse de la rangée elle-même. Depuis
+   que la rangée entière est la cible, c'est le même geste écrit deux
+   fois : il ne reste que celui qui mène AILLEURS. */
 function gestes(s, aujourdhui, passee) {
   if (passee || estFaite(s)) {
     const fait = s.bilan && s.bilan.fait;
-    return `<a class="${fait ? "lien" : "bouton primaire"}" href="#/seance/${s.id}/bilan">${fait ? "Voir le bilan" : "Faire le bilan"}</a>
-            <a class="lien" href="#/seance/${s.id}">Revoir le déroulé</a>`;
+    return `<a class="${fait ? "lien" : "bouton primaire"}" href="#/seance/${s.id}/bilan">${fait ? "Voir le bilan" : "Faire le bilan"}</a>`;
   }
   if (!s.blocs.length) {
-    return `<a class="lien" href="#/seance/${s.id}">Préparer</a>
-            <button type="button" class="lien" data-act="proposer" data-id="${s.id}" title="Un déroulé complet calé sur le temps de glace et l'historique du groupe, à retoucher">✦ Proposer un déroulé</button>`;
+    return `<button type="button" class="lien" data-act="proposer" data-id="${s.id}" title="Un déroulé complet calé sur le temps de glace et l'historique du groupe, à retoucher">✦ Proposer un déroulé</button>`;
   }
-  return aujourdhui
-    ? `<a class="bouton primaire" href="#/seance/${s.id}/glace" title="La séance vue du banc">Bord de glace</a>
-       <a class="lien" href="#/seance/${s.id}">Préparer</a>`
-    : `<a class="lien" href="#/seance/${s.id}">Préparer</a>
-       <a class="lien" href="#/seance/${s.id}/glace" title="La séance vue du banc">Bord de glace</a>`;
+  return `<a class="${aujourdhui ? "bouton primaire" : "lien"}" href="#/seance/${s.id}/glace" title="La séance vue du banc">Bord de glace</a>`;
 }
 
 /* ── Le cycle en cours ────────────────────────────────────────── */

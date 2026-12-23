@@ -1,17 +1,27 @@
 /* Dialogue — une boîte modale native, pour choisir dans une liste.
-   Renvoie une promesse : l'identifiant choisi, ou null si on referme. */
+   Renvoie une promesse : l'identifiant choisi, ou null si on referme.
+
+   `texte` est facultatif : une phrase posée sous le titre, pour les
+   choix qui ont besoin d'être expliqués avant d'être faits. Sans lui,
+   l'explication se réfugiait dans le `detail` d'une option — c'est-à-
+   dire à l'endroit où on ne la lit qu'après avoir déjà choisi.
+
+   `annuler` renomme la sortie, et la retire si on la passe vide : une
+   boîte qui ne fait qu'informer n'a rien à annuler, et le mot y pose
+   une question qui n'existe pas. Échap referme de toute façon. */
 import { esc, formaterDuree } from "../core/dom.js";
 import { svg } from "./patinoire.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { blocTechnique } from "./communs.js";
 
-export function choisir({ titre, options, vide = "Rien à proposer." }) {
+export function choisir({ titre, texte = "", options, vide = "Rien à proposer.", annuler = "Annuler" }) {
   return new Promise((resoudre) => {
     const d = document.createElement("dialog");
     d.className = "dialogue";
     d.innerHTML = `
       <form method="dialog">
         <h2>${esc(titre)}</h2>
+        ${texte ? `<p class="dialogue-texte">${esc(texte)}</p>` : ""}
         ${
           options.length
             ? `<ul class="choix">${options
@@ -22,7 +32,7 @@ export function choisir({ titre, options, vide = "Rien à proposer." }) {
                 .join("")}</ul>`
             : `<p class="vide">${esc(vide)}</p>`
         }
-        <div class="dialogue-pied"><button type="submit" value="">Annuler</button></div>
+        ${annuler ? `<div class="dialogue-pied"><button type="submit" value="">${esc(annuler)}</button></div>` : ""}
       </form>`;
     document.body.appendChild(d);
     d.addEventListener("close", () => {

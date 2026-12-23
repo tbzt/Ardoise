@@ -394,6 +394,72 @@ label small {
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
+/* Les pictogrammes n'existent que pour la barre d'onglets du bas :
+   sur PC la barre garde ses trois mots, telle qu'elle était. */
+.pictogramme {
+  display: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── La barre d'onglets, sur téléphone ────────────────────────
+   Les trois destinations occupaient 284 px au sommet d'un écran
+   de 375 : la barre débordait sur TROIS rangées — 135 px, dix-sept
+   pour cent de la hauteur — et le « ⋯ » finissait seul sur la
+   troisième. Elles descendent donc en bas, là où se trouve le
+   pouce de la main qui tient le téléphone.
+
+   Ce n'est pas un gain de pixels (48 en haut + 58 en bas ≈ les 135
+   d'avant) : c'est que la barre ne se replie PLUS JAMAIS, quel que
+   soit le libellé, et qu'on atteint les trois écrans sans changer
+   de main. */
+@media (max-width: 640px) {
+  .modes {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--plan-collant);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 0;
+    background: var(--panel);
+    border-top: 1px solid var(--rule);
+    /* l'encoche du bas (le trait de l'iPhone) : sans cela, les
+       étiquettes passent dessous une fois l'appli installée */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .modes a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: var(--tap);
+    padding: 7px 4px 7px;
+    border-radius: 0;
+    font-size: var(--t-micro);
+    font-weight: 600;
+  }
+  .modes a .pictogramme {
+    display: block;
+    width: 23px;
+    height: 23px;
+  }
+  /* Un onglet actif se marque par la COULEUR, pas par un bloc de
+     fond : une pastille pleine en bas de l'écran pèse plus que
+     l'écran lui-même. */
+  .modes a.actif,
+  .modes a:hover {
+    background: transparent;
+    color: var(--accent);
+  }
+  .modes a.actif .pictogramme {
+    stroke-width: 2.1;
+  }
+}
 .barre button {
   font-size: var(--t-second);
   min-height: var(--tap-menu);
@@ -482,7 +548,11 @@ label small {
   #statut {
     left: var(--e2);
     right: var(--e2);
-    bottom: var(--e2);
+    /* au-dessus de la barre d'onglets, jamais dessus : le mot porte un
+       « Annuler », et un bouton qu'on ne peut pas viser ne sert à rien.
+       --bas-barre vaut 0 là où il n'y a pas d'onglets — au bord de la
+       glace, par exemple, où la barre est masquée. */
+    bottom: calc(var(--bas-barre, 0px) + var(--e2));
     max-width: none;
   }
   #statut .annuler {
@@ -511,6 +581,13 @@ main {
   max-width: 1280px;
   margin: 0 auto;
   padding: var(--e4);
+  /* Sur téléphone, la navigation est une barre d'onglets posée en bas
+     de l'écran : le contenu doit pouvoir finir de défiler par-dessus,
+     sinon la dernière vignette de la bibliothèque reste dessous.
+     --bas-barre est mesurée dans app.js et vaut 0 partout où il n'y a
+     pas d'onglets — sur PC, et au bord de la glace. Pas de requête
+     média, donc : le jeton suffit, et il ne peut pas se démentir. */
+  padding-bottom: calc(var(--bas-barre, 0px) + var(--e4));
 }
 .entete {
   display: flex;
@@ -1853,6 +1930,14 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
 .dialogue h2 {
   margin-bottom: var(--e3);
 }
+/* La phrase qui explique le choix, quand il en faut une. Elle se lit
+   AVANT les options, pas dans le détail de l'une d'elles. */
+.dialogue-texte {
+  margin: calc(var(--e3) * -1) 0 var(--e3);
+  color: var(--ink-soft);
+  font-size: var(--t-second);
+  max-width: 46ch;
+}
 .dialogue .choix {
   list-style: none;
   margin: 0 0 var(--e3);
@@ -1990,6 +2075,7 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
     background: #fff;
   }
   .barre,
+  .modes,
   .no-print,
   #statut {
     display: none !important;
@@ -3266,6 +3352,63 @@ button.lien:hover {
   }
 }
 
+/* ── Une rangée est un objet, pas un paragraphe avec des liens ──
+   Une liste d'app se touche sur toute sa largeur. Ici il fallait
+   viser le titre, ou l'un des liens soulignés du bas — treize
+   pixels de haut, au doigt, avec des gants. La rangée entière
+   devient donc la cible de ce vers quoi elle mène, et le chevron
+   le dit.
+
+   Ça ne retire aucun geste : seuls ont disparu les liens qui
+   menaient à l'adresse de la rangée elle-même (« Préparer »,
+   « Revoir le déroulé », « Ouvrir le groupe »). Ce qui mène
+   AILLEURS — le bilan, le bord de glace, « Proposer un déroulé » —
+   reste écrit, et passe au-dessus de la nappe. */
+.rang-cible {
+  position: relative;
+  padding-left: var(--e2);
+  padding-right: var(--e5);
+  margin-left: calc(var(--e2) * -1);
+}
+.couvre-rang {
+  color: inherit;
+  text-decoration: none;
+}
+/* La nappe : elle étend la cible du lien à toute la rangée, sans
+   imbriquer un <a> dans un <a> — ce que le navigateur défait en
+   silence, en éparpillant la rangée. */
+.couvre-rang::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.rang-cible:hover,
+.rang-cible:focus-within {
+  background: var(--surface);
+}
+.rang-cible:active {
+  background: var(--accent-soft);
+}
+.rang-cible .gestes a,
+.rang-cible .gestes button {
+  position: relative;
+  z-index: 1;
+}
+.rang-cible > .chevron {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--ink-faint);
+  border-top: 2px solid var(--ink-faint);
+  translate: 0 -50%;
+  rotate: 45deg;
+}
+.rang-cible:hover > .chevron {
+  border-color: var(--accent);
+}
+
 /* Un groupe n'a pas de date : c'est son NOM qui tient la marge, et il
    lui faut plus de place qu'une date. */
 .rang-groupe {
@@ -3335,6 +3478,15 @@ button.lien:hover {
 }
 @media (max-width: 640px) {
   .a-faire .bouton {
+    min-height: var(--tap);
+  }
+  /* Le geste d'une ligne « à faire » était un lien souligné de treize
+     pixels : la loi du --tap vaut aussi pour ce qui ne ressemble pas
+     à un bouton. Il reste du texte, il devient une cible. */
+  .a-faire li > a,
+  .a-faire li > button {
+    display: inline-flex;
+    align-items: center;
     min-height: var(--tap);
   }
 }
@@ -3714,6 +3866,12 @@ button.lien:hover {
    téléphone, et mettait « Tout effacer » sous le pouce. */
 
 body[data-ecran="glace"] .barre {
+  display: none;
+}
+/* Sur téléphone la navigation n'est plus DANS la barre : la masquer
+   ne suffit plus, il faut aussi retirer la barre d'onglets. Un mode
+   plein écran qui garde un bandeau n'est pas plein écran. */
+body[data-ecran="glace"] .modes {
   display: none;
 }
 body[data-ecran="glace"] main {

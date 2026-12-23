@@ -20,6 +20,7 @@ import { Groupe } from "./widgets/groupe.js";
 import { choisir } from "./widgets/dialogue.js";
 import { brancherCompte } from "./widgets/compte.js";
 import { brancherRecherche } from "./widgets/recherche.js";
+import { Installation } from "./core/installation.js";
 
 const main = document.getElementById("main");
 let ecran = null;
@@ -98,6 +99,31 @@ function monter() {
 
 Theme.brancher(document.getElementById("act-theme"));
 brancherRecherche(document.getElementById("act-recherche"));
+
+/* ── Ardoise comme application ─────────────────────────────────── */
+
+const boutonInstaller = document.getElementById("act-installer");
+/* L'entrée reste visible même là où le navigateur ne propose rien de
+   lui-même — Safari, donc l'iPhone, donc l'appareil du bord de la
+   glace. Il n'y a alors qu'un geste à décrire ; le taire reviendrait
+   à réserver l'installation à ceux qui savaient déjà. */
+const montrerInstaller = () => (boutonInstaller.hidden = Installation.autonome());
+Installation.brancher({ auChangement: montrerInstaller });
+montrerInstaller();
+
+boutonInstaller.addEventListener("click", async () => {
+  if (Installation.proposable()) {
+    const issue = await Installation.proposer();
+    if (issue === "accepted") statut("Ardoise est installée : elle s'ouvre depuis l'écran d'accueil, même sans réseau.", { duree: 6000 });
+    return;
+  }
+  await choisir({
+    titre: "Installer Ardoise",
+    texte: `${Installation.gesteManuel()} Elle s'ouvrira alors sans barre d'adresse, et démarrera même sans réseau — ce qui est l'état normal d'une patinoire.`,
+    options: [{ id: "ok", libelle: "J'ai compris" }],
+    annuler: "",
+  });
+});
 
 /* Le compte est facultatif : sans lui, rien de ce qui suit ne
    s'exécute et l'appli est exactement celle d'avant. */
@@ -207,14 +233,60 @@ document.getElementById("act-vider").addEventListener("click", async () => {
 /* Les en-têtes de rayon de la bibliothèque collent SOUS la barre, dont
    la hauteur change quand elle se replie sur un téléphone. On la mesure
    plutôt que de l'écrire en dur, où elle se démentirait au premier
-   changement de libellé. */
+   changement de libellé.
+
+   Même raison en bas : sur téléphone, la navigation devient une barre
+   d'onglets posée au-dessus de l'encoche. Le contenu doit pouvoir
+   finir de défiler par-dessus, et le mot de l'appli se poser au-dessus
+   d'elle. Sa hauteur dépend de la police, de l'encoche et du zoom du
+   système — donc elle se mesure, elle ne s'écrit pas. */
 const barre = document.querySelector(".barre");
+const onglets = document.getElementById("modes");
 function mesurerLaBarre() {
-  document.documentElement.style.setProperty("--haut-barre", `${Math.round(barre.getBoundingClientRect().height)}px`);
+  const style = document.documentElement.style;
+  style.setProperty("--haut-barre", `${Math.round(barre.getBoundingClientRect().height)}px`);
+  /* En bas uniquement quand la barre d'onglets est vraiment en bas :
+     sur PC elle est dans le flux de l'en-tête, et sa hauteur n'a rien
+     à retrancher au contenu. */
+  const enBas = getComputedStyle(onglets).position === "fixed";
+  style.setProperty("--bas-barre", enBas ? `${Math.round(onglets.getBoundingClientRect().height)}px` : "0px");
 }
 mesurerLaBarre();
-if (window.ResizeObserver) new ResizeObserver(mesurerLaBarre).observe(barre);
-else window.addEventListener("resize", mesurerLaBarre);
+if (window.ResizeObserver) {
+  const observateur = new ResizeObserver(mesurerLaBarre);
+  observateur.observe(barre);
+  observateur.observe(onglets);
+} else window.addEventListener("resize", mesurerLaBarre);
 
 window.addEventListener("hashchange", router);
 router();
+
+/* ── La première ouverture de l'application installée ──────────────
+   Une application posée sur l'écran d'accueil peut recevoir son
+   PROPRE rangement, distinct de celui du navigateur — c'est le cas
+   sur iPhone. Le coach qui avait sa saison dans Safari ouvre alors
+   une Ardoise vide et croit l'avoir perdue. On ne le laisse pas
+   deviner, et on ne l'alarme pas non plus là où les données ont bien
+   suivi : on ne dit quelque chose que s'il n'y a effectivement rien à
+   travailler, et on dit « si », parce qu'on ne sait pas. */
+async function accueillirLInstallation() {
+  if (!Installation.autonome() || Storage.lire("installation_vue", false)) return;
+  Storage.ecrire("installation_vue", true);
+  const { seances, groupes } = Store.tout();
+  // les séances du catalogue sont fournies : elles ne prouvent rien
+  const siennes = seances.filter((se) => !String(se.id).startsWith("cat_"));
+  if (groupes.length || siennes.length) return;
+  const choix = await choisir({
+    titre: "Ardoise est installée",
+    texte: "Cette application a son propre rangement. Si vous aviez déjà des séances dans le navigateur, elles ne sont pas ici — voici comment les récupérer.",
+    options: [
+      { id: "connecter", libelle: "Se connecter", detail: "retrouve vos exercices, séances et groupes depuis votre espace" },
+      { id: "importer", libelle: "Importer un fichier", detail: "le fichier JSON d'un « Exporter mes données »" },
+      { id: "neuf", libelle: "Partir d'ici", detail: "la bibliothèque fournie est déjà en place" },
+    ],
+    annuler: "", // « Partir d'ici » EST le refus : deux mots pour le même geste
+  });
+  if (choix === "importer") fichier.click();
+  else if (choix === "connecter") document.getElementById("entree-compte").click();
+}
+accueillirLInstallation();

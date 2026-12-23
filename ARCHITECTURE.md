@@ -50,9 +50,21 @@ Le patron vient de [GNomon](https://github.com/tbzt/GNomon) et de [ShadowHerds](
                    js/core/theme.js         clair / sombre / système
                    js/core/dom.js           esc, debounce, formats de date et de durée, statut (avec « Annuler »), transition de vue, recherche sans accents
                    js/core/ids.js           identifiants courts
+                   js/core/installation.js  l'appli installée : service worker, invite d'installation
 0. Données         js/data/catalogue.js     catégories, niveaux, exercices et séances fournis
                    js/data/referentiel.js   fiches techniques (codes, points clés, corrections), formes de travail
+
+hors couches       sw.js                    le service worker : réseau d'abord, cache en secours
+                   manifest.webmanifest     nom, icônes, démarrage en application
+                   icones/                  la marque (SVG source + PNG), et dessiner.py qui les refait
 ```
+
+`sw.js` n'est **pas une couche** : il tourne dans son propre contexte,
+n'importe rien et ne connaît ni le Store ni les écrans. Il ne sait qu'une
+chose — rendre à l'appli ses propres fichiers quand le réseau ne répond pas.
+Il ne touche jamais à ce qui sort vers Firebase (origine différente, donc
+jamais intercepté) : la synchro a sa file d'attente et sait déjà être hors
+ligne ; un cache qui s'en mêlerait lui mentirait sur l'état du réseau.
 
 `patinoire.js` ne connaît ni le DOM interactif ni le Store : il transforme un schéma en chaîne SVG. L'éditeur, les vignettes des cartes, l'impression et le PDF s'en servent tous — un seul dessin, quatre usages. Les zones de saisie et halos de sélection ne sont émis qu'en mode interactif (`objet(o, uid, true)`), si bien que le SVG reste juste même sans la feuille de style — c'est ce qui permet de le rendre dans un `<img>` puis un canvas pour le PDF.
 
@@ -215,7 +227,7 @@ l'exercice, et ressortiraient sinon dans l'export JSON. **Aucune fusion
 automatique** : un conflit ouvre une boîte où le coach tranche.
 
 ### Persistance
-Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoise_v1_theme`, `ardoise_v1_initialise`, et `ardoise_v1_coches_<id de séance>` pour la liste de matériel cochée au bord de la glace. L'export JSON porte `format: "ardoise/1"`.
+Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoise_v1_theme`, `ardoise_v1_initialise`, `ardoise_v1_installation_vue` (le mot dit une seule fois à la première ouverture de l'application installée) et `ardoise_v1_coches_<id de séance>` pour la liste de matériel cochée au bord de la glace. L'export JSON porte `format: "ardoise/1"`.
 
 ---
 
@@ -260,7 +272,8 @@ Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoi
   reconstruit au démarrage est réécrit, pour que la réparation soit durable et
   que l'export suivant soit propre. `sauver()` répare **en place**
   (`Object.assign`) : l'écran qui a ouvert l'objet en tient la référence.
-- **Pas d'accès réseau hors de `js/core/distant.js`.** Même loi que pour `localStorage`, même raison.
+- **Pas d'accès réseau hors de `js/core/distant.js`.** Même loi que pour `localStorage`, même raison : ce qui sort de l'appareil sort par une seule porte. `installation.js` et `sw.js` ne demandent à l'origine de l'appli que son propre code — ce que le navigateur fait déjà à chaque ouverture ; rien du coach n'y transite, et la loi tient entière.
+- **L'appli démarre sans réseau.** Les données étaient locales, le code ne l'était pas : GitHub Pages sert en `max-age=600`, et au-delà de dix minutes une patinoire sans réseau donnait une page blanche. `sw.js` va au **réseau d'abord** et ne retombe sur le cache qu'en cas d'échec ou de lenteur — en ligne on a toujours la dernière version, jamais un code figé. Conséquence voulue : oublier de changer `VERSION` ne peut pas servir du périmé. **Tout module ajouté se met dans `COQUE`** ; une épreuve de `verifier.html` remonte le graphe des imports depuis `app.js` et refuse l'oubli, parce qu'un module manquant ne se voit nulle part ailleurs qu'au bord de la glace.
 - **Rien du distant dans le chemin d'affichage.** Un écran se peint depuis le Store, toujours.
 - **`verifier.html` est le filet.** Toute règle de sécurité ou de synchronisation ajoutée s'y accompagne d'une épreuve — une régression y est silencieuse et coûte des données. On y vérifie surtout ce qui doit être REFUSÉ : une épreuve qui passe alors qu'elle devrait échouer est le pire des cas.
 - **La hiérarchie se fait par la typographie, pas par une boîte.** Six crans
@@ -284,6 +297,27 @@ Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoi
   demande rien reste grise. Mettre un ton partout revient à n'en mettre nulle
   part. Il y avait `.chip`, `.etiquette`, `.indice`, `.marqueur`, `.compte` et
   `.note-*`, et une carte de séance en affichait jusqu'à huit.
+- **Sur téléphone, la navigation est en bas.** Les trois destinations
+  occupaient 284 px au sommet d'un écran de 375 : la barre débordait sur
+  trois rangées — 135 px, dix-sept pour cent de la hauteur — et le `⋯`
+  finissait seul sur la troisième. En bas, elle ne se replie plus jamais et
+  tombe sous le pouce. **Sur PC la barre ne change pas** : à 1280 px elle tient
+  sur une rangée, et un rail vertical coûterait une colonne à la
+  planche-contact. Le mode « Entraîner » masque les deux.
+  Sa hauteur est mesurée dans `app.js` (`--bas-barre`, comme `--haut-barre`) :
+  tout ce qui touche le bas de l'écran — la réserve de défilement de `main`, le
+  mot de l'appli — s'y accroche. Le jeton vaut **0 là où il n'y a pas
+  d'onglets**, ce qui évite une requête média de plus à chaque fois.
+- **Une rangée est un objet : toute sa largeur est la cible.** Il fallait
+  viser le titre, ou l'un des liens soulignés du bas — treize pixels de haut,
+  au doigt, avec des gants. `.rang-cible` + `.couvre-rang` étendent le lien à
+  la rangée entière par un `::after` plutôt que par un `<a>` imbriqué, que le
+  navigateur défait en silence. Ce qui mène **ailleurs** (le bilan, le bord de
+  glace, « Proposer un déroulé ») reste écrit et passe au-dessus de la nappe ;
+  seuls ont disparu les liens qui menaient à l'adresse de la rangée elle-même.
+  Corollaire : **un état n'est pas un geste**. « N bilans à faire » pointait
+  vers l'écran du groupe, comme la rangée : c'est une `mention()`, et pas au
+  ton `attire`, qui est la couleur d'accent — donc celle d'un lien.
 - **Une liste d'objets homogènes est une colonne, pas une grille de cartes.**
   Séances et groupes sont des `.rang` dans une `.spine`, où la marge porte la
   structure (la date, le nom). Les cartes restent là où la vignette EST le
@@ -318,4 +352,14 @@ Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoi
 
 ## 5. Vérifier
 
-Il n'y a pas de suite de tests : on ouvre l'appli, on dessine, on compose, on imprime, on regarde la console. Les modules ES se mettent en cache : un rechargement forcé (ou un autre port) avant de conclure qu'un changement « ne fait rien ».
+`verifier.html` est le filet : une page statique de plus, sans dépendance ni
+build. Elle contrôle le catalogue, les doublons, les réparateurs du Store, les
+conflits, la recherche, la coque hors ligne — et, si un compte est ouvert, les
+règles de la base et l'aller-retour. Toute règle de sécurité ou de
+synchronisation ajoutée s'y accompagne d'une épreuve.
+
+Le reste se regarde : on ouvre l'appli, on dessine, on compose, on imprime, on
+regarde la console. Les modules ES se mettent en cache : un rechargement forcé
+(ou un autre port) avant de conclure qu'un changement « ne fait rien ». Depuis
+qu'il y a un service worker, un `Ctrl+Maj+R` traverse aussi son cache ; en cas
+de doute, l'onglet Application des outils du navigateur le désinscrit.

@@ -343,6 +343,96 @@ function verifierRecherche() {
   dire(combien("zzzzz") === 0, "Une recherche sans résultat n'en invente pas");
 }
 
+/* ── La coque hors ligne ──────────────────────────────────────────
+   Le service worker ne peut pas suivre les imports : sa liste est
+   écrite à la main, et un module oublié ne se voit nulle part — sauf
+   au bord de la glace, sans réseau, là où l'appli reste blanche. On
+   remonte donc le graphe depuis app.js et on exige que chaque module
+   atteint figure dans sw.js. */
+
+const RACINE = new URL("./", location.href);
+const relatif = (u) => decodeURIComponent(new URL(u, RACINE).href.slice(RACINE.href.length));
+
+async function texte(chemin) {
+  const r = await fetch(chemin, { cache: "no-store" });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.text();
+}
+
+async function verifierCoque() {
+  groupe("La coque hors ligne");
+
+  let sw;
+  try {
+    sw = await texte("sw.js");
+  } catch (e) {
+    return void dire(null, "sw.js illisible", `épreuve non jouée (${e.message})`);
+  }
+  const liste = (chemin) => sw.includes(`"./${chemin}"`);
+
+  // 1. tout ce qu'on atteint depuis app.js
+  const vus = new Set();
+  const aVoir = ["js/app.js"];
+  const illisibles = [];
+  while (aVoir.length) {
+    const chemin = aVoir.pop();
+    if (vus.has(chemin)) continue;
+    vus.add(chemin);
+    let src;
+    try {
+      src = await texte(chemin);
+    } catch {
+      illisibles.push(chemin);
+      continue;
+    }
+    for (const m of src.matchAll(/\bfrom\s*["']([^"']+)["']/g)) {
+      if (m[1].startsWith(".")) aVoir.push(relatif(new URL(m[1], new URL(chemin, RACINE))));
+    }
+  }
+  const oublies = [...vus].filter((c) => !liste(c));
+  dire(!oublies.length, `Les ${vus.size} modules de l'appli sont dans sw.js`, oublies.length ? `manquent : ${oublies.join(", ")}` : "remontés depuis app.js par leurs imports");
+  if (illisibles.length) dire(false, "Modules introuvables", illisibles.join(", "));
+
+  // 2. ce que la page référence hors JavaScript
+  let html = "";
+  try {
+    html = await texte("index.html");
+  } catch {}
+  const liens = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|data:|#|\/)/.test(u));
+  const horsListe = [...new Set(liens)].filter((u) => !liste(u));
+  dire(!horsListe.length, "La feuille de style, le manifeste et les icônes aussi", horsListe.length ? `manquent : ${horsListe.join(", ")}` : liens.join(" · "));
+  dire(liste("") && liste("index.html"), "La page elle-même est dans la coque", "« ./ » et « ./index.html » — une adresse jamais visitée retombe dessus");
+
+  // 3. la liste ne promet rien qui n'existe pas
+  const promis = [...new Set([...sw.matchAll(/"\.\/([^"]*)"/g)].map((m) => m[1]))].filter(Boolean);
+  const absents = [];
+  for (const chemin of promis) {
+    try {
+      await texte(chemin);
+    } catch {
+      absents.push(chemin);
+    }
+  }
+  dire(!absents.length, `Les ${promis.length} fichiers promis par sw.js existent`, absents.length ? `introuvables : ${absents.join(", ")}` : "");
+
+  // 4. le manifeste
+  try {
+    const m = JSON.parse(await texte("manifest.webmanifest"));
+    const perdues = [];
+    for (const icone of m.icons || []) {
+      try {
+        await texte(icone.src);
+      } catch {
+        perdues.push(icone.src);
+      }
+    }
+    dire(!perdues.length && m.start_url === "./" && m.display === "standalone", "Le manifeste tient debout", perdues.length ? `icônes introuvables : ${perdues.join(", ")}` : `${(m.icons || []).length} icônes · start_url « ${m.start_url} » · ${m.display}`);
+    dire((m.icons || []).some((i) => (i.purpose || "").includes("maskable")), "Une icône « maskable »", "sans elle, Android recadre le dessin au petit bonheur");
+  } catch (e) {
+    dire(false, "Le manifeste ne se lit pas", e.message);
+  }
+}
+
 /* ── Les règles et l'aller-retour ─────────────────────────────── */
 
 async function verifierDistant() {
@@ -517,6 +607,7 @@ export async function lancer(conteneur, resume) {
   verifierAssainissement();
   verifierConflits();
   verifierRecherche();
+  await verifierCoque();
   await verifierDistant();
 
   const c = compter();

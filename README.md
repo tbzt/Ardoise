@@ -2,7 +2,7 @@
 
 **L'ardoise du coach de hockey — dessiner ses exercices, ranger sa bibliothèque, composer et imprimer ses séances.**
 
-Application web à page unique, **100 % locale** : aucun serveur, aucune dépendance, aucune donnée transmise. Tout tourne dans le navigateur et se range dans son `localStorage`. Pensée pour préparer la séance à la maison sur l'ordinateur, et la relire au bord de la glace sur le téléphone.
+Application web à page unique, **100 % locale** : aucun serveur, aucune dépendance, aucune donnée transmise. Tout tourne dans le navigateur et se range dans son `localStorage`. Pensée pour préparer la séance à la maison sur l'ordinateur, et la relire au bord de la glace sur le téléphone — **elle s'installe sur l'écran d'accueil et démarre sans réseau**, ce qui est l'état normal d'une patinoire.
 
 → [tbzt.github.io/Ardoise](https://tbzt.github.io/Ardoise)
 
@@ -53,10 +53,16 @@ Livrée avec **191 exercices** et deux séances types pour **adultes débutants*
 - Mise en page prévue pour A4 ; lisible aussi à l'écran, sur téléphone.
 - **Export PDF** en un clic, fabriqué dans le navigateur sans aucune bibliothèque : la **feuille complète** (plan puis chaque exercice avec son schéma) ou la **carte de poche** (une seule page, gros caractères, sans schéma : horaires, deux points clés par bloc, matériel, à plier dans la poche).
 
+### Installer
+- Ardoise **s'installe** : menu **⋯**, « Installer l'application ». Sur iPhone, le bouton Partager puis « Sur l'écran d'accueil ».
+- Une fois posée, elle s'ouvre sans barre d'adresse et **démarre sans réseau** : le code est gardé sur l'appareil, comme les données le sont déjà. Une patinoire ne capte pas.
+- En ligne, c'est toujours la dernière version qui s'affiche — le réseau passe d'abord, le cache n'est qu'un secours.
+- **Attention sur iPhone** : l'application installée reçoit son propre rangement, distinct de celui de Safari. Ce qui était dans le navigateur ne la suit pas. Ardoise le dit à la première ouverture et propose d'importer un fichier ou de se connecter.
+
 ### Système
 - **Exporter / Importer** toutes les données en un fichier JSON (fusion ou remplacement), ou **un exercice seul** depuis sa fiche — le fichier se réimporte chez soi ou chez un autre coach, et met à jour l'exercice s'il est plus récent.
 - **Catalogue** : réinstalle les exercices fournis sans toucher aux vôtres.
-- Toutes ces commandes tiennent dans le menu **⋯**, en haut à droite : la barre ne garde que la navigation.
+- Toutes ces commandes tiennent dans le menu **⋯**, en haut à droite : la barre ne garde que la navigation — qui, sur téléphone, descend en **barre d'onglets** au bas de l'écran, sous le pouce.
 - Thème clair / sombre / automatique.
 
 ---

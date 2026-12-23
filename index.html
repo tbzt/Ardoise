@@ -10,6 +10,22 @@
     />
     <link rel="stylesheet" href="css/ardoise.css" />
 
+    <!-- Ardoise s'installe : écran d'accueil, pas de barre d'adresse,
+         et surtout un démarrage SANS RÉSEAU (voir sw.js). Une
+         patinoire ne capte pas, et toutes les données sont déjà sur
+         l'appareil — il ne manquait que le code. -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icones/ardoise.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icones/ardoise-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Ardoise" />
+    <!-- Teinte de la barre système. Valeur de départ ici pour le
+         premier rendu ; theme.js la tient ensuite accordée à --panel,
+         pour qu'un thème choisi à la main ne se démente pas. -->
+    <meta name="theme-color" content="#dde5eb" />
+
     <!-- Le thème choisi doit être posé AVANT le premier rendu, sinon la
          page clignote dans le thème du système avant de basculer. Seule
          duplication assumée de la clé de stockage (voir js/core/theme.js). -->
@@ -24,10 +40,36 @@
   <body>
     <header class="barre">
       <a class="titre" href="#/seances">Ardoise</a>
+      <!-- Sur téléphone, cette navigation descend en bas de l'écran
+           (voir « la barre d'onglets » dans la feuille de style) :
+           au sommet elle débordait sur trois rangées et se trouvait
+           à l'endroit le plus éloigné du pouce. Les pictogrammes ne
+           servent que là ; sur PC la barre reste celle d'avant. -->
       <nav class="modes" id="modes" aria-label="Écrans">
-        <a href="#/seances" data-ecran="seances">Séances</a>
-        <a href="#/exercices" data-ecran="exercices">Bibliothèque</a>
-        <a href="#/groupes" data-ecran="groupes">Groupes</a>
+        <a href="#/seances" data-ecran="seances">
+          <svg class="pictogramme" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3.25" y="5" width="17.5" height="15.75" rx="2.5" />
+            <path d="M3.25 10h17.5M8 2.75v4.5M16 2.75v4.5" />
+          </svg>
+          <span>Séances</span>
+        </a>
+        <a href="#/exercices" data-ecran="exercices">
+          <svg class="pictogramme" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3.25" y="4.5" width="7.5" height="6.25" rx="1.3" />
+            <rect x="13.25" y="4.5" width="7.5" height="6.25" rx="1.3" />
+            <rect x="3.25" y="13.25" width="7.5" height="6.25" rx="1.3" />
+            <rect x="13.25" y="13.25" width="7.5" height="6.25" rx="1.3" />
+          </svg>
+          <span>Bibliothèque</span>
+        </a>
+        <a href="#/groupes" data-ecran="groupes">
+          <svg class="pictogramme" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="9.25" cy="8" r="3.4" />
+            <path d="M3.4 19.9c0-3.2 2.6-5.4 5.85-5.4s5.85 2.2 5.85 5.4" />
+            <path d="M16.3 5.3a3.4 3.4 0 0 1 0 6.1M17.6 14.9c1.9.75 3 2.4 3 4.6" />
+          </svg>
+          <span>Groupes</span>
+        </a>
       </nav>
       <span class="spacer"></span>
 
@@ -47,6 +89,7 @@
         <summary class="bouton" aria-label="Réglages" title="Réglages"><span id="act-compte" hidden></span>⋯</summary>
         <div class="menu-liste">
           <button id="entree-compte" type="button">Se connecter…</button>
+          <button id="act-installer" type="button" title="Poser Ardoise sur l'écran d'accueil" hidden>Installer l'application…</button>
           <hr />
           <button id="act-exporter" type="button" title="Télécharger toutes vos données en un fichier JSON">Exporter mes données</button>
           <button id="act-importer" type="button" title="Recharger un fichier exporté">Importer un fichier…</button>

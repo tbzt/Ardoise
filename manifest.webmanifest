@@ -1,0 +1,20 @@
+{
+  "name": "Ardoise — séances de hockey",
+  "short_name": "Ardoise",
+  "description": "Dessiner des exercices sur la patinoire, les ranger, composer et mener ses séances. 100 % local, et ça s'ouvre sans réseau.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9eff3",
+  "theme_color": "#dde5eb",
+  "categories": ["sports", "education", "productivity"],
+  "icons": [
+    { "src": "icones/ardoise.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icones/ardoise-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/ardoise-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/ardoise-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

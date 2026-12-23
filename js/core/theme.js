@@ -10,6 +10,20 @@ function appliquer(choix) {
   if (choix === "clair") racine.setAttribute("data-theme", "light");
   else if (choix === "sombre") racine.setAttribute("data-theme", "dark");
   else racine.removeAttribute("data-theme");
+  accorderLaBarreSysteme();
+}
+
+/* Installée, Ardoise n'a plus de barre d'adresse : la barre système
+   du téléphone prend la couleur annoncée par <meta theme-color>. On
+   la LIT dans la feuille de style (--panel, celle de la barre de
+   l'appli) au lieu de réécrire les deux couleurs ici, où elles
+   dériveraient à la première retouche du thème. Vaut pour les trois
+   positions, y compris « système ». */
+function accorderLaBarreSysteme() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  const panel = getComputedStyle(document.documentElement).getPropertyValue("--panel").trim();
+  if (panel) meta.content = panel;
 }
 
 export const Theme = {
@@ -32,6 +46,12 @@ export const Theme = {
     };
     appliquer(this.courant());
     peindre();
+    /* En position « système », c'est l'appareil qui tranche : il peut
+       basculer pendant qu'Ardoise est ouverte (coucher du soleil,
+       mode nuit programmé). La barre système suit. */
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+      if (this.courant() === "systeme") accorderLaBarreSysteme();
+    });
     bouton.addEventListener("click", () => {
       this.suivant();
       peindre();

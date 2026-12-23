@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Ardoise">
+  <title>Ardoise</title>
+  <!-- L'engagement au centre : la glace, les deux bleues, la ligne
+       rouge, le cercle central et le palet posé dessus. Les couleurs
+       sont celles de js/widgets/patinoire.js, pas d'autres — l'icône
+       et les 167 schémas sont le même dessin. -->
+  <rect width="1024" height="1024" fill="#f6fafc"/>
+  <rect x="479" y="0" width="66" height="1024" fill="#d23c3c"/>
+  <circle cx="512" cy="512" r="353" fill="none" stroke="#2b62c4" stroke-width="34"/>
+  <circle cx="512" cy="512" r="170" fill="#18232e"/>
+  <rect x="18" y="18" width="988" height="988" rx="205" fill="none" stroke="#3a4a58" stroke-width="46"/>
+</svg>

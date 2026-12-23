@@ -48,6 +48,12 @@ export const Groupes = {
    geste — la prochaine séance et son état, le cycle en cours, et ce
    que le dernier bilan a laissé à revoir.
 
+   Et la rangée ENTIÈRE est la cible. Elle se terminait par deux liens
+   bleus soulignés, « Ouvrir le groupe » et « N bilans à faire », qui
+   menaient à la même adresse : au doigt il fallait viser treize pixels
+   de texte pour atteindre un écran large comme la main. Le second
+   n'était pas un geste mais un état : il rejoint la ligne de mentions.
+
    Même colonne vertébrale que l'écran Séances : une poignée d'objets
    homogènes n'est pas un catalogue à parcourir. Ici c'est le NOM qui
    porte la structure, puisqu'un groupe n'a pas de date. */
@@ -61,17 +67,23 @@ function rangee(g) {
   const sansBilan = faites.filter((s) => !(s.bilan && s.bilan.fait)).length;
 
   const meta = [
-    NIVEAUX[g.niveau] || "",
-    `${faites.length} séance${faites.length > 1 ? "s" : ""} faite${faites.length > 1 ? "s" : ""}`,
-    `${formaterDuree(total)} de glace`,
+    ...[NIVEAUX[g.niveau] || "", `${faites.length} séance${faites.length > 1 ? "s" : ""} faite${faites.length > 1 ? "s" : ""}`, `${formaterDuree(total)} de glace`]
+      .filter(Boolean)
+      .map((x) => mention(x)),
+    // le lien « N bilans à faire » menait exactement où mène la rangée :
+    // c'est un état, pas un second geste
+    // « tiède », et non « attire » : « attire » est la couleur d'accent,
+    // donc exactement celle d'un lien — la mention aurait gardé l'air
+    // du lien qu'elle vient de cesser d'être. C'est aussi le ton que
+    // la liste « à faire » emploie déjà pour « Bilan manquant ».
+    sansBilan ? mention(`${sansBilan} bilan${sansBilan > 1 ? "s" : ""} à faire`, "tiede") : "",
   ]
     .filter(Boolean)
-    .map((x) => mention(x))
     .join(`<span class="sep">·</span>`);
 
   return `
-    <article class="rang rang-groupe">
-      <p class="quand"><span class="jour">${esc(g.nom) || "Sans nom"}</span></p>
+    <article class="rang rang-groupe rang-cible">
+      <p class="quand"><a class="couvre-rang" href="#/groupe/${g.id}"><span class="jour">${esc(g.nom) || "Sans nom"}</span></a></p>
       <div class="quoi">
         <p class="ligne-meta">${meta}</p>
         ${
@@ -81,10 +93,7 @@ function rangee(g) {
         }
         ${cycle ? `<p class="objectif">${mention(`Cycle « ${cycle.nom || "en cours"} » jusqu'au ${formaterCourt(cycle.fin)}`)}</p>` : ""}
         ${revoir.length ? `<p class="objectif">${mention("↻ À revoir", "alerte")} ${revoir.slice(0, 2).map((r) => esc(r.titre)).join(" · ")}</p>` : ""}
-        <p class="gestes">
-          <a class="lien" href="#/groupe/${g.id}">Ouvrir le groupe</a>
-          ${sansBilan ? `<a class="lien" href="#/groupe/${g.id}">${sansBilan} bilan${sansBilan > 1 ? "s" : ""} à faire</a>` : ""}
-        </p>
       </div>
+      <span class="chevron" aria-hidden="true"></span>
     </article>`;
 }
