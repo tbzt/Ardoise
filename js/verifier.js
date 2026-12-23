@@ -347,6 +347,11 @@ function verifierNavigation() {
   groupe("Navigation");
   const r = lireRoute("#/seance/abc/glace?x=1#bilan");
   dire(r.nom === "seance" && r.id === "abc" && r.action === "glace", "Une adresse se lit en écran, objet et vue", `${r.nom} / ${r.id} / ${r.action}`);
+  // la pile vit dans le module : un second tour d'épreuves dans la même
+  // page partait de celle du premier. Deux écrans inédits l'en isolent.
+  const t = Date.now();
+  Navigation.arriver(`#/verifier-a-${t}`);
+  Navigation.arriver(`#/verifier-b-${t}`);
   const neufs = [Navigation.arriver("#/seances"), Navigation.arriver("#/exercices?categorie=tir"), Navigation.arriver("#/groupes")];
   const retour = Navigation.arriver("#/exercices?categorie=tir");
   const p = Navigation.provenance();
@@ -379,8 +384,10 @@ function verifierCadenas() {
     return void dire(null, "Bibliothèque absente de ce navigateur", "épreuve non jouée : ouvrir l'appli une fois installe le catalogue");
   }
   const tir = Store.exercices.get("cat_tir_poignet");
-  for (let essai = 0; essai < 6; essai++) {
-    // la proposition tire au sort : on rejoue pour ne pas passer par chance
+  for (let essai = 0; essai < 40; essai++) {
+    // la proposition tire au sort : on rejoue pour ne pas passer par
+    // chance — à six tirages, un défaut qui touchait 3 % d'entre eux
+    // (une minute de trop) passait cinq fois sur six
     const se = {
       id: "se_verif_cadenas",
       date: "2026-12-30",
@@ -408,7 +415,23 @@ function verifierCadenas() {
       return void dire(false, "Un cadenas n'a pas été tenu", `essai ${essai + 1} : ${r.blocs.map((b) => `${b.titre} ${b.duree}′`).join(" · ")} (total ${total})`);
     }
   }
-  dire(true, "Les blocs cadenassés sont gardés tels quels, à leur rang, sans doublon", "six tirages : « Mot du coach » reste en tête, le tir garde ses 13′ et sa consigne, la séance tombe juste à 60′");
+  // une glace courte où les cadenas prennent la moitié du temps : la
+  // proposition en faisait 36 à 40 minutes pour 30
+  for (let essai = 0; essai < 20; essai++) {
+    const r = proposerDeroule({
+      id: "se_verif_court",
+      date: "2026-12-30",
+      duree_glace: 30,
+      groupeId: null,
+      blocs: [
+        { id: "bl_mot", exerciceId: null, titre: "Mot du coach", duree: 3, note: "", verrou: true },
+        { id: "bl_tir", exerciceId: tir.id, titre: tir.nom, duree: 13, note: "", verrou: true },
+      ],
+    });
+    const total = r.blocs.reduce((t, b) => t + b.duree, 0);
+    if (total !== 30) return void dire(false, "Une glace courte déborde autour des cadenas", `essai ${essai + 1} : ${total}′ pour 30′`);
+  }
+  dire(true, "Les blocs cadenassés sont gardés tels quels, à leur rang, sans doublon", "quarante tirages : « Mot du coach » reste en tête, le tir garde ses 13′ et sa consigne, la séance tombe juste à 60′ — et à 30′ quand les cadenas en prennent la moitié");
 }
 
 /* ── Ce qui mérite qu'on dérange le coach ─────────────────────

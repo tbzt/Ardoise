@@ -2060,6 +2060,12 @@ svg.patinoire .lasso {
   font-size: var(--t-mention);
   min-height: var(--tap-menu);
 }
+/* « Chercher… » dans le champ de la barre, où il tient lieu
+   d'invite ; « Chercher » tout court sous un pictogramme d'onglet,
+   comme ses quatre voisins. */
+.barre .cherche-mot::after {
+  content: "…";
+}
 .barre .cherche:hover {
   border-color: var(--rule-controle);
   color: var(--ink-soft);
@@ -2355,6 +2361,28 @@ svg.patinoire .lasso {
   border: 1px solid #ccd;
   border-radius: var(--rayon-petit);
   align-self: start;
+}
+
+/* « 3 phases », dans le coin d'une vignette : une étiquette posée sur
+   la glace, en petites capitales étroites, sans pastille de couleur. */
+.vignette {
+  position: relative;
+}
+.vignette-phases {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  font-family: var(--chiffres);
+  font-weight: 600;
+  font-size: var(--t-micro);
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: #1b1f24;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #c9d1d8;
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 /* Un schéma en plusieurs phases, tel qu'on le lit : les images dans
@@ -5179,7 +5207,13 @@ body[data-ecran="glace"] main {
      bouton, il tomberait hors de l'écran. */
   .menu-systeme .menu-liste {
     top: auto;
-    bottom: calc(100% + 4px);
+    bottom: calc(100% + 6px);
+    /* il collait au bord droit de l'écran, bordure coupée */
+    right: var(--e2);
+    min-width: 230px;
+  }
+  .barre .cherche-mot::after {
+    content: none;
   }
   /* L'indicateur de synchronisation, quand il y a un compte, devient
      un sixième onglet : il reste cliquable — c'est lui qui relance

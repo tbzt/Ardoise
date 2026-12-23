@@ -189,29 +189,51 @@ export function proposerDeroule(se) {
       const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
       return ex && ex.categorie === cat;
     });
+  const sur = (cat) => parCat(cat).reduce((t, b) => t + b.duree, 0) - objectifs[cat];
+  if (total > D) {
+    // on rogne d'abord les catégories qui dépassent le plus leur objectif,
+    // une minute à la fois, jamais sous quatre minutes par bloc — puis
+    // trois, le plancher d'un bloc neuf, si c'est le seul moyen
+    let exces = total - D;
+    for (const plancher of [4, 3]) {
+      let garde = 200;
+      while (exces > 0 && garde-- > 0) {
+        const depassements = ORDRE.filter((cat) => parCat(cat).some((b) => b.duree > plancher)).sort((a, b) => sur(b) - sur(a));
+        if (!depassements.length) break;
+        const bloc = parCat(depassements[0])
+          .filter((b) => b.duree > plancher)
+          .sort((a, b) => b.duree - a.duree)[0];
+        bloc.duree -= 1;
+        exces -= 1;
+      }
+    }
+    /* Tout est au plancher et ça déborde encore : les cadenas ont pris
+       la place que la proposition croyait avoir. On retire le plus
+       court bloc de la catégorie la plus servie — 3 % des tirages à
+       60 min laissaient sinon une minute de trop, et une glace de 30
+       min autour de 16 min cadenassées en faisait 36 à 40. */
+    let garde = 20;
+    while (exces > 0 && garde-- > 0) {
+      // d'abord une catégorie qui garde un bloc ; à défaut, n'importe
+      // laquelle sauf l'échauffement et le retour au calme
+      const parSurplus = (a, b) => sur(b) - sur(a);
+      const cat =
+        ORDRE.filter((c) => parCat(c).length > 1).sort(parSurplus)[0] ||
+        ORDRE.filter((c) => parCat(c).length && c !== "echauffement" && c !== "retour").sort(parSurplus)[0];
+      if (!cat) break;
+      const bloc = parCat(cat).sort((a, b) => a.duree - b.duree)[0];
+      blocs.splice(blocs.indexOf(bloc), 1);
+      const k = explications.findIndex((x) => x.titre === bloc.titre);
+      if (k >= 0) explications.splice(k, 1);
+      exces -= bloc.duree;
+    }
+    total = D + Math.min(0, exces);
+  }
   if (total < D) {
     // le reste va à ce qui est le plus en dessous de son objectif
-    const sous = ORDRE.filter((cat) => parCat(cat).length)
-      .map((cat) => ({ cat, manque: objectifs[cat] - parCat(cat).reduce((t, b) => t + b.duree, 0) }))
-      .sort((a, b) => b.manque - a.manque);
-    const cible = sous.length ? parCat(sous[0].cat)[0] : null;
+    const sous = ORDRE.filter((cat) => parCat(cat).length).sort((a, b) => sur(a) - sur(b));
+    const cible = sous.length ? parCat(sous[0])[0] : null;
     if (cible) cible.duree += D - total;
-  } else if (total > D) {
-    // on rogne d'abord les catégories qui dépassent le plus leur objectif,
-    // une minute à la fois, jamais sous quatre minutes par bloc
-    let exces = total - D;
-    let garde = 200;
-    while (exces > 0 && garde-- > 0) {
-      const depassements = ORDRE.map((cat) => ({ cat, sur: parCat(cat).reduce((t, b) => t + b.duree, 0) - objectifs[cat] }))
-        .filter((x) => parCat(x.cat).some((b) => b.duree > 4))
-        .sort((a, b) => b.sur - a.sur);
-      if (!depassements.length) break;
-      const bloc = parCat(depassements[0].cat)
-        .filter((b) => b.duree > 4)
-        .sort((a, b) => b.duree - a.duree)[0];
-      bloc.duree -= 1;
-      exces -= 1;
-    }
   }
 
   // les cadenas reprennent leur place : chaque bloc se range au rang de

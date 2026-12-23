@@ -57,15 +57,24 @@ export function nombrePhases(schema) {
   return phasesDe(schema).length;
 }
 
+/* Une vignette montre la mise en place (la phase 1). Si l'exercice
+   se joue en plusieurs temps, elle le dit dans son coin : sans cela,
+   rien ne distinguait un exercice en trois phases d'un exercice
+   statique avant de l'ouvrir. */
+function marquePhases(schema) {
+  const n = nombrePhases(schema);
+  return n > 1 ? `<span class="vignette-phases" title="Cet exercice se dessine en ${n} phases">${n} phases</span>` : "";
+}
+
 export function vignette(schema, { recadrer = false } = {}) {
   if (recadrer) {
     // la planche et la colonne de Préparer : un cadre fixe en 8:5, et le
     // schéma cadré sur ce qui est posé (voir cadrage() dans patinoire.js)
     const cadre = cadrage(schema, 8 / 5);
-    return `<div class="vignette vignette-cadree${cadre ? " recadree" : ""}">${svg(schema, { classe: "mini", cadre })}</div>`;
+    return `<div class="vignette vignette-cadree${cadre ? " recadree" : ""}">${svg(schema, { classe: "mini", cadre })}${marquePhases(schema)}</div>`;
   }
   const vue = schema && schema.vue === "moitie" ? "moitie" : "entiere";
-  return `<div class="vignette vignette-${vue}">${svg(schema, { classe: "mini" })}</div>`;
+  return `<div class="vignette vignette-${vue}">${svg(schema, { classe: "mini" })}${marquePhases(schema)}</div>`;
 }
 
 /* Les filtres étaient neuf pastilles colorées. La couleur d'une

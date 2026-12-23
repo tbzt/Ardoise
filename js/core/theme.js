@@ -45,7 +45,8 @@ export const Theme = {
   brancher(bouton) {
     const peindre = () => {
       const c = this.courant();
-      bouton.textContent = LIBELLES[c];
+      // « Auto » seul, au milieu d'un menu, ne disait pas de quoi
+      bouton.textContent = `Thème : ${LIBELLES[c].toLowerCase()}`;
       bouton.title = `Thème : ${LIBELLES[c].toLowerCase()} — cliquer pour changer`;
     };
     appliquer(this.courant());
