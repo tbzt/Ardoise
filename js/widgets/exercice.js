@@ -20,8 +20,7 @@ import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, FAMILLES, fichesParFamille } from "../data/referentiel.js";
 import { creerEditeur } from "./editeur.js";
 import { choisir, demander } from "./dialogue.js";
-import { exporterFicheAtelier, pastille, mention, blocTechnique, vignette } from "./communs.js";
-import { svg } from "./patinoire.js";
+import { exporterFicheAtelier, pastille, mention, blocTechnique, vignette, schemaLu } from "./communs.js";
 import { estFaite, formaterCourt } from "../core/analyse.js";
 import { Navigation } from "../core/navigation.js";
 
@@ -68,7 +67,7 @@ function lire(sec, ex) {
 
     <div class="fiche-corps">
       <div class="fiche-schema-lecture">
-        <div class="vignette vignette-${ex.schema && ex.schema.vue === "moitie" ? "moitie" : "entiere"}">${svg(ex.schema)}</div>
+        ${schemaLu(ex.schema)}
       </div>
       <div class="fiche-texte">
         ${ex.objectif ? `<p class="mini-titre">Objectif</p><p class="objectif">${esc(ex.objectif)}</p>` : ""}

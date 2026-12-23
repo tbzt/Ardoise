@@ -191,6 +191,20 @@ export function exerciceSain(ex) {
   if (!e) return null;
   e.schema = e.schema && typeof e.schema === "object" ? e.schema : { vue: "entiere", objets: [] };
   e.schema.objets = enTableau(e.schema.objets);
+  // les phases suivantes (voir phasesDe dans patinoire.js) : écrites
+  // seulement s'il y en a, et chacune avec un tableau d'objets
+  if ("suite" in e.schema) {
+    const suite = enTableau(e.schema.suite)
+      .filter((p) => p && typeof p === "object")
+      .map((p) => {
+        const q = { objets: enTableau(p.objets) };
+        if (typeof p.nom === "string" && p.nom.trim()) q.nom = p.nom.trim();
+        return q;
+      });
+    if (suite.length) e.schema.suite = suite;
+    else delete e.schema.suite;
+  }
+  if ("nomPhase" in e.schema && (!e.schema.suite || typeof e.schema.nomPhase !== "string" || !e.schema.nomPhase.trim())) delete e.schema.nomPhase;
   // Les collections du coach (« Mes classiques », « Pour les ados »).
   // Le champ n'existe que s'il porte quelque chose : l'ajouter vide à
   // chaque exercice changerait l'empreinte des 195 et la synchro les

@@ -26,6 +26,7 @@ import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
 import { estFaite, formaterCourt } from "./core/analyse.js";
 import { aligner, repartir, bornerDeplacement, dansRectangle, copies, cadreZoom } from "./widgets/editeur.js";
+import { phasesDe, avecPhases, schemaDePhase } from "./widgets/patinoire.js";
 import { proposerDeroule } from "./core/brouillon.js";
 import { Navigation, lireRoute } from "./core/navigation.js";
 import { Store } from "./core/store.js";
@@ -309,6 +310,28 @@ function verifierEditeur() {
   dire(pris.join() === "a,t", "Le lasso prend les objets dont le centre est dedans", pris.join());
   const cs = copies([objs[0]], 12);
   dire(cs[0].id !== "a" && cs[0].x === 112 && objs[0].x === 100, "Une copie a son identifiant, se décale et laisse l'original", `${cs[0].id} ${cs[0].x}`);
+  // les phases
+  const simple = { vue: "entiere", objets: [objs[0]] };
+  const rendu = avecPhases(simple, phasesDe(simple));
+  dire(!("suite" in rendu) && !("nomPhase" in rendu) && rendu.objets.length === 1, "Un schéma d'une seule phase s'écrit exactement comme avant", Object.keys(rendu).join(","));
+  const trois = avecPhases(simple, [
+    { nom: "Mise en place", objets: [objs[0]] },
+    { nom: "", objets: [objs[1]] },
+    { nom: "Sortie", objets: [] },
+  ]);
+  const relu = phasesDe(trois);
+  dire(
+    trois.objets[0].id === "a" && trois.nomPhase === "Mise en place" && relu.length === 3 && relu[2].nom === "Sortie" && schemaDePhase(trois, 1).objets[0].id === "b",
+    "Les phases font l'aller-retour, la première restant schema.objets",
+    relu.map((p) => `${p.nom || "—"}:${p.objets.length}`).join(" "),
+  );
+  const sain = exerciceSain({ id: "x", nom: "x", schema: { vue: "entiere", objets: [], nomPhase: "seule", suite: { 0: { nom: " B ", objets: { 0: objs[0] } } } } });
+  const vide = exerciceSain({ id: "y", nom: "y", schema: { vue: "entiere", objets: [], nomPhase: "seule", suite: [] } });
+  dire(
+    sain.schema.suite.length === 1 && sain.schema.suite[0].nom === "B" && sain.schema.suite[0].objets.length === 1 && sain.schema.nomPhase === "seule" && !("suite" in vide.schema) && !("nomPhase" in vide.schema),
+    "Les phases revenues de la synchro sont remises en tableaux, et les vides effacées",
+    JSON.stringify(sain.schema.suite),
+  );
   const z = cadreZoom("entiere", 2, 500, -20);
   dire(z.w === 300 && z.h === 150 && z.x === 300 && z.y === 0, "Le zoom ne montre jamais au-delà de la glace", `${z.x} ${z.y} ${z.w} ${z.h}`);
 }

@@ -16,7 +16,7 @@ import { Store } from "../core/store.js";
 import { Storage } from "../core/storage.js";
 import { esc } from "../core/dom.js";
 import { feuille } from "../core/feuille.js";
-import { pastille, vignette, exporterPdf, exporterCarte } from "./communs.js";
+import { pastille, schemaLu, exporterPdf, exporterCarte } from "./communs.js";
 import { legende } from "./patinoire.js";
 
 export const Impression = {
@@ -71,7 +71,7 @@ export const Impression = {
           .map(
             (f) => `
           <section class="fiche-impr">
-            ${vignette(f.schema)}
+            ${schemaLu(f.schema)}
             <div class="fiche-texte">
               <h2>${esc(f.titre)} <small>${esc(f.situation)}</small></h2>
               ${f.objectif ? `<p class="objectif">${esc(f.objectif)}</p>` : ""}

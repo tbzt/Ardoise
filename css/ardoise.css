@@ -1149,6 +1149,70 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
     display: none;
   }
 }
+/* LES PHASES dans l'éditeur : des onglets numérotés posés sur le
+   bord de la glace, comme des intercalaires ; le nom de la phase en
+   cours dessous. */
+.editeur .phases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e3);
+  font-size: var(--t-second);
+  min-width: 0;
+}
+.editeur .onglets-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.editeur .onglets-phases button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: var(--t-second);
+  margin-bottom: -1px;
+}
+.editeur .onglets-phases button.actif {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+.editeur .onglets-phases [data-phase-act="ajouter"] {
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.editeur .phase-courante {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+}
+.editeur .phase-courante label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0;
+  color: var(--ink-soft);
+}
+.editeur .phase-courante input {
+  width: 14rem;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.editeur .phase-courante button:not(.lien) {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0 6px;
+  justify-content: center;
+}
+
 /* le lasso de la sélection multiple */
 svg.patinoire .lasso {
   fill: rgba(21, 101, 192, 0.08);
@@ -2291,6 +2355,64 @@ svg.patinoire .lasso {
   border: 1px solid #ccd;
   border-radius: var(--rayon-petit);
   align-self: start;
+}
+
+/* Un schéma en plusieurs phases, tel qu'on le lit : les images dans
+   l'ordre, chacune sous son numéro et son nom. */
+.phases-lues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e3);
+  align-self: start;
+  min-width: 0;
+}
+.phases-lues figure {
+  margin: 0;
+}
+.phases-lues figcaption {
+  order: -1;
+  font-family: var(--chiffres);
+  font-weight: 600;
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+  margin-bottom: 2px;
+}
+.phases-lues figure {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Au bord de la glace : les phases en onglets de doigt au-dessus du
+   schéma. */
+.glace-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+  margin: var(--e3) 0 var(--e2);
+}
+.glace-phases button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-soft);
+  margin-bottom: -1px;
+}
+.glace-phases button.actif {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--ink);
+}
+.glace-phase-suivante {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--e2);
 }
 .fiche-impr h2 {
   margin-bottom: var(--e1);

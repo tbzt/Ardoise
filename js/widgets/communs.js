@@ -4,7 +4,7 @@ import { esc, statut, telechargerBlob, slug, sansAccents, formaterDuree } from "
 import { seanceEnPdf, carteDePoche, ficheAtelier } from "./feuillepdf.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
-import { svg, cadrage } from "./patinoire.js";
+import { svg, cadrage, phasesDe, schemaDePhase, libellePhase } from "./patinoire.js";
 import { Store, blocDepuisExercice, estPause } from "../core/store.js";
 import { formaterCourt } from "../core/analyse.js";
 
@@ -41,6 +41,22 @@ export function libelleNiveau(n) {
    navigateur de lui réserver sa place sans rendre le schéma : sans
    cela, les cartes hors champ se déplient en arrivant et la page
    s'allonge sous le pouce pendant qu'on descend. */
+/* Un schéma tel qu'on le LIT (fiche, feuille imprimée) : une image
+   s'il n'a qu'une phase, sinon la suite des phases, numérotées et
+   nommées, dans l'ordre où elles se jouent. */
+export function schemaLu(schema) {
+  const phases = phasesDe(schema);
+  const vue = schema && schema.vue === "moitie" ? "moitie" : "entiere";
+  if (phases.length < 2) return `<div class="vignette vignette-${vue}">${svg(schema)}</div>`;
+  return `<ol class="phases-lues">${phases
+    .map((p, i) => `<li><figure><div class="vignette vignette-${vue}">${svg(schemaDePhase(schema, i))}</div><figcaption>${esc(libellePhase(p, i))}</figcaption></figure></li>`)
+    .join("")}</ol>`;
+}
+
+export function nombrePhases(schema) {
+  return phasesDe(schema).length;
+}
+
 export function vignette(schema, { recadrer = false } = {}) {
   if (recadrer) {
     // la planche et la colonne de Préparer : un cadre fixe en 8:5, et le

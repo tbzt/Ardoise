@@ -19,7 +19,7 @@ import { feuille } from "../core/feuille.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
-import { svg, VUES } from "./patinoire.js";
+import { svg, VUES, phasesDe, schemaDePhase, libellePhase } from "./patinoire.js";
 
 const ENCRE = [24, 35, 46];
 const GRIS = [100, 112, 124];
@@ -40,6 +40,40 @@ function hex(c) {
 }
 
 /* Le schéma → JPEG, en passant par un <img> SVG et un canvas. */
+/* Les phases d'un schéma en images, posées en grille dans une largeur
+   donnée : une colonne pour la feuille de séance (deux au-delà de
+   trois phases, pour ne pas dévaler la page), deux pour la fiche
+   atelier. Chaque phase a sa légende — numéro et nom — au-dessus.
+   Un schéma d'une phase donne exactement l'image d'avant. */
+async function plancheDePhases(doc, schema, largeur, echelle, colonnes) {
+  const phases = phasesDe(schema);
+  const n = phases.length;
+  const cols = colonnes || (n > 3 ? 2 : 1);
+  const ECART_X = 8;
+  const LEGENDE = n > 1 ? 11 : 0;
+  const w = (largeur - ECART_X * (cols - 1)) / cols;
+  const images = [];
+  for (let i = 0; i < n; i++) {
+    const image = await rasteriser(schemaDePhase(schema, i), echelle);
+    images.push({ id: doc.ajouterImage(image.octets, image.w, image.h), h: w * image.ratio });
+  }
+  const hCase = LEGENDE + Math.max(...images.map((x) => x.h));
+  const rangs = Math.ceil(n / cols);
+  const hauteur = rangs * hCase + (rangs - 1) * 8;
+  return {
+    hauteur,
+    poser(page, x, y) {
+      images.forEach((im, i) => {
+        const cx = x + (i % cols) * (w + ECART_X);
+        const cy = y + Math.floor(i / cols) * (hCase + 8);
+        if (LEGENDE) page.texte(cx, cy + 7.5, libellePhase(phases[i], i), { police: "gras", taille: 7.5, couleur: GRIS });
+        page.image(im.id, cx, cy + LEGENDE, w, im.h);
+        page.rect(cx, cy + LEGENDE, w, im.h, { contour: REGLE, epaisseur: 0.5 });
+      });
+    },
+  };
+}
+
 async function rasteriser(schema, echelle = 2.5, qualite = 0.88) {
   const vue = VUES[schema?.vue] || VUES.entiere;
   const w = Math.round(vue.w * echelle);
@@ -147,9 +181,8 @@ export async function seanceEnPdf(se, { echelle = 2.5 } = {}) {
   const largeurTexteCol = LARGEUR_UTILE - LARGEUR_IMAGE - ECART;
 
   for (const f of d.fiches) {
-    const image = await rasteriser(f.schema, echelle);
-    const idImage = doc.ajouterImage(image.octets, image.w, image.h);
-    const hImage = LARGEUR_IMAGE * image.ratio;
+    const planche = await plancheDePhases(doc, f.schema, LARGEUR_IMAGE, echelle);
+    const hImage = planche.hauteur;
 
     // on prépare tout le texte pour connaître la hauteur du bloc
     const parties = [];
@@ -188,8 +221,7 @@ export async function seanceEnPdf(se, { echelle = 2.5 } = {}) {
 
     page.ligne(MARGE, y - 2, MARGE + LARGEUR_UTILE, y - 2, { epaisseur: 0.5, couleur: REGLE });
     y += 10;
-    page.image(idImage, MARGE, y, LARGEUR_IMAGE, hImage);
-    page.rect(MARGE, y, LARGEUR_IMAGE, hImage, { contour: REGLE, epaisseur: 0.5 });
+    planche.poser(page, MARGE, y);
 
     let yt = y + 9;
     for (const p of parties) {
@@ -394,14 +426,13 @@ export async function ficheAtelier(ex, { duree = null, note = "" } = {}) {
   page.ligne(M, y, M + L, y, { epaisseur: 1.2, couleur: ENCRE });
   y += 12;
 
-  // le schéma en grand
-  const image = await rasteriser(ex.schema, 3);
-  const largeurImage = Math.min(L, 320 / image.ratio);
-  const hImage = largeurImage * image.ratio;
-  const xImage = M + (L - largeurImage) / 2;
-  page.image(doc.ajouterImage(image.octets, image.w, image.h), xImage, y, largeurImage, hImage);
-  page.rect(xImage, y, largeurImage, hImage, { contour: REGLE, epaisseur: 0.5 });
-  y += hImage + 14;
+  // le schéma en grand ; ses phases, s'il en a, côte à côte
+  const nPhases = phasesDe(ex.schema).length;
+  const ratioVue = (VUES[ex.schema?.vue] || VUES.entiere).h / (VUES[ex.schema?.vue] || VUES.entiere).w;
+  const largeurImage = nPhases > 1 ? L : Math.min(L, 320 / ratioVue);
+  const planche = await plancheDePhases(doc, ex.schema, largeurImage, 3, nPhases > 1 ? 2 : 1);
+  planche.poser(page, M + (L - largeurImage) / 2, y);
+  y += planche.hauteur + 14;
 
   // deux colonnes : organisation à gauche, points clés et corrections à droite
   const colG = M;

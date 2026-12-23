@@ -27,7 +27,7 @@ import { Storage } from "../core/storage.js";
 import { esc, statut, formaterDuree, formaterJour, heureA, aujourdhuiIso } from "../core/dom.js";
 import { pastille, blocTechnique } from "./communs.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
-import { svg } from "./patinoire.js";
+import { svg, phasesDe, schemaDePhase, libellePhase } from "./patinoire.js";
 
 function minutesDe(heure) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(heure || "");
@@ -99,6 +99,8 @@ export const Glace = {
        commencé, on mène. L'écran d'accueil du mode suit donc l'heure. */
     let vue = horloge && ecoule() >= 0 ? "bloc" : "avant";
     let courant = Math.max(0, indexHorloge());
+    // la phase montrée pour chaque bloc ; on y revient où on l'a laissée
+    const phaseDe = {};
 
     /* LE CHRONO DU BLOC. L'horloge ne sait rien sans heure de début, et
        une séance ne démarre jamais à l'heure : ce qui compte au banc,
@@ -236,7 +238,8 @@ export const Glace = {
           ${ex ? `<p class="glace-cat">${pastille(ex.categorie)}</p>` : ""}
           ${ex && ex.objectif ? `<p class="glace-objectif">${esc(ex.objectif)}</p>` : ""}
           ${ex && ex.points_cles && ex.points_cles.length ? `<ul class="glace-points">${ex.points_cles.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-          ${ex ? `<button type="button" class="glace-schema" data-act="schema"><span class="vignette vignette-${ex.schema && ex.schema.vue === "moitie" ? "moitie" : "entiere"}">${svg(ex.schema)}</span><span class="glace-agrandir">⤢ plein écran</span></button>` : ""}
+          ${ex ? ongletsPhases(ex.schema, phaseDe[courant] || 0) : ""}
+          ${ex ? `<button type="button" class="glace-schema" data-act="schema"><span class="vignette vignette-${ex.schema && ex.schema.vue === "moitie" ? "moitie" : "entiere"}">${svg(schemaDePhase(ex.schema, phaseDe[courant] || 0))}</span><span class="glace-agrandir">⤢ plein écran</span></button>` : ""}
           ${ex && ex.corrections && ex.corrections.length ? `<details class="glace-corr"><summary>Corrections <small>${ex.corrections.length}</small></summary><ul>${ex.corrections.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}
           ${ex ? blocTechnique({ ...ex, corrections: [] }) : ""}
           ${b.note ? `<p class="glace-manote">${esc(b.note)}</p>` : ""}
@@ -362,6 +365,10 @@ export const Glace = {
       const menu = b.closest("details.menu");
       if (menu) menu.open = false;
       if (b.dataset.aller !== undefined) aller(Number(b.dataset.aller));
+      else if (b.dataset.phase !== undefined) {
+        phaseDe[courant] = Number(b.dataset.phase);
+        peindreBloc();
+      }
       else if (b.dataset.act === "avant") {
         vue = "avant";
         garder();
@@ -390,7 +397,11 @@ export const Glace = {
         });
       } else if (b.dataset.act === "schema") {
         const ex = lignes[courant].ex;
-        if (ex) pleinEcran(ex);
+        if (ex)
+          pleinEcran(ex, phaseDe[courant] || 0, (i) => {
+            phaseDe[courant] = i;
+            peindreBloc();
+          });
       }
     });
 
@@ -473,15 +484,40 @@ export const Glace = {
 /* Le schéma en grand : c'est la même image, en plus gros. En portrait
    sur un téléphone, une patinoire entière tient sur un tiers de la
    hauteur — on invite à tourner l'appareil plutôt que de plisser. */
-function pleinEcran(ex) {
+/* Les phases d'un schéma, en onglets de doigt : 1, 2, 3, avec leur
+   nom. Rien s'il n'y en a qu'une. */
+function ongletsPhases(schema, i) {
+  const phases = phasesDe(schema);
+  if (phases.length < 2) return "";
+  return `<div class="glace-phases" role="tablist" aria-label="Phases de l'exercice">${phases
+    .map((p, k) => `<button type="button" role="tab" data-phase="${k}" aria-selected="${k === i}" class="${k === i ? "actif" : ""}">${esc(libellePhase(p, k))}</button>`)
+    .join("")}</div>`;
+}
+
+function pleinEcran(ex, depart = 0, siChange = () => {}) {
   const d = document.createElement("dialog");
   d.className = "dialogue dialogue-schema";
-  d.innerHTML = `
+  let i = depart;
+  const n = phasesDe(ex.schema).length;
+  const peindre = () => {
+    d.innerHTML = `
     <form method="dialog">
       <div class="schema-tete"><strong>${esc(ex.nom)}</strong><button type="submit" value="" aria-label="Fermer">✕</button></div>
-      <div class="schema-grand">${svg(ex.schema)}</div>
+      ${ongletsPhases(ex.schema, i)}
+      <div class="schema-grand">${svg(schemaDePhase(ex.schema, i))}</div>
+      ${n > 1 && i < n - 1 ? `<button type="button" class="glace-phase-suivante" data-phase="${i + 1}">Phase suivante : ${esc(libellePhase(phasesDe(ex.schema)[i + 1], i + 1))} ▶</button>` : ""}
       ${ex.points_cles && ex.points_cles.length ? `<ul class="glace-points">${ex.points_cles.slice(0, 3).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
     </form>`;
+  };
+  peindre();
+  d.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-phase]");
+    if (!b) return;
+    e.preventDefault();
+    i = Number(b.dataset.phase);
+    siChange(i);
+    peindre();
+  });
   d.addEventListener("close", () => d.remove());
   document.body.appendChild(d);
   d.showModal();

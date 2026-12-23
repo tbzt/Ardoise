@@ -567,8 +567,56 @@ export function svg(schema, opts = {}) {
 
 /* Le contenu seul (sans la balise <svg>), pour que l'éditeur
    rafraîchisse sans recréer l'élément. */
-export function contenu(schema, uid) {
-  return defs(uid) + `<g class="glace">${fond()}</g>` + `<g class="objets">${(schema.objets || []).map((o) => objet(o, uid, true)).join("")}</g>`;
+export function contenu(schema, uid, fantomes = []) {
+  return (
+    defs(uid) +
+    `<g class="glace">${fond()}</g>` +
+    // la phase précédente, en filigrane, pour poser la suivante juste
+    (fantomes.length ? `<g class="fantomes" opacity="0.28" pointer-events="none">${fantomes.map((o) => objet(o, uid)).join("")}</g>` : "") +
+    `<g class="objets">${(schema.objets || []).map((o) => objet(o, uid, true)).join("")}</g>`
+  );
+}
+
+/* ── Les phases ──────────────────────────────────────────────────
+   Un exercice se dessine souvent en plusieurs temps : la mise en
+   place, la première rotation, la sortie de zone. La PREMIÈRE phase
+   reste `schema.objets` — tout ce qui lisait un schéma (vignettes,
+   cadrage, aperçus, anciennes sauvegardes) continue de lire la mise
+   en place sans rien savoir des suivantes. Les suivantes vivent dans
+   `schema.suite`, qui n'existe que s'il y en a : un schéma d'une
+   seule phase est écrit exactement comme avant, et la synchro ne
+   réécrit pas les 195 exercices. */
+export function phasesDe(schema) {
+  const s = schema || {};
+  const premiere = { nom: typeof s.nomPhase === "string" ? s.nomPhase : "", objets: Array.isArray(s.objets) ? s.objets : [] };
+  const suite = (Array.isArray(s.suite) ? s.suite : [])
+    .filter((p) => p && typeof p === "object")
+    .map((p) => ({ nom: typeof p.nom === "string" ? p.nom : "", objets: Array.isArray(p.objets) ? p.objets : [] }));
+  return [premiere, ...suite];
+}
+
+export function avecPhases(schema, phases) {
+  const s = { ...(schema || {}) };
+  delete s.suite;
+  delete s.nomPhase;
+  const liste = phases && phases.length ? phases : [{ nom: "", objets: [] }];
+  s.objets = liste[0].objets || [];
+  if (liste.length > 1) {
+    if (liste[0].nom) s.nomPhase = liste[0].nom;
+    s.suite = liste.slice(1).map((p) => (p.nom ? { nom: p.nom, objets: p.objets || [] } : { objets: p.objets || [] }));
+  }
+  return s;
+}
+
+/* Le schéma d'UNE phase, dans la forme que lisent svg() et les
+   moteurs d'impression. */
+export function schemaDePhase(schema, i) {
+  const p = phasesDe(schema)[i] || phasesDe(schema)[0];
+  return { vue: schema?.vue, objets: p.objets };
+}
+
+export function libellePhase(p, i) {
+  return p.nom ? `${i + 1} · ${p.nom}` : `Phase ${i + 1}`;
 }
 
 export function viewBox(vue) {

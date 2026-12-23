@@ -86,13 +86,16 @@ ligne ; un cache qui s'en mêlerait lui mentirait sur l'état du réseau.
   techniques: [],                             // codes de fiches techniques : "TS.P 15", "TS.M 1"…
   forme: "" | actif|vagues|groupes3|parcours|duo|relais,   // forme de travail
   materiel, variantes,
-  schema: { vue: "entiere" | "moitie", objets: [ ... ] },
+  schema: { vue: "entiere" | "moitie", objets: [ ... ],   // objets = la phase 1
+            nomPhase?, suite?: [ { nom?, objets } ] },     // phases suivantes, absentes s'il n'y en a pas
   collections?: ["Mes classiques", …],        // absent quand vide
   cree, modifie                               // horodatages
 }
 ```
 
 `collections` range l'exercice dans les listes du coach, retrouvées en filtre dans la bibliothèque (`#/exercices?collection=…`). Comme `modele` et `verrou`, le champ n'existe que s'il porte quelque chose : `exerciceSain()` retire un tableau vide, et `Store.exercices.ranger(id, nom, dedans)` le supprime quand le dernier nom part. Une collection n'existe que par ses exercices.
+
+Un schéma peut se dessiner en **phases** (mise en place, rotation, sortie…). La première reste `schema.objets` : tout ce qui lisait un schéma — vignettes, cadrage, aperçus, anciennes sauvegardes — lit la mise en place sans rien savoir des suivantes. Les suivantes vivent dans `schema.suite`, et le nom de la première dans `schema.nomPhase` ; les deux n'existent que s'il y a plus d'une phase, si bien qu'un schéma d'une phase s'écrit exactement comme avant. `phasesDe()`, `avecPhases()` et `schemaDePhase()` (patinoire.js) passent d'une forme à l'autre ; l'éditeur travaille sur la liste, la fiche, la feuille imprimée, les deux PDF et le bord de glace montrent chaque phase sous son numéro et son nom.
 
 Les vignettes de la bibliothèque et de la colonne de Préparer se cadrent sur ce qui est posé (`cadrage()` dans `patinoire.js`, passé à `svg()` en `opts.cadre`) ; la fiche, l'éditeur, l'impression et les PDF gardent la patinoire entière.
 

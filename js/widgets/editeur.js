@@ -9,7 +9,7 @@
    annuler et rétablir sont donc infaillibles, à défaut d'être
    économes, et à cette échelle ça n'a aucune importance. */
 
-import { VUES, COULEURS, FORMES, STYLES_TRAIT, OBJETS, contenu, viewBox, legende } from "./patinoire.js";
+import { VUES, COULEURS, FORMES, STYLES_TRAIT, OBJETS, contenu, viewBox, legende, phasesDe, avecPhases, libellePhase } from "./patinoire.js";
 import { nouvelId } from "../core/ids.js";
 import { esc } from "../core/dom.js";
 import { Storage } from "../core/storage.js";
@@ -160,9 +160,15 @@ export function cadreZoom(vue, z, x, y) {
 let pressePapier = null;
 
 export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
-  let schema = clone(schemaInitial || {});
-  if (!VUES[schema.vue]) schema.vue = "entiere";
-  if (!Array.isArray(schema.objets)) schema.objets = [];
+  /* L'éditeur travaille sur la liste des phases ; il rend au monde un
+     schéma de la forme habituelle (voir avecPhases). L'historique
+     garde des copies de l'ensemble : ajouter ou retirer une phase
+     s'annule comme le reste. */
+  const base = clone(schemaInitial || {});
+  let schema = { vue: VUES[base.vue] ? base.vue : "entiere", phases: clone(phasesDe(base)) };
+  let courant = 0; // la phase qu'on dessine
+  const P = () => schema.phases[Math.min(courant, schema.phases.length - 1)];
+  const sortie = () => avecPhases({ ...base, vue: schema.vue }, clone(schema.phases));
 
   let outil = "sel";
   let couleur = "noir";
@@ -236,6 +242,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       <div class="legende-col"><h4>Déplacements et passes</h4><ul>${LEGENDE.traits.map((x) => `<li>${x.svg}<span>${x.nom}</span></li>`).join("")}</ul></div>
     </div>
     <div class="props" hidden></div>
+    <div class="phases" data-phases></div>
     <div class="cadre">
       <svg class="patinoire interactive" data-uid="${UID}" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="zoom" role="group" aria-label="Zoom">
@@ -244,7 +251,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
         <button type="button" data-zoom="plus" title="Zoomer" aria-label="Zoomer">+</button>
       </div>
     </div>
-    <p class="aide aide-souris">Un clic pose l'objet choisi ; un glissé trace le trait choisi. En sélection : glisser autour de plusieurs objets pour les prendre ensemble, Maj+clic pour en ajouter un, flèches pour ajuster, Ctrl+D pour dupliquer, Ctrl+C puis Ctrl+V pour copier — d'un schéma à l'autre aussi —, Suppr pour retirer. Ctrl+molette zoome, Espace+glisser déplace la vue.</p>
+    <p class="aide aide-souris">Un clic pose l'objet choisi ; un glissé trace le trait choisi. En sélection : glisser autour de plusieurs objets pour les prendre ensemble, Maj+clic pour en ajouter un, flèches pour ajuster, Ctrl+D pour dupliquer, Ctrl+C puis Ctrl+V pour copier — d'un schéma à l'autre aussi —, Suppr pour retirer. Ctrl+molette zoome, Espace+glisser déplace la vue, Page suivante et précédente changent de phase.</p>
     <p class="aide aide-doigt">Un appui pose l'objet choisi ; un glissé trace le trait choisi. En sélection : entourer plusieurs objets du doigt pour les prendre ensemble. Deux doigts pour zoomer et déplacer la vue.</p>
   `;
 
@@ -253,12 +260,13 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   const propsEl = conteneur.querySelector(".props");
   const vueEl = conteneur.querySelector(".vue");
   const zoomEl = conteneur.querySelector(".zoom");
+  const phasesEl = conteneur.querySelector("[data-phases]");
 
   /* ── Rendu ─────────────────────────────────────────────────── */
 
-  const objetsSel = () => schema.objets.filter((o) => sel.includes(o.id));
+  const objetsSel = () => P().objets.filter((o) => sel.includes(o.id));
   function objetSel() {
-    return sel.length === 1 ? schema.objets.find((o) => o.id === sel[0]) || null : null;
+    return sel.length === 1 ? P().objets.find((o) => o.id === sel[0]) || null : null;
   }
 
   function appliquerCadre() {
@@ -272,9 +280,10 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   }
 
   function rendre() {
-    svg.innerHTML = contenu(schema, UID);
+    svg.innerHTML = contenu({ vue: schema.vue, objets: P().objets }, UID, courant > 0 ? schema.phases[courant - 1].objets : []);
+    peindrePhases();
     appliquerCadre();
-    sel = sel.filter((id) => schema.objets.some((o) => o.id === id));
+    sel = sel.filter((id) => P().objets.some((o) => o.id === id));
     for (const id of sel) svg.querySelector(`[data-id="${id}"]`)?.classList.add("sel");
     peindreOutils();
     peindreProps();
@@ -375,6 +384,88 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     propsEl.hidden = false;
   }
 
+  /* ── Les phases ────────────────────────────────────────────── */
+
+  /* Une seule phase : une invitation discrète, rien de plus. Plusieurs :
+     des onglets numérotés, et pour celle qu'on dessine, son nom, sa
+     place et de quoi la retirer. La précédente reste en filigrane
+     sur la glace. */
+  function peindrePhases() {
+    const n = schema.phases.length;
+    if (n === 1) {
+      phasesEl.innerHTML = `<button type="button" class="lien" data-phase-act="ajouter" title="Dessiner l'exercice en plusieurs temps : mise en place, rotation, sortie…">+ Ajouter une phase</button>`;
+      return;
+    }
+    const p = P();
+    const actif = document.activeElement && document.activeElement.name === "nom-phase" && phasesEl.contains(document.activeElement);
+    if (actif) {
+      // pendant la frappe, ne pas recréer le champ : on perdrait le curseur
+      phasesEl.querySelectorAll("[data-phase]").forEach((b, i) => (b.textContent = libellePhase(schema.phases[i], i)));
+      return;
+    }
+    phasesEl.innerHTML =
+      `<div class="onglets-phases" role="tablist" aria-label="Phases de l'exercice">${schema.phases
+        .map((q, i) => `<button type="button" role="tab" data-phase="${i}" aria-selected="${i === courant}" class="${i === courant ? "actif" : ""}">${esc(libellePhase(q, i))}</button>`)
+        .join("")}<button type="button" data-phase-act="ajouter" title="Une phase de plus, après celle-ci, avec la même mise en place">+</button></div>` +
+      `<div class="phase-courante">` +
+      `<label>Phase ${courant + 1} <input name="nom-phase" value="${esc(p.nom || "")}" maxlength="40" placeholder="Mise en place, rotation…"></label>` +
+      `<button type="button" data-phase-act="avant" ${courant === 0 ? "disabled" : ""} title="Placer cette phase plus tôt" aria-label="Placer cette phase plus tôt">◀</button>` +
+      `<button type="button" data-phase-act="apres" ${courant === n - 1 ? "disabled" : ""} title="Placer cette phase plus tard" aria-label="Placer cette phase plus tard">▶</button>` +
+      `<button type="button" class="lien danger" data-phase-act="retirer">Retirer cette phase</button>` +
+      `</div>`;
+  }
+
+  function allerPhase(i) {
+    if (i < 0 || i >= schema.phases.length || i === courant) return;
+    courant = i;
+    sel = [];
+    rendre();
+  }
+
+  phasesEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.phase) return allerPhase(Number(b.dataset.phase));
+    const act = b.dataset.phaseAct;
+    if (!act) return;
+    const avant = clone(schema);
+    if (act === "ajouter") {
+      // la suite reprend la mise en place (joueurs, plots, cages) aux
+      // mêmes endroits ; les traits, eux, sont ceux de la phase d'avant
+      // et restent visibles en filigrane
+      const reprise = clone(P().objets.filter((o) => o.t !== "trait"));
+      schema.phases.splice(courant + 1, 0, { nom: "", objets: reprise });
+      courant += 1;
+    } else if (act === "retirer") {
+      if (schema.phases.length < 2) return;
+      schema.phases.splice(courant, 1);
+      courant = Math.max(0, courant - 1);
+    } else if (act === "avant" || act === "apres") {
+      const j = act === "avant" ? courant - 1 : courant + 1;
+      if (j < 0 || j >= schema.phases.length) return;
+      [schema.phases[courant], schema.phases[j]] = [schema.phases[j], schema.phases[courant]];
+      courant = j;
+    } else return;
+    sel = [];
+    commettre(avant);
+  });
+
+  let avantNom = null;
+  phasesEl.addEventListener("input", (e) => {
+    if (e.target.name !== "nom-phase") return;
+    if (!avantNom) avantNom = clone(schema);
+    P().nom = e.target.value;
+    peindrePhases();
+    onChange && onChange(sortie());
+  });
+  phasesEl.addEventListener("change", (e) => {
+    if (e.target.name !== "nom-phase" || !avantNom) return;
+    const a = avantNom;
+    avantNom = null;
+    P().nom = P().nom.trim();
+    commettre(a);
+  });
+
   /* ── Histoire ──────────────────────────────────────────────── */
 
   function commettre(avant) {
@@ -382,25 +473,27 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (passe.length > 100) passe.shift();
     futur.length = 0;
     rendre();
-    onChange && onChange(clone(schema));
+    onChange && onChange(sortie());
   }
 
   function annuler() {
     if (!passe.length) return;
     futur.push(clone(schema));
     schema = passe.pop();
+    courant = Math.min(courant, schema.phases.length - 1);
     sel = [];
     rendre();
-    onChange && onChange(clone(schema));
+    onChange && onChange(sortie());
   }
 
   function retablir() {
     if (!futur.length) return;
     passe.push(clone(schema));
     schema = futur.pop();
+    courant = Math.min(courant, schema.phases.length - 1);
     sel = [];
     rendre();
-    onChange && onChange(clone(schema));
+    onChange && onChange(sortie());
   }
 
   /* ── Géométrie écran → glace ───────────────────────────────── */
@@ -515,7 +608,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
         return;
     }
     const avant = clone(schema);
-    schema.objets.push(o);
+    P().objets.push(o);
     sel = [o.id];
     commettre(avant);
     if (o.t === "texte") {
@@ -656,13 +749,13 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       let dy = pt.y - glisse.depart.y;
       if (!glisse.bouge && Math.hypot(dx, dy) < 1) return;
       glisse.bouge = true;
-      const origines = glisse.avant.objets.filter((o) => glisse.ids.includes(o.id));
+      const origines = glisse.avant.phases[courant].objets.filter((o) => glisse.ids.includes(o.id));
       ({ dx, dy } = bornerDeplacement(origines, dx, dy));
       for (const orig of origines) {
-        const i = schema.objets.findIndex((o) => o.id === orig.id);
+        const i = P().objets.findIndex((o) => o.id === orig.id);
         if (i < 0) continue;
-        schema.objets[i] = deplacerObjet(orig, dx, dy);
-        repeindreObjet(schema.objets[i]);
+        P().objets[i] = deplacerObjet(orig, dx, dy);
+        repeindreObjet(P().objets[i]);
       }
     }
   });
@@ -692,7 +785,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       if (pts.length >= 2 && longueur(pts) >= 8) {
         const avant = clone(schema);
         const o = { id: nouvelId("o"), t: "trait", style: t.style, pts, couleur };
-        schema.objets.push(o);
+        P().objets.push(o);
         sel = [o.id];
         commettre(avant);
       }
@@ -705,7 +798,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       const r = { x1: l.depart.x, y1: l.depart.y, x2: l.fin.x, y2: l.fin.y };
       const petit = Math.abs(r.x2 - r.x1) < 3 && Math.abs(r.y2 - r.y1) < 3;
       // un clic dans le vide désélectionne ; un lasso prend ce qu'il entoure
-      const pris = petit ? [] : schema.objets.filter((o) => dansRectangle(o, r)).map((o) => o.id);
+      const pris = petit ? [] : P().objets.filter((o) => dansRectangle(o, r)).map((o) => o.id);
       sel = l.ajout ? [...new Set([...l.base, ...pris])] : pris;
       rendre();
       return;
@@ -727,7 +820,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (!pris.length) return;
     const avant = clone(schema);
     const neufs = copies(pris, 12);
-    schema.objets.push(...neufs);
+    P().objets.push(...neufs);
     sel = neufs.map((o) => o.id);
     commettre(avant);
   }
@@ -745,7 +838,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     collages += 1;
     const avant = clone(schema);
     const neufs = copies(pressePapier, 12 * collages);
-    schema.objets.push(...neufs);
+    P().objets.push(...neufs);
     sel = neufs.map((o) => o.id);
     outil = "sel";
     commettre(avant);
@@ -753,7 +846,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
 
   function disposer(fn) {
     const avant = clone(schema);
-    schema.objets = fn(schema.objets);
+    P().objets = fn(P().objets);
     commettre(avant);
   }
 
@@ -765,11 +858,11 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     ({ dx, dy } = bornerDeplacement(pris, dx, dy));
     const maintenant = Date.now();
     const avant = clone(schema);
-    schema.objets = schema.objets.map((o) => (sel.includes(o.id) ? deplacerObjet(o, dx, dy) : o));
+    P().objets = P().objets.map((o) => (sel.includes(o.id) ? deplacerObjet(o, dx, dy) : o));
     if (maintenant - dernierePousse > 800) commettre(avant);
     else {
       rendre();
-      onChange && onChange(clone(schema));
+      onChange && onChange(sortie());
     }
     dernierePousse = maintenant;
   }
@@ -807,11 +900,11 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (b.dataset.act === "annuler") annuler();
     else if (b.dataset.act === "retablir") retablir();
     else if (b.dataset.act === "effacer") {
-      if (!schema.objets.length) return;
+      if (!P().objets.length) return;
       // pas de confirmation : l'éditeur a sa propre pile d'annulation,
       // et « Annuler » (Ctrl+Z) ramène le schéma intact.
       const avant = clone(schema);
-      schema.objets = [];
+      P().objets = [];
       sel = [];
       commettre(avant);
     }
@@ -870,7 +963,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   function supprimerSelection() {
     if (!sel.length) return;
     const avant = clone(schema);
-    schema.objets = schema.objets.filter((x) => !sel.includes(x.id));
+    P().objets = P().objets.filter((x) => !sel.includes(x.id));
     sel = [];
     commettre(avant);
   }
@@ -917,7 +1010,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     } else if (mod && k === "a") {
       e.preventDefault();
       outil = "sel";
-      sel = schema.objets.map((o) => o.id);
+      sel = P().objets.map((o) => o.id);
       rendre();
     } else if (mod && k === "d") {
       e.preventDefault();
@@ -933,6 +1026,11 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       if (pressePapier) {
         e.preventDefault();
         coller();
+      }
+    } else if (e.key === "PageDown" || e.key === "PageUp") {
+      if (schema.phases.length > 1) {
+        e.preventDefault();
+        allerPhase(courant + (e.key === "PageDown" ? 1 : -1));
       }
     } else if (sel.length && e.key.startsWith("Arrow")) {
       e.preventDefault();
@@ -950,7 +1048,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   rendre();
 
   return {
-    schema: () => clone(schema),
+    schema: () => sortie(),
     detruire() {
       document.removeEventListener("keydown", surTouche);
       document.removeEventListener("keyup", surRelache);
