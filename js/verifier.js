@@ -418,6 +418,15 @@ async function verifierCoque() {
   const liens = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|data:|#|\/)/.test(u));
   const horsListe = [...new Set(liens)].filter((u) => !liste(u));
   dire(!horsListe.length, "La feuille de style, le manifeste et les icônes aussi", horsListe.length ? `manquent : ${horsListe.join(", ")}` : liens.join(" · "));
+  // les polices : sans elles hors ligne, les titres retombent sur une
+  // autre famille au bord de la glace, et toute la mise en page bouge
+  let css = "";
+  try {
+    css = await texte("css/ardoise.css");
+  } catch {}
+  const urls = [...new Set([...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map((m) => m[1]).filter((u) => !/^(https?:|data:)/.test(u)))].map((u) => relatif(new URL(u, new URL("css/ardoise.css", RACINE))));
+  const urlsHors = urls.filter((u) => !liste(u));
+  dire(!urlsHors.length, "Ce que la feuille de style charge (polices) aussi", urlsHors.length ? `manquent : ${urlsHors.join(", ")}` : urls.join(" · ") || "rien");
   dire(liste("") && liste("index.html"), "La page elle-même est dans la coque", "« ./ » et « ./index.html » — une adresse jamais visitée retombe dessus");
 
   // 3. la liste ne promet rien qui n'existe pas

@@ -39,6 +39,8 @@ const COQUE = [
   "./index.html",
   "./manifest.webmanifest",
   "./css/ardoise.css",
+  "./polices/source-serif-4-romain.woff2",
+  "./polices/source-serif-4-italique.woff2",
   "./icones/ardoise.svg",
   "./icones/ardoise-180.png",
   "./icones/ardoise-192.png",

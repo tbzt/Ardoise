@@ -286,6 +286,18 @@ Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoi
   reprendre. Aucune taille en dur ailleurs — sauf `html` et le point du
   `@media print`. Avant d'ajouter une bordure ou un fond, essayer un
   changement de graisse.
+- **Trois voix, chacune son rôle.** `--serif` (Source Serif 4, rangée dans
+  `polices/` sous licence OFL et listée dans `COQUE`) pour ce qu'on **lit** :
+  `h1`, `h3`, le titre d'une séance, le fil rouge en italique. `--sans` (celle
+  du système) pour ce qu'on **manipule** : boutons, champs, mentions.
+  `--chiffres` (une étroite : Barlow Condensed si présente, Roboto Condensed
+  sur Android, sinon une Narrow) pour ce qu'on **compte** — heures, durées — et
+  pour les `h2`, qui sont des **surtitres** en capitales espacées et non des
+  titres. `--mono` est un alias de `--chiffres`. Des filets plutôt que des
+  boîtes, des coins à 2–3 px, l'encre (`--ink`) pour le bouton principal et le
+  bleu (`--accent`) réservé à ce qui se clique en texte ; `--ombre` ne sert
+  qu'à ce qui flotte (menus, dialogues, messages). Une épreuve de
+  `verifier.html` refuse une `url()` de la feuille absente de `COQUE`.
 - **Deux modes redéfinissent l'escalier, ils ne réécrivent pas leurs tailles.**
   `.ecran-glace` (on lit debout, à bout de bras) et `.ecran-impression` (c'est
   du papier) redéclarent les six jetons. Un seul vocabulaire, trois densités :
