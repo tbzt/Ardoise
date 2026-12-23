@@ -20,7 +20,7 @@
 import { CATEGORIES } from "./data/catalogue.js";
 import { exercicesDeBase } from "./data/catalogue.js";
 import { FICHES } from "./data/referentiel.js";
-import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT, cadrage } from "./widgets/patinoire.js";
+import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT, cadrage, vueContenant } from "./widgets/patinoire.js";
 import { filtrer } from "./widgets/communs.js";
 import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
@@ -268,6 +268,17 @@ function verifierBibliotheque() {
     dansLaGlace && Math.abs(coin.w / coin.h - 1.6) < 0.01 && coin.x <= 16 && partout === null && vide === null,
     "La vignette se cadre sur ce qui est posé, sans sortir de la glace",
     coin ? `coin : ${coin.x},${coin.y} ${coin.w}×${coin.h} ; étalé partout et vide : glace entière` : "pas de cadrage",
+  );
+
+  // une demi-patinoire dont la consigne dépasse s'élargit juste assez ;
+  // une qui tient, et une patinoire entière, ne bougent pas
+  const deborde = vueContenant({ vue: "moitie", objets: [{ t: "texte", x: 200, y: 150, texte: "En revers uniquement, dans les deux sens" }] });
+  const demiQuiTient = vueContenant({ vue: "moitie", objets: [{ t: "joueur", x: 100, y: 100 }] });
+  const entiere = vueContenant({ vue: "entiere", objets: [{ t: "texte", x: 500, y: 150, texte: "Un texte long qui part loin" }] });
+  dire(
+    deborde && deborde.x === 0 && deborde.w > 310 && deborde.w <= 600 && deborde.h === 300 && demiQuiTient === null && entiere === null,
+    "Une demi-patinoire s'élargit pour ne pas couper sa consigne, et rien d'autre ne bouge",
+    deborde ? `demi qui déborde : ${deborde.w} de large ; demi qui tient, entière : inchangées` : "pas élargie",
   );
 
   // une collection vide n'est pas écrite (sinon la synchro réécrit tout)

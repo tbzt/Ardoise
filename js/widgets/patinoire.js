@@ -498,9 +498,8 @@ function defs(uid) {
    recadrer ne gagnerait presque rien (schéma vide, ou étalé partout). */
 const ENCOMBREMENT = { separateur: 32, passeur: 16, cage: 13, joueur: 10, fantome: 10 };
 
-export function cadrage(schema, format = 8 / 5) {
-  const objets = (schema && schema.objets) || [];
-  if (!objets.length) return null;
+/* L'emprise de ce qui est posé, dans le repère de la patinoire, ou null. */
+function emprise(objets) {
   let x0 = Infinity;
   let y0 = Infinity;
   let x1 = -Infinity;
@@ -523,7 +522,29 @@ export function cadrage(schema, format = 8 / 5) {
       prendre(o.x, o.y - taille, 0);
     } else prendre(o.x, o.y, ENCOMBREMENT[o.t] || 8);
   }
-  if (!Number.isFinite(x0)) return null;
+  return Number.isFinite(x0) ? { x0, y0, x1, y1 } : null;
+}
+
+/* Une demi-patinoire montre 310 unités de large ; une consigne écrite
+   près de la ligne rouge en dépasse souvent, et se lisait coupée au
+   milieu d'un mot. Cette vue s'élargit juste assez pour la contenir.
+   Rien ne change pour une patinoire entière, ni pour une demi dont
+   tout tient dans le cadre. */
+export function vueContenant(schema) {
+  const base = VUES[schema?.vue] || VUES.entiere;
+  const e = emprise((schema && schema.objets) || []);
+  if (!e || e.x1 + 8 <= base.x + base.w) return null;
+  const w = Math.min(600 - base.x, Math.ceil(e.x1 + 12 - base.x));
+  // la glace s'arrête à 600 : au-delà, il n'y a rien à élargir
+  return w > base.w ? { x: base.x, y: base.y, w, h: base.h } : null;
+}
+
+export function cadrage(schema, format = 8 / 5) {
+  const objets = (schema && schema.objets) || [];
+  if (!objets.length) return null;
+  const e = emprise(objets);
+  if (!e) return null;
+  const { x0, y0, x1, y1 } = e;
   const marge = 24;
   const bw = x1 - x0 + 2 * marge;
   const bh = y1 - y0 + 2 * marge;

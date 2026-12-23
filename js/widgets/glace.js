@@ -27,7 +27,21 @@ import { Storage } from "../core/storage.js";
 import { esc, statut, formaterDuree, formaterJour, heureA, aujourdhuiIso } from "../core/dom.js";
 import { pastille, blocTechnique } from "./communs.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
-import { svg, phasesDe, schemaDePhase, libellePhase } from "./patinoire.js";
+import { svg, phasesDe, schemaDePhase, libellePhase, cadrage, vueContenant } from "./patinoire.js";
+import { CATEGORIES } from "../data/catalogue.js";
+
+/* Le cadre d'un schéma au bord de la glace : serré sur ce qui est
+   posé, comme les vignettes — une patinoire entière dans la largeur
+   d'un téléphone, c'étaient des joueurs de six pixels. Le même cadre
+   pour toutes les phases, calculé sur leur réunion : passer d'une
+   phase à l'autre ne fait pas sauter la glace. */
+function cadreCommun(schema) {
+  const tout = { vue: schema && schema.vue, objets: phasesDe(schema).flatMap((p) => p.objets) };
+  return cadrage(tout, 8 / 5) || vueContenant(tout);
+}
+function schemaVu(schema, phase, classe = "") {
+  return svg(schemaDePhase(schema, phase), { cadre: cadreCommun(schema), classe });
+}
 
 function minutesDe(heure) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(heure || "");
@@ -186,14 +200,24 @@ export const Glace = {
 
     /* ── Le rail ─────────────────────────────────────────────── */
 
+    /* LA FRISE. C'étaient dix cases numérotées de 1 à 10, égales, qui ne
+       disaient ni la durée, ni la catégorie, et débordaient à quatorze
+       blocs. Chaque segment a maintenant la largeur de sa durée et la
+       couleur de sa catégorie, comme la frise de Préparer : on voit
+       d'un coup d'œil où l'on en est dans la séance, et ce qui reste.
+       Avec une heure de début, un trait marque où en est l'horloge. */
     function peindreRail() {
       const h = horloge ? indexHorloge() : -1;
-      railEl.innerHTML = lignes
-        .map(
-          (l, i) =>
-            `<button type="button" data-aller="${i}" class="${i === courant ? "vise" : ""} ${horloge && i === h ? "horloge" : ""} ${horloge && ecoule() >= l.fin ? "passe" : ""}" title="${esc(l.b.titre || "")}">${i + 1}</button>`,
-        )
-        .join("");
+      const e = horloge ? ecoule() : -1;
+      railEl.innerHTML =
+        lignes
+          .map((l, i) => {
+            const c = l.ex ? (CATEGORIES[l.ex.categorie] || {}).couleur || "var(--rule-controle)" : "var(--rule-controle)";
+            const etat = [i === courant ? "vise" : "", horloge && i === h ? "horloge" : "", horloge && e >= l.fin ? "passe" : ""].join(" ");
+            return `<button type="button" data-aller="${i}" class="${etat}" style="--c:${c};flex-grow:${Math.max(1, Number(l.b.duree) || 1)}" aria-label="${i + 1}. ${esc(l.b.titre || "Bloc")} · ${l.b.duree} min"${i === courant ? ' aria-current="step"' : ""} title="${i + 1}. ${esc(l.b.titre || "")} · ${l.b.duree} min"></button>`;
+          })
+          .join("") +
+        (horloge && e >= 0 && e < total ? `<i class="glace-maintenant" style="--p:${(e / total).toFixed(4)}" aria-hidden="true"></i>` : "");
       sec.querySelector("[data-rang]").textContent = `${courant + 1} / ${lignes.length}`;
       const n = materiel.length;
       const el = sec.querySelector("[data-coches]");
@@ -236,13 +260,18 @@ export const Glace = {
           </div>
           <h1>${courant + 1}. ${esc(b.titre || (ex && ex.nom) || "")}</h1>
           ${ex ? `<p class="glace-cat">${pastille(ex.categorie)}</p>` : ""}
+          ${b.note ? `<p class="glace-manote">${esc(b.note)}</p>` : ""}
+          <!-- Le schéma venait après l'objectif et les points clés : au
+               téléphone, on n'en voyait que la moitié au-dessus de
+               « Suivant ». C'est lui qu'on montre aux joueurs et qu'on
+               relit d'un coup d'œil ; il passe sous le titre, cadré
+               sur ce qui est posé, et se touche pour l'agrandir. -->
+          ${ex ? ongletsPhases(ex.schema, phaseDe[courant] || 0) : ""}
+          ${ex ? `<button type="button" class="glace-schema" data-act="schema" aria-label="Agrandir le schéma pour les joueurs">${schemaVu(ex.schema, phaseDe[courant] || 0)}<span class="glace-agrandir" aria-hidden="true">⤢</span></button>` : ""}
           ${ex && ex.objectif ? `<p class="glace-objectif">${esc(ex.objectif)}</p>` : ""}
           ${ex && ex.points_cles && ex.points_cles.length ? `<ul class="glace-points">${ex.points_cles.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-          ${ex ? ongletsPhases(ex.schema, phaseDe[courant] || 0) : ""}
-          ${ex ? `<button type="button" class="glace-schema" data-act="schema"><span class="vignette vignette-${ex.schema && ex.schema.vue === "moitie" ? "moitie" : "entiere"}">${svg(schemaDePhase(ex.schema, phaseDe[courant] || 0))}</span><span class="glace-agrandir">⤢ plein écran</span></button>` : ""}
           ${ex && ex.corrections && ex.corrections.length ? `<details class="glace-corr"><summary>Corrections <small>${ex.corrections.length}</small></summary><ul>${ex.corrections.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}
           ${ex ? blocTechnique({ ...ex, corrections: [] }) : ""}
-          ${b.note ? `<p class="glace-manote">${esc(b.note)}</p>` : ""}
         </article>
         <nav class="glace-suite">
           ${courant > 0 ? `<button type="button" data-aller="${courant - 1}" class="glace-prec">◀ ${courant}. ${esc(lignes[courant - 1].b.titre || "")}</button>` : `<span></span>`}
@@ -433,6 +462,9 @@ export const Glace = {
 
     const clavier = (e) => {
       if (e.target.matches("input, textarea")) return;
+      // Échap ferme le schéma agrandi ; il ne doit pas aussi faire
+      // quitter le mode
+      if (document.querySelector("dialog[open]")) return;
       if (e.key === "ArrowRight") aller(courant + 1);
       else if (e.key === "ArrowLeft") aller(courant - 1);
       else if (e.key === "Escape") (location.hash = `#/seance/${se.id}`);
@@ -494,9 +526,15 @@ function ongletsPhases(schema, i) {
     .join("")}</div>`;
 }
 
+/* LA VUE DES JOUEURS. On tourne l'écran vers le groupe : le schéma
+   prend tout l'écran, cadré comme dans la carte, avec le nom de
+   l'exercice et ses trois premiers points clés — ce qui se dit aux
+   joueurs, et rien de ce qui ne regarde que le coach (sa consigne, les
+   corrections, le chrono). Les flèches passent d'une phase à l'autre. */
 function pleinEcran(ex, depart = 0, siChange = () => {}) {
   const d = document.createElement("dialog");
   d.className = "dialogue dialogue-schema";
+  d.setAttribute("aria-label", `Schéma : ${ex.nom || "exercice"}`);
   let i = depart;
   const n = phasesDe(ex.schema).length;
   const peindre = () => {
@@ -504,12 +542,28 @@ function pleinEcran(ex, depart = 0, siChange = () => {}) {
     <form method="dialog">
       <div class="schema-tete"><strong>${esc(ex.nom)}</strong><button type="submit" value="" aria-label="Fermer">✕</button></div>
       ${ongletsPhases(ex.schema, i)}
-      <div class="schema-grand">${svg(schemaDePhase(ex.schema, i))}</div>
+      <div class="schema-grand">${schemaVu(ex.schema, i)}</div>
+      <p class="schema-tourner">↻ Tournez le téléphone pour l'agrandir</p>
       ${n > 1 && i < n - 1 ? `<button type="button" class="glace-phase-suivante" data-phase="${i + 1}">Phase suivante : ${esc(libellePhase(phasesDe(ex.schema)[i + 1], i + 1))} ▶</button>` : ""}
       ${ex.points_cles && ex.points_cles.length ? `<ul class="glace-points">${ex.points_cles.slice(0, 3).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
     </form>`;
   };
   peindre();
+  const vers = (k) => {
+    if (k < 0 || k >= n || k === i) return;
+    i = k;
+    siChange(i);
+    peindre();
+    d.querySelector(`[data-phase="${i}"][role="tab"]`)?.focus();
+  };
+  d.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") vers(i + 1);
+    else if (e.key === "ArrowLeft") vers(i - 1);
+    else return;
+    // les flèches ne passent pas au bloc suivant derrière le dialogue
+    e.stopPropagation();
+    e.preventDefault();
+  });
   d.addEventListener("click", (e) => {
     const b = e.target.closest("[data-phase]");
     if (!b) return;

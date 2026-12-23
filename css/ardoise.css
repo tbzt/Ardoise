@@ -2515,16 +2515,22 @@ svg.patinoire .lasso {
 
 /* Au bord de la glace : les phases en onglets de doigt au-dessus du
    schéma. */
+/* une ligne, qui défile si les noms sont longs : sur deux lignes, les
+   onglets repoussaient le schéma d'autant */
 .glace-phases {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 0;
   border-bottom: 1px solid var(--rule);
   margin: var(--e3) 0 var(--e2);
 }
 .glace-phases button {
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-height: 44px;
-  padding: 6px 14px;
+  padding: 6px 12px;
   border: none;
   border-bottom: 3px solid transparent;
   border-radius: 0;
@@ -4828,38 +4834,60 @@ body[data-ecran="glace"] main {
 
 /* Le rail : où j'en suis, et où l'horloge en est. Les deux, parce
    qu'une séance ne se déroule jamais à l'heure. */
+/* La frise : chaque bloc à la largeur de sa durée, à la couleur de sa
+   catégorie. Le bouton garde la hauteur d'un doigt ; seule la barre
+   qu'il porte est fine, et celle du bloc qu'on regarde s'épaissit. */
 .glace-rail {
+  position: relative;
   display: flex;
   gap: 2px;
-  padding: var(--e1) var(--e2);
-  overflow-x: auto;
+  padding: 0 var(--e2);
   background: var(--panel);
   border-bottom: 1px solid var(--rule);
 }
 .glace-rail button {
-  flex: 1;
-  min-width: 34px;
-  min-height: 34px;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  min-width: 6px;
+  min-height: 36px;
+  padding: 0;
   border: none;
-  background: var(--surface);
-  color: var(--ink-faint);
-  border-radius: var(--rayon-petit);
-  font-size: var(--t-mention);
-  justify-content: center;
-  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
 }
-.glace-rail button.passe {
-  opacity: 0.45;
+.glace-rail button::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 10px;
+  background: color-mix(in srgb, var(--c) 60%, var(--surface));
+  transition: height var(--dur-court) var(--sortie), background var(--dur-court) var(--sortie);
 }
-.glace-rail button.horloge {
-  border-bottom-color: var(--warning);
-  color: var(--ink);
+.glace-rail button:hover::before {
+  background: color-mix(in srgb, var(--c) 80%, var(--surface));
 }
-.glace-rail button.vise {
-  background: var(--accent);
-  border-bottom-color: var(--accent);
-  color: #fff;
-  font-weight: 700;
+.glace-rail button.passe::before {
+  background: color-mix(in srgb, var(--c) 28%, var(--surface));
+}
+.glace-rail button.vise::before {
+  height: 20px;
+  background: var(--c);
+  box-shadow: 0 -3px 0 var(--ink);
+}
+.glace-rail button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* l'horloge : un trait, là où elle en est dans la séance */
+.glace-maintenant {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: calc(var(--e2) + (100% - 2 * var(--e2)) * var(--p));
+  width: 2px;
+  background: var(--warning);
+  pointer-events: none;
 }
 
 .glace-recalage {
@@ -4973,26 +5001,39 @@ body[data-ecran="glace"] main {
   margin-bottom: var(--e3);
 }
 .glace-schema {
+  position: relative;
   display: block;
   width: 100%;
   border: 1px solid var(--rule);
   border-radius: var(--rayon);
   padding: 0;
   overflow: hidden;
-  background: var(--surface);
-  margin: var(--e3) 0;
+  background: #f6fafc;
+  margin: var(--e2) 0 var(--e4);
 }
-.glace-schema .vignette {
+.glace-schema svg {
   display: block;
-  border: none;
   width: 100%;
+  height: auto;
 }
+/* agrandir : un coin, plus une bande sous le schéma */
 .glace-agrandir {
-  display: block;
-  padding: var(--e1);
-  font-size: var(--t-mention);
-  color: var(--ink-faint);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+}
+.glace-schema:hover .glace-agrandir,
+.glace-schema:focus-visible .glace-agrandir {
+  color: var(--accent-ink);
 }
 .glace-manote {
   border-left: 3px solid var(--accent);
@@ -5004,8 +5045,13 @@ body[data-ecran="glace"] main {
   min-height: var(--tap);
   display: flex;
   align-items: center;
+  gap: var(--e2);
   font-weight: 600;
   color: var(--ink-soft);
+}
+.glace-corr summary small {
+  font-weight: 400;
+  color: var(--ink-faint);
 }
 
 /* Le bloc suivant est nommé en permanence : c'est la réponse à
@@ -5087,9 +5133,36 @@ body[data-ecran="glace"] main {
   color: var(--ink-faint);
 }
 
+/* La vue des joueurs : tout l'écran, le schéma au plus grand que
+   permet la hauteur, le texte en corps de lecture à distance. */
 .dialogue-schema {
-  width: min(96vw, 900px);
-  padding: var(--e3);
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: var(--e3) var(--e4) calc(var(--e3) + env(safe-area-inset-bottom, 0px));
+  border: none;
+  border-radius: 0;
+}
+.dialogue-schema form {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e2);
+}
+.dialogue-schema .schema-tete strong {
+  font-family: var(--serif);
+  font-size: var(--t-titre);
+  line-height: 1.15;
+}
+.dialogue-schema .glace-points {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.dialogue-schema .glace-phase-suivante {
+  margin-top: 0;
 }
 .schema-tete {
   display: flex;
@@ -5103,9 +5176,74 @@ body[data-ecran="glace"] main {
   min-height: var(--tap);
   justify-content: center;
 }
+.schema-grand {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .schema-grand svg {
+  display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+}
+/* en portrait, une patinoire n'occupe qu'un tiers de la hauteur : on
+   invite à tourner l'appareil plutôt qu'à plisser les yeux */
+.schema-tourner {
+  display: none;
+  margin: 0;
+  text-align: center;
+  font-size: var(--t-mention);
+  color: var(--ink-faint);
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  .schema-tourner {
+    display: block;
+  }
+}
+/* Téléphone tourné : la hauteur manque, la largeur abonde. Le texte
+   passe en colonne à gauche, la glace prend toute la hauteur. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .dialogue-schema form {
+    display: grid;
+    grid-template-columns: minmax(180px, 30%) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    overflow-y: auto;
+    grid-template-areas:
+      "tete grand"
+      "phases grand"
+      "suivante grand"
+      "points grand";
+    column-gap: var(--e4);
+  }
+  .dialogue-schema .schema-tete {
+    grid-area: tete;
+  }
+  /* en colonne, les phases se listent l'une sous l'autre */
+  .dialogue-schema .glace-phases {
+    grid-area: phases;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow: visible;
+    border-bottom: none;
+    margin: 0;
+  }
+  .dialogue-schema .glace-phases button {
+    min-height: 36px;
+    padding: 4px 0;
+  }
+  .dialogue-schema .schema-grand {
+    grid-area: grand;
+  }
+  .dialogue-schema .glace-phase-suivante {
+    grid-area: suivante;
+  }
+  .dialogue-schema .glace-points {
+    grid-area: points;
+    align-self: start;
+    font-size: var(--t-corps);
+  }
 }
 
 @media (min-width: 900px) {
