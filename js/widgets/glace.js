@@ -100,6 +100,52 @@ export const Glace = {
     let vue = horloge && ecoule() >= 0 ? "bloc" : "avant";
     let courant = Math.max(0, indexHorloge());
 
+    /* LE CHRONO DU BLOC. L'horloge ne sait rien sans heure de début, et
+       une séance ne démarre jamais à l'heure : ce qui compte au banc,
+       c'est « combien il reste sur CE bloc ». Chaque bloc a donc son
+       chrono, lancé la première fois qu'on y arrive — aligné sur
+       l'horloge si l'horloge le désigne — et que le coach peut rallonger,
+       raccourcir ou relancer. Rien de tout cela ne touche au plan : on
+       mène la séance, on ne la réécrit pas.
+
+       LA REPRISE. Un appel, un écran verrouillé, un onglet rechargé :
+       l'appli revenait au début, chronos perdus. La position et les
+       chronos se gardent pour la journée. */
+    const cleMenee = `menee_${se.id}`;
+    const gardee = Storage.lire(cleMenee, null);
+    const reprise = gardee && gardee.jour === aujourdhuiIso() && gardee.courant < lignes.length ? gardee : null;
+    let chronos = reprise ? reprise.chronos || {} : {};
+    if (reprise) {
+      courant = reprise.courant;
+      vue = reprise.vue === "avant" ? "avant" : "bloc";
+    }
+    const vibres = new Set();
+    function garder() {
+      Storage.ecrire(cleMenee, { jour: aujourdhuiIso(), courant, vue: vue === "avant" ? "avant" : "bloc", chronos });
+    }
+    function chronoDe(i) {
+      if (!chronos[i]) {
+        let debut = Date.now();
+        if (horloge && i === indexHorloge()) {
+          const avance = ecoule() - lignes[i].debut;
+          if (avance > 0 && avance < lignes[i].fin - lignes[i].debut) debut -= avance * 60000;
+        }
+        chronos[i] = { debut, ajout: 0 };
+        garder();
+      }
+      return chronos[i];
+    }
+    /* secondes restantes sur le bloc i (négatif : dépassé) */
+    function resteSecondes(i) {
+      const c = chronoDe(i);
+      const prevu = ((Number(lignes[i].b.duree) || 0) + c.ajout) * 60;
+      return Math.round(prevu - (Date.now() - c.debut) / 1000);
+    }
+    function mmss(s) {
+      const a = Math.abs(s);
+      return `${s < 0 ? "+" : ""}${Math.floor(a / 60)}:${String(a % 60).padStart(2, "0")}`;
+    }
+
     function ecoule() {
       const now = new Date();
       return now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60 - depart;
@@ -177,10 +223,15 @@ export const Glace = {
       vueEl.innerHTML = `
         <article class="glace-carte">
           <p class="glace-horaire">
-            <span>${esc(heureA(se.heure, debut))}${se.heure ? ` → ${esc(heureA(se.heure, fin))}` : ""}</span>
-            <span class="glace-duree">${b.duree} min</span>
+            <span>${esc(heureA(se.heure, debut))} → ${esc(heureA(se.heure, fin))}</span>
+            <span class="glace-duree">${b.duree} min${chronoDe(courant).ajout ? ` <b>(${chronoDe(courant).ajout > 0 ? "+" : ""}${chronoDe(courant).ajout})</b>` : ""}</span>
           </p>
-          <p class="glace-reste" data-reste hidden></p>
+          <div class="glace-chrono" data-chrono>
+            <button type="button" data-act="moins" aria-label="Une minute de moins sur ce bloc">−1</button>
+            <p><span class="glace-compte" data-compte role="timer" aria-live="off"></span><small data-horloge></small></p>
+            <button type="button" data-act="plus" aria-label="Une minute de plus sur ce bloc">+1</button>
+            <button type="button" data-act="relancer" class="glace-relancer" aria-label="Relancer le chrono de ce bloc" title="Relancer le chrono de ce bloc">↺</button>
+          </div>
           <h1>${courant + 1}. ${esc(b.titre || (ex && ex.nom) || "")}</h1>
           ${ex ? `<p class="glace-cat">${pastille(ex.categorie)}</p>` : ""}
           ${ex && ex.objectif ? `<p class="glace-objectif">${esc(ex.objectif)}</p>` : ""}
@@ -201,23 +252,30 @@ export const Glace = {
       peindreReste();
     }
 
-    /* Le temps restant est épinglé dans la carte, pas en tête de page :
-       en haut, il disparaissait au premier défilement. */
+    /* Le chrono est épinglé dans la carte, pas en tête de page : en
+       haut, il disparaissait au premier défilement. En dessous, en
+       petit, ce que l'horloge en dit — un conseil, pas l'autorité. */
     function peindreReste() {
-      const el = vueEl.querySelector("[data-reste]");
-      if (!el) return;
+      const el = vueEl.querySelector("[data-chrono]");
+      if (!el || vue !== "bloc") return;
+      const s = resteSecondes(courant);
+      el.querySelector("[data-compte]").textContent = mmss(s);
+      el.classList.toggle("urgent", s > 0 && s <= 60);
+      el.classList.toggle("depasse", s <= 0);
+      // le téléphone dans la poche : une vibration, une seule, à zéro
+      if (s <= 0 && s > -5 && !vibres.has(courant)) {
+        vibres.add(courant);
+        if (navigator.vibrate) navigator.vibrate([200, 120, 200]);
+      }
+      const h = el.querySelector("[data-horloge]");
       if (!horloge) {
-        el.hidden = true;
+        h.textContent = s <= 0 ? "dépassé" : "reste sur ce bloc";
         return;
       }
       const e = ecoule();
       const { debut, fin } = lignes[courant];
-      if (e < debut) el.textContent = `commence dans ${Math.ceil(debut - e)} min`;
-      else if (e >= fin) el.textContent = `passé de ${Math.floor(e - fin)} min`;
-      else el.textContent = `reste ${Math.max(1, Math.ceil(fin - e))} min`;
-      el.classList.toggle("urgent", e >= debut && e < fin && fin - e <= 1);
-      el.classList.toggle("depasse", e >= fin);
-      el.hidden = false;
+      h.textContent =
+        e < debut ? `à l'heure, il commencerait dans ${Math.ceil(debut - e)} min` : e >= fin ? `à l'heure, il serait fini depuis ${Math.floor(e - fin)} min` : `à l'heure, il resterait ${Math.max(1, Math.ceil(fin - e))} min`;
     }
 
     /* ── Avant la glace, et la vue d'ensemble ────────────────── */
@@ -286,7 +344,16 @@ export const Glace = {
     function aller(i) {
       courant = Math.max(0, Math.min(lignes.length - 1, i));
       vue = "bloc";
+      garder();
       peindre();
+    }
+    function ajuster(n) {
+      const c = chronoDe(courant);
+      const duree = Number(lignes[courant].b.duree) || 0;
+      c.ajout = Math.max(-duree, c.ajout + n);
+      vibres.delete(courant);
+      garder();
+      peindreBloc();
     }
 
     sec.addEventListener("click", (e) => {
@@ -297,6 +364,7 @@ export const Glace = {
       if (b.dataset.aller !== undefined) aller(Number(b.dataset.aller));
       else if (b.dataset.act === "avant") {
         vue = "avant";
+        garder();
         peindre();
       } else if (b.dataset.act === "ensemble") {
         vue = vue === "ensemble" ? "bloc" : "ensemble";
@@ -305,6 +373,21 @@ export const Glace = {
       else if (b.dataset.act === "notes") {
         vue = "avant";
         peindre();
+      } else if (b.dataset.act === "plus") ajuster(1);
+      else if (b.dataset.act === "moins") ajuster(-1);
+      else if (b.dataset.act === "relancer") {
+        const avant = chronos[courant];
+        chronos[courant] = { debut: Date.now(), ajout: avant ? avant.ajout : 0 };
+        vibres.delete(courant);
+        garder();
+        peindreBloc();
+        statut("Chrono relancé.", {
+          annuler: () => {
+            chronos[courant] = avant;
+            garder();
+            peindreBloc();
+          },
+        });
       } else if (b.dataset.act === "schema") {
         const ex = lignes[courant].ex;
         if (ex) pleinEcran(ex);
@@ -347,13 +430,16 @@ export const Glace = {
 
     /* ── L'horloge, et l'écran qui reste allumé ──────────────── */
 
-    const minuteur = horloge
-      ? setInterval(() => {
-          peindreReste();
-          peindreRail();
-          peindreRecalage();
-        }, 15000)
-      : null;
+    // le chrono à la seconde ; le rail et la bande de recalage, qui
+    // suivent l'horloge, au quart de minute
+    let tic = 0;
+    const minuteur = setInterval(() => {
+      peindreReste();
+      if (horloge && ++tic % 15 === 0) {
+        peindreRail();
+        peindreRecalage();
+      }
+    }, 1000);
 
     // Le navigateur rend le verrou dès que la page passe en arrière-
     // plan — un appel, un coup d'œil aux messages — et ne le reprend
@@ -375,7 +461,7 @@ export const Glace = {
 
     return {
       detruire() {
-        if (minuteur) clearInterval(minuteur);
+        clearInterval(minuteur);
         document.removeEventListener("keydown", clavier);
         document.removeEventListener("visibilitychange", garderAllume);
         if (verrou) verrou.release().catch(() => {});

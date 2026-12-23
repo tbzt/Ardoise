@@ -4067,28 +4067,62 @@ body[data-ecran="glace"] main {
 }
 /* Le temps restant est DANS la carte, pas en tête de page : en haut,
    il disparaissait au premier défilement. */
-.glace-reste {
+/* Le chrono du bloc : le chiffre qu'on cherche du regard à bout de
+   bras, en très grand, et de part et d'autre les deux gestes qu'on fait
+   avec le pouce — une minute de moins, une minute de plus. */
+.glace-chrono {
   position: sticky;
   top: 0;
   z-index: var(--plan-souleve);
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  border-radius: var(--rayon);
-  padding: var(--e2) var(--e3);
-  font-size: var(--t-section);
-  font-weight: 700;
-  text-align: center;
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap) var(--tap);
+  align-items: center;
+  gap: var(--e2);
+  background: var(--ground);
+  border-bottom: 1px solid var(--rule);
+  padding: var(--e2) 0;
   margin-bottom: var(--e3);
 }
-.glace-reste.urgent {
-  background: color-mix(in oklab, var(--warning) 25%, var(--surface));
-  color: var(--ink);
+.glace-chrono p {
+  margin: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.glace-compte {
+  font-family: var(--chiffres);
+  font-weight: 600;
+  font-size: 3.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.glace-chrono small {
+  font-size: var(--t-micro);
+  color: var(--ink-faint);
+}
+.glace-chrono button {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  justify-content: center;
+  font-family: var(--chiffres);
+  font-size: var(--t-section);
+  font-weight: 600;
+  padding: 0;
+}
+.glace-chrono .glace-relancer {
+  border-color: transparent;
+  background: none;
+  color: var(--ink-faint);
+}
+.glace-chrono.urgent .glace-compte {
+  color: var(--warning);
   animation: souffle var(--dur-ambiance) ease-in-out infinite;
   animation-iteration-count: calc(var(--ambiance) * 1000);
 }
-.glace-reste.depasse {
-  background: color-mix(in oklab, var(--danger) 18%, var(--surface));
-  color: var(--ink);
+.glace-chrono.depasse .glace-compte {
+  color: var(--danger);
 }
 /* Une pulsation lente, jamais un clignotement : au bord de la glace,
    ce qui clignote se regarde au lieu de s'oublier. */
@@ -4138,11 +4172,18 @@ body[data-ecran="glace"] main {
 
 /* Le bloc suivant est nommé en permanence : c'est la réponse à
    « et après ? », et elle ne demande aucune action. */
+/* Toujours là, sous le pouce : la carte défile, pas la barre. Elle
+   tombait sous le pli dès que le bloc avait un schéma et trois points
+   clés — il fallait faire défiler pour passer au suivant. */
 .glace-suite {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--plan-collant);
   display: flex;
   gap: var(--e2);
   align-items: stretch;
   padding: var(--e2);
+  padding-bottom: calc(var(--e2) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--rule);
   background: var(--panel);
 }

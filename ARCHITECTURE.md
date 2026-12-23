@@ -230,7 +230,7 @@ l'exercice, et ressortiraient sinon dans l'export JSON. **Aucune fusion
 automatique** : un conflit ouvre une boîte où le coach tranche.
 
 ### Persistance
-Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoise_v1_theme`, `ardoise_v1_initialise`, `ardoise_v1_installation_vue` (le mot dit une seule fois à la première ouverture de l'application installée) et `ardoise_v1_coches_<id de séance>` pour la liste de matériel cochée au bord de la glace. L'export JSON porte `format: "ardoise/1"`.
+Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoise_v1_theme`, `ardoise_v1_initialise`, `ardoise_v1_installation_vue` (le mot dit une seule fois à la première ouverture de l'application installée) `ardoise_v1_coches_<id de séance>` pour la liste de matériel cochée au bord de la glace (rangée par libellé, plus par rang), et `ardoise_v1_menee_<id de séance>` pour la séance en cours de menée : bloc courant et chrono de chaque bloc, valables le jour même — c'est ce qui fait reprendre au bon bloc après un appel ou un rechargement. Ni l'une ni l'autre ne se synchronise : elles disent ce qui se passe sur CE téléphone. L'export JSON porte `format: "ardoise/1"`.
 
 ---
 
