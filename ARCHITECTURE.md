@@ -290,8 +290,8 @@ Clés `ardoise_v1_exercices`, `ardoise_v1_seances`, `ardoise_v1_groupes`, `ardoi
   `polices/` sous licence OFL et listée dans `COQUE`) pour ce qu'on **lit** :
   `h1`, `h3`, le titre d'une séance, le fil rouge en italique. `--sans` (celle
   du système) pour ce qu'on **manipule** : boutons, champs, mentions.
-  `--chiffres` (une étroite : Barlow Condensed si présente, Roboto Condensed
-  sur Android, sinon une Narrow) pour ce qu'on **compte** — heures, durées — et
+  `--chiffres` (Barlow Condensed, 500 et 600, même dossier, même licence)
+  pour ce qu'on **compte** — heures, durées — et
   pour les `h2`, qui sont des **surtitres** en capitales espacées et non des
   titres. `--mono` est un alias de `--chiffres`. Des filets plutôt que des
   boîtes, des coins à 2–3 px, l'encre (`--ink`) pour le bouton principal et le

@@ -41,6 +41,8 @@ const COQUE = [
   "./css/ardoise.css",
   "./polices/source-serif-4-romain.woff2",
   "./polices/source-serif-4-italique.woff2",
+  "./polices/barlow-condensed-500.ttf",
+  "./polices/barlow-condensed-600.ttf",
   "./icones/ardoise.svg",
   "./icones/ardoise-180.png",
   "./icones/ardoise-192.png",
