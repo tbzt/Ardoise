@@ -4,7 +4,7 @@
    doit pouvoir comprendre pourquoi l'appli lui dit quelque chose. */
 import { Store, estPause } from "./store.js";
 import { CATEGORIES } from "../data/catalogue.js";
-import { aujourdhuiIso } from "./dom.js";
+import { aujourdhuiIso, sansAccents } from "./dom.js";
 
 /* Part de temps de glace conseillée, par catégorie, pour un groupe
    d'adultes débutants. Ce n'est pas une loi : c'est le point de départ
@@ -176,6 +176,84 @@ export function conseils(groupeId) {
   // bilans manquants
   const sansBilan = faites.filter((se) => !(se.bilan && se.bilan.fait)).length;
   if (sansBilan) out.push({ type: "info", texte: `${sansBilan} séance${sansBilan > 1 ? "s" : ""} passée${sansBilan > 1 ? "s" : ""} sans bilan : deux minutes chacune suffisent pour nourrir l'historique.` });
+  return out;
+}
+
+/* La cohérence d'un déroulé, au moment où on le prépare. Trois règles,
+   pas davantage, et chacune sur ce que l'appli sait vraiment : la
+   catégorie des exercices, leur ordre, le cycle en cours. Les deux
+   séances du catalogue, écrites comme références, n'en déclenchent
+   aucune (une épreuve y veille). Pas de règle
+   sur les techniques — 80 exercices du catalogue n'en portent aucune,
+   elle se tromperait une fois sur deux. Rien n'est dit d'un déroulé
+   trop court pour avoir une forme (moins de quatre blocs), ni quand
+   tout va bien : ce n'est pas un écran qui gronde.
+
+   Un bloc libre compte pour l'échauffement ou le retour au calme si
+   son titre le dit (« Échauffement hors glace », « Étirements ») ; les
+   pauses et les mots du coach ne coupent pas une suite. */
+const MOTS_ECHAUFFEMENT = /(^|\W)(echauff|mise en route|activation)/;
+const MOTS_RETOUR = /(^|\W)(retour au calme|etirement|recuperation active)/;
+
+function categorieDe(b) {
+  if (b.exerciceId) {
+    const ex = Store.exercices.get(b.exerciceId);
+    return ex ? ex.categorie : null;
+  }
+  const t = sansAccents(b.titre || "");
+  if (MOTS_ECHAUFFEMENT.test(t)) return "echauffement";
+  if (MOTS_RETOUR.test(t)) return "retour";
+  return null;
+}
+
+export function coherence(se, cycle = null) {
+  const out = [];
+  const blocs = (se.blocs || []).filter((b) => !estPause(b));
+  const suite = blocs.map((b) => ({ b, cat: categorieDe(b) })).filter((x) => x.cat);
+  if (suite.length < 4) return out;
+  const rang = (x) => {
+    const n = blocs.indexOf(x.b) + 1;
+    return n === 1 ? "1ᵉʳ" : `${n}ᵉ`;
+  };
+
+  // 1. on ne commence pas à froid, on finit par revenir au calme. Un
+  // patinage lent ou des passes à l'arrêt en ouverture SONT un
+  // échauffement (la « Première glace » du catalogue commence ainsi) :
+  // ce qui compte, c'est de ne pas tirer ni sprinter avant.
+  const premier = suite[0];
+  if (premier.cat === "tir" || premier.cat === "jeu") {
+    const ech = suite.findIndex((x) => x.cat === "echauffement");
+    out.push({
+      type: "ordre",
+      texte: `La séance commence à froid par « ${premier.b.titre} » (${CATEGORIES[premier.cat].libelle.toLowerCase()})${ech > 0 ? ` ; l'échauffement n'arrive qu'en ${rang(suite[ech])} position` : ""}.`,
+    });
+  }
+  const ret = suite.map((x) => x.cat).lastIndexOf("retour");
+  if (ret === -1) out.push({ type: "ordre", texte: `Pas de retour au calme : la séance s'arrête sur « ${suite[suite.length - 1].b.titre} ».` });
+  else if (ret < suite.length - 1) out.push({ type: "ordre", texte: `Le retour au calme est suivi de « ${suite[ret + 1].b.titre} ».` });
+
+  // 2. le cycle en cours vise des catégories : la séance en sert-elle une ?
+  const visees = (cycle && cycle.categories) || [];
+  if (visees.length && !suite.some((x) => visees.includes(x.cat))) {
+    const noms = visees.map((c) => (CATEGORIES[c] ? CATEGORIES[c].libelle.toLowerCase() : c));
+    out.push({ type: "cycle", texte: `Le cycle « ${cycle.nom || "en cours"} » vise ${noms.join(", ")} : aucun bloc de la séance n'en est.` });
+  }
+
+  // 3. trois blocs ou plus de la même catégorie d'affilée. Pas le
+  // patinage : c'est le socle d'une séance de débutants (30 % du temps
+  // conseillé), et la « Séance type » du catalogue en enchaîne trois
+  // courts, à raison. Ni l'échauffement ni le retour au calme.
+  for (let i = 0; i < suite.length; ) {
+    let j = i;
+    while (j + 1 < suite.length && suite[j + 1].cat === suite[i].cat) j++;
+    const n = j - i + 1;
+    const cat = suite[i].cat;
+    if (n >= 3 && cat !== "echauffement" && cat !== "retour" && cat !== "patinage") {
+      const nom = CATEGORIES[cat] ? CATEGORIES[cat].libelle.toLowerCase() : cat;
+      out.push({ type: "suite", texte: `${n} blocs de ${nom} d'affilée, du ${rang(suite[i])} au ${rang(suite[j])} : en intercaler un d'une autre catégorie ?` });
+    }
+    i = j + 1;
+  }
   return out;
 }
 

@@ -6,7 +6,7 @@ import { esc, debounce, statut, formaterDuree, heureA, formaterDate, aujourdhuiI
 import { CATEGORIES } from "../data/catalogue.js";
 import { pastille, mention, vignette, codesTechniques, barreFiltres, filtrer, trier, exporterPdf, exporterCarte, exporterFicheAtelier } from "./communs.js";
 import { svg } from "./patinoire.js";
-import { seancesDuGroupe, seancesFaites, usageExercices, recouvrement, aRevoir, libelleUsage, formaterCourt, estFaite, cycleCourant } from "../core/analyse.js";
+import { seancesDuGroupe, seancesFaites, usageExercices, recouvrement, aRevoir, libelleUsage, formaterCourt, estFaite, cycleCourant, coherence } from "../core/analyse.js";
 import { apercu, choisir, demander } from "./dialogue.js";
 import { proposerDeroule } from "../core/brouillon.js";
 import { nouvelId } from "../core/ids.js";
@@ -663,9 +663,15 @@ export const Seance = {
        laquelle faisait autorité. Une source, à l'endroit où elle sert. */
     function peindreContexte() {
       const el = sec.querySelector("[data-contexte]");
+      // la forme du déroulé se juge sans groupe ; le reste vient de lui
+      const remarques = se.modele ? [] : coherence(se, se.groupeId ? cycleCourant(Store.groupes.get(se.groupeId), se.date) : null);
+      const lignesDeroule = remarques.map(
+        (x, i) =>
+          `<p class="contexte-ligne contexte-deroule"><span class="contexte-quoi">${i === 0 ? "◇ Déroulé" : ""}</span><span>${esc(x.texte)}</span></p>`,
+      );
       if (!se.groupeId) {
-        el.hidden = true;
-        el.innerHTML = "";
+        el.innerHTML = lignesDeroule.join("");
+        el.hidden = !lignesDeroule.length;
         return;
       }
       const groupe = Store.groupes.get(se.groupeId);
@@ -698,6 +704,7 @@ export const Seance = {
           `<p class="contexte-ligne contexte-alerte"><span class="contexte-quoi">⚠ Répétition</span><span>Cette séance reprend ${r.communs} exercices de celle du ${esc(formaterCourt(r.avec.date))}. Volontaire ? Sinon, la bibliothèque marque ce qui n'a jamais été fait avec ce groupe.</span></p>`,
         );
       }
+      lignes.push(...lignesDeroule);
       if (!lignes.length) {
         el.hidden = true;
         el.innerHTML = "";

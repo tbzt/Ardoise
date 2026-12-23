@@ -24,7 +24,7 @@ import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT, cadrage, vueContenant
 import { filtrer } from "./widgets/communs.js";
 import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
-import { estFaite, formaterCourt } from "./core/analyse.js";
+import { estFaite, formaterCourt, coherence } from "./core/analyse.js";
 import { aligner, repartir, bornerDeplacement, dansRectangle, copies, cadreZoom } from "./widgets/editeur.js";
 import { phasesDe, avecPhases, schemaDePhase } from "./widgets/patinoire.js";
 import { proposerDeroule } from "./core/brouillon.js";
@@ -280,6 +280,32 @@ function verifierBibliotheque() {
     "Une demi-patinoire s'élargit pour ne pas couper sa consigne, et rien d'autre ne bouge",
     deborde ? `demi qui déborde : ${deborde.w} de large ; demi qui tient, entière : inchangées` : "pas élargie",
   );
+
+  // la cohérence d'un déroulé : muette sur un déroulé bien formé ou
+  // trop court, une phrase par règle sinon ; pauses et blocs libres
+  // ne coupent pas une suite
+  {
+    const un = (cat) => Store.exercices.tous().find((e) => e.categorie === cat);
+    const b = (cat) => ({ id: `t_${cat}_${Math.random()}`, exerciceId: un(cat).id, titre: un(cat).nom, duree: 8 });
+    const libre = (titre) => ({ id: `t_l_${Math.random()}`, exerciceId: null, titre, duree: 3 });
+    const juste = coherence({ blocs: [libre("Échauffement hors glace"), b("patinage"), b("passe"), libre("Pause eau"), b("tir"), b("jeu"), libre("Étirements")] });
+    const court = coherence({ blocs: [b("tir"), b("tir"), b("tir")] });
+    const bancal = coherence(
+      { blocs: [b("tir"), b("echauffement"), b("tir"), libre("Pause eau"), b("tir"), libre("Mot du coach"), b("tir"), b("jeu")] },
+      { nom: "Passes", categories: ["passe"] },
+    );
+    const types = bancal.map((x) => x.type).sort().join(",");
+    // les séances du catalogue sont des références : aucune remarque
+    const references = seancesDeBase().map((s) => coherence(s).length);
+    const patinage = coherence({ blocs: [b("echauffement"), b("patinage"), b("patinage"), b("patinage"), b("passe"), b("retour")] });
+    dire(
+      juste.length === 0 && court.length === 0 && patinage.length === 0 && references.every((n) => n === 0) &&
+        types === "cycle,ordre,ordre,suite" && /à froid/.test(bancal[0].texte) && /2ᵉ/.test(bancal[0].texte) &&
+        /3 blocs de tirs d'affilée, du 3ᵉ au 6ᵉ/.test(bancal.find((x) => x.type === "suite").texte),
+      "La cohérence du déroulé ne dit rien d'un déroulé bien formé ni des séances du catalogue, et une phrase par écart sinon",
+      `bien formé : ${juste.length} ; trois patinages : ${patinage.length} ; catalogue : ${references.join(", ")} ; bancal : ${types}`,
+    );
+  }
 
   // une collection vide n'est pas écrite (sinon la synchro réécrit tout)
   const sans = exerciceSain({ id: "ex_c", nom: "A", collections: [] });

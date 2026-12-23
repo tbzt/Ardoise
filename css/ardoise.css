@@ -4868,6 +4868,11 @@ button.lien:hover {
 .contexte-alerte .contexte-quoi {
   color: var(--danger);
 }
+/* la forme du déroulé : une remarque, pas une alerte — à l'encre du
+   contexte, l'intitulé seul marque la rubrique */
+.contexte-deroule .contexte-quoi {
+  color: var(--accent-ink);
+}
 .contexte-pied {
   margin: var(--e2) 0 0;
   padding-left: calc(8.5em + var(--e3));
