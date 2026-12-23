@@ -5297,6 +5297,7 @@ export function seancesDeBase() {
 function seanceType() {
   return {
     id: "cat_seance_type",
+    modele: true,
     titre: "Séance type — soixante minutes",
     date: "2026-09-22",
     heure: "20:30",
@@ -5324,6 +5325,7 @@ function seanceType() {
 function seancePremiereGlace() {
   return {
     id: "cat_seance_premiere_glace",
+    modele: true,
     titre: "Première glace — apprivoiser la patinoire",
     date: "2026-09-15",
     heure: "20:30",

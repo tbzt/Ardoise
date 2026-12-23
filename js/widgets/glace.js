@@ -24,7 +24,7 @@
 
 import { Store } from "../core/store.js";
 import { Storage } from "../core/storage.js";
-import { esc, statut, formaterDuree, heureA, aujourdhuiIso } from "../core/dom.js";
+import { esc, statut, formaterDuree, formaterJour, heureA, aujourdhuiIso } from "../core/dom.js";
 import { pastille, blocTechnique } from "./communs.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
 import { svg } from "./patinoire.js";
@@ -74,8 +74,14 @@ export const Glace = {
     }
 
     const cleCoches = `coches_${se.id}`;
-    let coches = new Set(Storage.lire(cleCoches, []));
     const materiel = materielDe(se);
+    // Une coche se range sous le LIBELLÉ de ce qu'elle coche, plus sous
+    // son rang : un exercice ajouté entre-temps décalait la liste, et
+    // « 10 cônes » cochés devenaient « 1 filet » coché. Le libellé porte
+    // le nombre — passer à 12 cônes décoche, et c'est voulu. Les coches
+    // qui ne désignent plus rien (anciens rangs compris) tombent.
+    const libelles = materiel.map((m) => libelleMateriel(m));
+    let coches = new Set(Storage.lire(cleCoches, []).filter((c) => libelles.includes(c)));
     const total = Store.dureeSeance(se);
     const depart = minutesDe(se.heure);
     const bonJour = se.date === aujourdhuiIso();
@@ -143,7 +149,7 @@ export const Glace = {
       sec.querySelector("[data-rang]").textContent = `${courant + 1} / ${lignes.length}`;
       const n = materiel.length;
       const el = sec.querySelector("[data-coches]");
-      if (el) el.textContent = n ? `${[...coches].length} / ${n}` : "";
+      if (el) el.textContent = n ? `${coches.size} / ${n}` : "";
     }
 
     /* La bande de recalage : elle n'apparaît que lorsque le bloc qu'on
@@ -220,14 +226,14 @@ export const Glace = {
       vueEl.innerHTML = `
         <article class="glace-carte glace-avant">
           <h1>${esc(se.titre) || "Séance"}</h1>
-          <p class="glace-objectif">${[se.date, se.heure, se.groupe, se.lieu, `${formaterDuree(total)} de glace`].filter(Boolean).map(esc).join(" · ")}</p>
+          <p class="glace-objectif">${[formaterJour(se.date), se.heure, se.groupe, se.lieu, `${formaterDuree(total)} de glace`].filter(Boolean).map(esc).join(" · ")}</p>
           <h2>À sortir</h2>
           ${
             materiel.length
               ? `<ul class="glace-materiel" data-materiel>${materiel
                   .map(
                     (m, i) => `
-              <li><label><input type="checkbox" data-coche="${i}" ${coches.has(String(i)) ? "checked" : ""}> <span><strong>${esc(libelleMateriel(m))}</strong><small>${esc(detailsMateriel(m))}</small></span></label></li>`,
+              <li><label><input type="checkbox" data-coche="${i}" ${coches.has(libelles[i]) ? "checked" : ""}> <span><strong>${esc(libelleMateriel(m))}</strong><small>${esc(detailsMateriel(m))}</small></span></label></li>`,
                   )
                   .join("")}</ul>`
               : `<p class="glace-rien">Rien à sortir : les exercices choisis n'ont pas de matériel.</p>`
@@ -308,8 +314,9 @@ export const Glace = {
     sec.addEventListener("change", (e) => {
       const c = e.target;
       if (c.dataset.coche === undefined) return;
-      if (c.checked) coches.add(c.dataset.coche);
-      else coches.delete(c.dataset.coche);
+      const libelle = libelles[Number(c.dataset.coche)];
+      if (c.checked) coches.add(libelle);
+      else coches.delete(libelle);
       Storage.ecrire(cleCoches, [...coches]);
       peindreRail();
     });
@@ -348,13 +355,21 @@ export const Glace = {
         }, 15000)
       : null;
 
+    // Le navigateur rend le verrou dès que la page passe en arrière-
+    // plan — un appel, un coup d'œil aux messages — et ne le reprend
+    // pas : l'écran s'éteignait ensuite au milieu de la séance. On le
+    // redemande à chaque retour.
     let verrou = null;
-    if (navigator.wakeLock && navigator.wakeLock.request) {
+    const garderAllume = () => {
+      if (!navigator.wakeLock || !navigator.wakeLock.request || document.visibilityState !== "visible") return;
+      if (verrou && !verrou.released) return;
       navigator.wakeLock
         .request("screen")
         .then((v) => (verrou = v))
         .catch(() => {});
-    }
+    };
+    garderAllume();
+    document.addEventListener("visibilitychange", garderAllume);
 
     peindre();
 
@@ -362,6 +377,7 @@ export const Glace = {
       detruire() {
         if (minuteur) clearInterval(minuteur);
         document.removeEventListener("keydown", clavier);
+        document.removeEventListener("visibilitychange", garderAllume);
         if (verrou) verrou.release().catch(() => {});
       },
     };

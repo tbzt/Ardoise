@@ -301,7 +301,7 @@ async function agir(quoi, ex, bouton) {
       titre: "Ajouter à quelle séance ?",
       options: [
         { id: "__nouvelle", libelle: "Nouvelle séance", detail: "créée avec cet exercice" },
-        ...seances.map((s) => ({ id: s.id, libelle: s.titre || "Séance sans titre", detail: formaterDate(s.date) })),
+        ...seances.map((s) => ({ id: s.id, libelle: s.titre || "Séance sans titre", detail: s.modele ? "modèle" : formaterDate(s.date) })),
       ],
     });
     if (!choix) return;

@@ -42,7 +42,7 @@ function router() {
 
 function monter() {
   // un second « # » désigne une ancre dans l'écran (#/seance/x/bilan)
-  const h = location.hash.replace(/^#\/?/, "").split("#")[0];
+  const [h, requete = ""] = location.hash.replace(/^#\/?/, "").split("#")[0].split("?");
   const [nom, id, action] = h.split("/");
   if (ecran && ecran.detruire) ecran.detruire();
   ecran = null;
@@ -53,7 +53,9 @@ function monter() {
      parcourir toute la bibliothèque. */
   let actif = "seances";
   if (nom === "exercices") {
-    ecran = Exercices.afficher(main);
+    // « #/exercices?categorie=tir&groupe=…&usage=jamais » : un lien qui
+    // promet « 4 tirs jamais faits » ouvre la bibliothèque déjà filtrée
+    ecran = Exercices.afficher(main, new URLSearchParams(requete));
     actif = "exercices";
   } else if (nom === "exercice" && id) {
     ecran = Exercice.afficher(main, id, action);

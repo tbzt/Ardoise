@@ -24,7 +24,7 @@ const MAX = 6;
 function prochaine() {
   return Store.seances
     .toutes()
-    .filter((s) => !estFaite(s))
+    .filter((s) => !estFaite(s) && !s.modele)
     .sort((a, b) => (a.date || "").localeCompare(b.date || ""))[0];
 }
 

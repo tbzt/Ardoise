@@ -116,9 +116,12 @@ Styles de trait, d'après la légende usuelle des schémas : `patin`, `conduite`
   blocs: [ { id, exerciceId | null, titre, duree, note } ],
   bilan: null | { fait, date, presents, note (1-5), retenir,
                   blocs: { [blocId]: { fait, note (1-3), commentaire } } },
-  cree, modifie
+  cree, modifie,
+  modele?: true          // absent sur une séance ordinaire
 }
 ```
+`modele: true` fait d'une séance un **modèle** : jamais « faite », jamais « à venir », hors de l'historique de tout groupe (`estFaite`, `seancesDuGroupe`), ni rattachée par `rattacherGroupes()`. On en tire une vraie séance par `Store.seances.depuisModele(id)`. Le champ n'est écrit que là où il vaut vrai : l'ajouter partout changerait l'empreinte de chaque séance et la synchro les réécrirait toutes. Les deux séances types du catalogue le portent ; installées avant lui, elles le reçoivent dans `seanceSaine()` tant qu'elles gardent leur date d'origine et n'ont pas de bilan.
+
 Un bloc recopie le **titre** de l'exercice au moment de l'ajout : si l'exercice est supprimé plus tard, la séance garde son sens. `groupe` (le nom en texte) reste renseigné à côté de `groupeId` : l'impression et le PDF le lisent, et c'est par lui que les séances d'avant les groupes ont été rattachées (`Store.rattacherGroupes()`, idempotent, appelé au démarrage).
 
 ### Groupe

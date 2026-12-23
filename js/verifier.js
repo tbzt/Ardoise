@@ -24,6 +24,8 @@ import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT } from "./widgets/pati
 import { filtrer } from "./widgets/communs.js";
 import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
+import { estFaite } from "./core/analyse.js";
+import { seancesDeBase } from "./data/catalogue.js";
 import { Distant, HorsLigne, clefCourriel } from "./core/distant.js";
 
 /* Les listes viennent de patinoire.js, qui fait foi : recopiées ici,
@@ -212,6 +214,21 @@ function verifierAssainissement() {
   );
 
   dire(seanceSaine(null) === null && groupeSain(undefined) === null, "Une entrée qui n'est pas un objet est écartée");
+
+  // les séances types sont des modèles : ni faites, ni « bilan manquant »
+  const types = seancesDeBase().map(seanceSaine);
+  dire(types.every((s) => s.modele === true && !estFaite(s)), "Les séances types du catalogue sont des modèles, jamais « faites »");
+  const ancienne = seanceSaine({ id: "cat_seance_type", date: "2026-09-22", blocs: [{ duree: 5 }] });
+  dire(ancienne.modele === true, "Une séance type installée avant le champ « modele » le reçoit");
+  const rattachee = seanceSaine({ id: "cat_seance_type", date: "2026-09-22", groupeId: "gr_auto", blocs: [{ duree: 5 }] });
+  dire(rattachee.modele === true, "…même rattachée d'office au groupe « Adultes débutants » par le démarrage");
+  const servie = seanceSaine({ id: "cat_seance_type", date: "2026-09-22", blocs: [{ duree: 5 }], bilan: { fait: true } });
+  const redatee = seanceSaine({ id: "cat_seance_type", date: "2026-11-03", blocs: [{ duree: 5 }] });
+  dire(servie.modele === undefined && estFaite(servie) && redatee.modele === undefined, "…sauf si le coach s'en est servi comme d'une vraie séance (bilan fait, ou redatée)");
+  dire(seancesDeBase().every((s) => s.date === seanceSaine({ ...s, modele: undefined }).date && seanceSaine({ ...s, modele: undefined }).modele), "Les dates d'origine connues du Store sont bien celles du catalogue");
+  dire(!("modele" in seanceSaine({ id: "se_m", blocs: [] })), "Une séance ordinaire ne reçoit pas de champ « modele » (la synchro ne réécrit rien)");
+  const machine = seanceSaine({ id: "se_n", notes: "Brouillon proposé d'après l'historique du groupe. « Autre proposition » dans le déroulé en fait une autre." });
+  dire(machine.notes === "", "Le mode d'emploi écrit par « Proposer une séance » quitte les notes");
 
   // ce que l'écran Séances fait vraiment, et qui plantait
   const total = [amputee, indexee].reduce((t, s) => t + s.blocs.length, 0);

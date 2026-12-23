@@ -13,7 +13,7 @@ export const Groupes = {
 
     const rendre = () => {
       const tous = Store.groupes.tous();
-      const sansGroupe = Store.seances.toutes().filter((s) => !s.groupeId).length;
+      const sansGroupe = Store.seances.toutes().filter((s) => !s.groupeId && !s.modele).length;
       sec.innerHTML = `
         <div class="entete">
           <h1>Groupes ${mention(tous.length)}</h1>

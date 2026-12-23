@@ -14,14 +14,21 @@ export const CIBLE = { echauffement: 8, patinage: 30, maniement: 15, passe: 15, 
 /* Une séance compte comme faite si son bilan le dit, ou si sa date est
    passée et qu'elle avait un déroulé. */
 export function estFaite(se) {
+  if (se.modele) return false;
   if (se.bilan && se.bilan.fait) return true;
   return !!(se.date && se.date < aujourdhuiIso() && se.blocs && se.blocs.length);
+}
+
+/* Un modèle n'a pas lieu : il ne se fait pas, ne s'annonce pas « à
+   venir » et ne réclame aucun bilan. On en part pour une vraie séance. */
+export function estModele(se) {
+  return !!(se && se.modele);
 }
 
 export function seancesDuGroupe(groupeId) {
   return Store.seances
     .toutes()
-    .filter((s) => s.groupeId === groupeId)
+    .filter((s) => s.groupeId === groupeId && !s.modele)
     .sort((a, b) => (a.date || "").localeCompare(b.date || "") || a.cree - b.cree);
 }
 

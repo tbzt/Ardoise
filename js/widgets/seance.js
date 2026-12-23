@@ -40,7 +40,7 @@ export const Seance = {
         <details class="menu">
           <summary class="bouton" aria-label="Autres actions" title="Autres actions">⋯</summary>
           <div class="menu-liste">
-            <a href="#/seance/${se.id}/bilan">${se.bilan && se.bilan.fait ? "Modifier le bilan" : "Faire le bilan"}</a>
+            ${se.modele ? "" : `<a href="#/seance/${se.id}/bilan">${se.bilan && se.bilan.fait ? "Modifier le bilan" : "Faire le bilan"}</a>`}
             <button type="button" data-act="dupliquer">Dupliquer</button>
             <button type="button" data-act="vers-groupe" title="Copier cette séance dans un groupe, ou la déplacer">Vers un groupe…</button>
             <hr />
@@ -51,8 +51,9 @@ export const Seance = {
       <nav class="moments" aria-label="Les trois moments de la séance">
         <span class="actif" aria-current="step">1 · Préparer</span>
         <a href="#/seance/${se.id}/glace">2 · Bord de glace</a>
-        <a href="#/seance/${se.id}/bilan">3 · Bilan${se.bilan && se.bilan.fait ? " ✓" : ""}</a>
+        ${se.modele ? "" : `<a href="#/seance/${se.id}/bilan">3 · Bilan${se.bilan && se.bilan.fait ? " ✓" : ""}</a>`}
       </nav>
+      ${se.modele ? `<p class="avis">Modèle : il ne se fait pas tel quel. « Partir de ce modèle » en tire une séance datée d'aujourd'hui ; lui reste intact pour la fois suivante.</p>` : ""}
 
       <input class="titre-champ" name="titre" placeholder="Titre de la séance" value="${esc(se.titre)}" aria-label="Titre de la séance">
 
@@ -388,15 +389,16 @@ export const Seance = {
       const avant = { blocs: JSON.parse(JSON.stringify(se.blocs)), objectif: se.objectif };
       const r = proposerDeroule(se);
       se.blocs = r.blocs;
-      if (!se.objectif && r.objectif) {
-        se.objectif = r.objectif;
-        sec.querySelector('input[name="objectif"]').value = r.objectif;
-      }
+      // Le fil rouge est la phrase du coach. La justification de la
+      // machine (« Accent sur le patinage… ») s'y écrivait quand il
+      // était vide, puis le suivait jusqu'au bord de la glace comme si
+      // c'était la sienne : elle reste dans « Pourquoi ce brouillon ».
       peindreBlocs();
       toucher();
       const el = sec.querySelector("[data-explication]");
       el.innerHTML = `
         <div class="explication-tete"><strong>Pourquoi ce brouillon</strong><span class="spacer"></span><button type="button" data-act="proposer">Autre proposition</button><button type="button" data-act="fermer-explication" aria-label="Fermer">×</button></div>
+        ${r.objectif ? `<p class="legende">${esc(r.objectif)}.</p>` : ""}
         <ul>${r.explications.map((x) => `<li>${pastille(x.categorie)} <strong>${esc(x.titre)}</strong> <small>— ${esc(x.raisons.join(", "))}</small></li>`).join("")}</ul>
         <p class="legende">${se.groupeId ? "Parts de temps : la cible pour des adultes débutants, corrigée par ce que ce groupe a peu travaillé sur ses quatre dernières séances. " : "Sans groupe rattaché, la proposition ne connaît pas votre historique : rattachez la séance à un groupe pour qu'elle en tienne compte. "}Retouchez librement : c'est un point de départ, pas une consigne.</p>`;
       el.hidden = false;
@@ -723,6 +725,11 @@ export const Seance = {
         Store.seances.sauver(se);
         if (b.dataset.act === "carte") await exporterCarte(se, b);
         else await exporterPdf(se, b);
+      } else if (b.dataset.act === "depuis-modele") {
+        Store.seances.sauver(se);
+        const copie = Store.seances.depuisModele(se.id);
+        statut("Séance créée depuis le modèle.");
+        location.hash = `#/seance/${copie.id}`;
       } else if (b.dataset.act === "dupliquer") {
         Store.seances.sauver(se);
         const copie = Store.seances.dupliquer(se.id);
@@ -769,6 +776,7 @@ export const Seance = {
    « Bord de glace » en bleu sur une séance vide mettait en avant
    l'action finale au moment de commencer. */
 function actionPrincipale(se) {
+  if (se.modele) return `<button type="button" class="primaire" data-act="depuis-modele" title="Une séance datée d'aujourd'hui, avec ce déroulé — le modèle reste tel quel">Partir de ce modèle</button>`;
   const passee = (se.date || "") < aujourdhuiIso();
   if (!se.blocs.length) return `<button type="button" class="primaire" data-act="proposer">✦ Proposer un déroulé</button>`;
   if (passee && !(se.bilan && se.bilan.fait)) return `<a class="bouton primaire" href="#/seance/${se.id}/bilan" title="Noter comment ça s'est passé">Faire le bilan</a>`;

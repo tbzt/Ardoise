@@ -23,7 +23,13 @@ import { seancesFaites, usageExercices, aRevoir, libelleUsage } from "../core/an
 const filtre = { q: "", categorie: "", groupeId: "", usage: "" };
 
 export const Exercices = {
-  afficher(main) {
+  afficher(main, params = new URLSearchParams()) {
+    if ([...params.keys()].length) {
+      filtre.q = "";
+      filtre.categorie = CATEGORIES[params.get("categorie")] ? params.get("categorie") : "";
+      filtre.groupeId = Store.groupes.get(params.get("groupe")) ? params.get("groupe") : "";
+      filtre.usage = filtre.groupeId && ["jamais", "revoir"].includes(params.get("usage")) ? params.get("usage") : "";
+    }
     const sec = document.createElement("section");
     sec.className = "ecran ecran-liste ecran-bibli";
     main.replaceChildren(sec);

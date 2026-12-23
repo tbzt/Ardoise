@@ -22,11 +22,11 @@
    une action parmi d'autres, c'est la seule qui existe — elle devient
    le bouton principal, et seulement ce jour-là. */
 
-import { Store, blocDepuisExercice } from "../core/store.js";
+import { Store, blocDepuisExercice, estPause } from "../core/store.js";
 import { esc, formaterJour, formaterDuree, aujourdhuiIso, statut } from "../core/dom.js";
 import { mention } from "./communs.js";
 import { proposerDeroule } from "../core/brouillon.js";
-import { estFaite, aRevoir, seancesFaites, cycleCourant, formaterCourt } from "../core/analyse.js";
+import { estFaite, estModele, aRevoir, seancesFaites, cycleCourant, formaterCourt } from "../core/analyse.js";
 
 let onglet = "avenir";
 
@@ -37,10 +37,12 @@ export const Seances = {
     main.replaceChildren(sec);
 
     const rendre = () => {
-      const toutes = Store.seances.toutes();
+      const toutes = Store.seances.toutes().filter((s) => !estModele(s));
+      const modeles = Store.seances.toutes().filter(estModele).sort((a, b) => (a.titre || "").localeCompare(b.titre || "", "fr"));
+      if (onglet === "modeles" && !modeles.length) onglet = "avenir";
       const avenir = toutes.filter((s) => !estFaite(s)).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
       const passees = toutes.filter(estFaite).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      const liste = onglet === "avenir" ? avenir : passees;
+      const liste = onglet === "avenir" ? avenir : onglet === "modeles" ? modeles : passees;
 
       sec.innerHTML = `
         <div class="entete">
@@ -53,13 +55,16 @@ export const Seances = {
           <div class="jeu">
             <button type="button" role="tab" data-onglet="avenir" class="${onglet === "avenir" ? "actif" : ""}" aria-selected="${onglet === "avenir"}">À venir ${mention(avenir.length)}</button>
             <button type="button" role="tab" data-onglet="passees" class="${onglet === "passees" ? "actif" : ""}" aria-selected="${onglet === "passees"}">Passées ${mention(passees.length)}</button>
+            ${modeles.length ? `<button type="button" role="tab" data-onglet="modeles" class="${onglet === "modeles" ? "actif" : ""}" aria-selected="${onglet === "modeles"}">Modèles ${mention(modeles.length)}</button>` : ""}
           </div>
           <span class="spacer"></span>
           ${onglet === "avenir" ? ligneCycle(avenir[0]) : ""}
         </div>
 
         ${
-          toutes.length === 0
+          onglet === "modeles"
+            ? `<div class="spine">${modeles.map(rangeeModele).join("")}</div>`
+            : toutes.length === 0
             ? `<p class="vide">Aucune séance. Créez-en une : la proposition de déroulé la remplit d'un coup, et il n'y a plus qu'à retoucher.</p>`
             : liste.length === 0
               ? `<p class="vide">${onglet === "avenir" ? "Rien à venir. La prochaine séance se crée avec le bouton en haut." : "Aucune séance passée pour l'instant."}</p>`
@@ -77,6 +82,9 @@ export const Seances = {
         location.hash = `#/seance/${se.id}`;
       } else if (b.dataset.act === "proposer" && b.dataset.id) {
         proposerPour(b.dataset.id);
+      } else if (b.dataset.act === "depuis-modele") {
+        const se = Store.seances.depuisModele(b.dataset.id);
+        if (se) location.hash = `#/seance/${se.id}`;
       } else if (b.dataset.act === "reprendre") {
         reprendre(b.dataset.seance, b.dataset.exercice);
       } else if (b.dataset.onglet) {
@@ -100,9 +108,8 @@ function proposerPour(id) {
   if (!se) return;
   const r = proposerDeroule(se);
   se.blocs = r.blocs;
-  if (!se.objectif && r.objectif) se.objectif = r.objectif;
   Store.seances.sauver(se);
-  statut(`Déroulé proposé pour le ${formaterCourt(se.date)} — à retoucher.`, {
+  statut(`Déroulé proposé pour le ${formaterCourt(se.date)} — à retoucher.${r.objectif ? ` ${r.objectif}.` : ""}`, {
     annuler: () => {
       se.blocs = [];
       Store.seances.sauver(se);
@@ -118,9 +125,24 @@ function reprendre(seanceId, exerciceId) {
   const ex = Store.exercices.get(exerciceId);
   if (!se || !ex) return;
   const bloc = blocDepuisExercice(ex);
-  se.blocs.push(bloc);
+  // Ajouté en queue, l'exercice tombait APRÈS le retour au calme : on
+  // le glisse devant les blocs de fin (retour au calme, et les pauses
+  // qui les entourent), là où un coach l'aurait mis.
+  let i = se.blocs.length;
+  while (i > 0) {
+    const b = se.blocs[i - 1];
+    const ex2 = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
+    if ((ex2 && ex2.categorie === "retour") || estPause(b)) i--;
+    else break;
+  }
+  if (i === 0) i = se.blocs.length;
+  const ou = i < se.blocs.length ? "avant le retour au calme" : "en fin de déroulé";
+  se.blocs.splice(i, 0, bloc);
   Store.seances.sauver(se);
-  statut(`« ${ex.nom} » ajouté à la séance du ${formaterCourt(se.date)}.`, {
+  const glace = Number(se.duree_glace) || 0;
+  const total = Store.dureeSeance(se);
+  const depasse = glace && total > glace ? ` La séance dépasse maintenant de ${formaterDuree(total - glace)} : à reprendre dans le déroulé.` : "";
+  statut(`« ${ex.nom} » ajouté à la séance du ${formaterCourt(se.date)}, ${ou}.${depasse}`, {
     annuler: () => {
       se.blocs = se.blocs.filter((b) => b.id !== bloc.id);
       Store.seances.sauver(se);
@@ -171,6 +193,31 @@ function rangee(s, passee) {
         <p class="ligne-meta">${meta}</p>
         ${s.objectif && !passee ? `<p class="objectif">${esc(s.objectif)}</p>` : ""}
         <p class="gestes">${gestes(s, aujourdhui, passee)}</p>
+      </div>
+      <span class="chevron" aria-hidden="true"></span>
+    </article>`;
+}
+
+/* Un modèle n'a pas de date qui compte : sa rangée dit ce qu'il
+   contient, et son geste est d'en tirer une vraie séance. */
+function rangeeModele(s) {
+  const total = Store.dureeSeance(s);
+  const meta = [
+    s.blocs.length ? `${s.blocs.length} bloc${s.blocs.length > 1 ? "s" : ""}` : "",
+    s.blocs.length ? formaterDuree(total) : "",
+    s.groupe ? esc(s.groupe) : "",
+  ]
+    .filter(Boolean)
+    .map((x) => mention(x))
+    .join(`<span class="sep">·</span>`);
+  return `
+    <article class="rang rang-cible">
+      <p class="quand"><span class="jour">Modèle</span></p>
+      <div class="quoi">
+        <h3><a class="couvre-rang" href="#/seance/${s.id}">${esc(s.titre) || "Modèle sans titre"}</a></h3>
+        <p class="ligne-meta">${meta}</p>
+        ${s.objectif ? `<p class="objectif">${esc(s.objectif)}</p>` : ""}
+        <p class="gestes"><button type="button" class="lien" data-act="depuis-modele" data-id="${s.id}" title="Une séance datée d'aujourd'hui, avec ce déroulé — le modèle reste tel quel">Partir de ce modèle</button></p>
       </div>
       <span class="chevron" aria-hidden="true"></span>
     </article>`;

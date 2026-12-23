@@ -149,11 +149,36 @@ function saine(objet, vierge, tableaux) {
   return sortie;
 }
 
+const DATES_DES_TYPES = { cat_seance_type: "2026-09-22", cat_seance_premiere_glace: "2026-09-15" };
+const NOTE_MACHINE = "Brouillon proposé d'après l'historique du groupe. « Autre proposition » dans le déroulé en fait une autre.";
+
 export function seanceSaine(se) {
   const s = saine(se, seanceVierge, ["blocs"]);
   if (!s) return null;
   s.blocs = s.blocs.map((b) => ({ ...b, id: b.id || nouvelId("bl") }));
   s.bilan = se && se.bilan ? se.bilan : null;
+  // Les deux séances types du catalogue sont des MODÈLES. Datées de
+  // septembre, elles passaient pour des séances faites et réclamaient
+  // un bilan ; pire, leur nom de groupe en texte (« Adultes débutants »)
+  // les faisait rattacher au démarrage à un groupe de ce nom, créé au
+  // besoin, dont elles faussaient l'historique et les propositions.
+  // On ne les marque qu'une fois, et seulement si personne ne s'en est
+  // servi comme d'une vraie séance : un bilan, ou une autre date que
+  // celle du catalogue. Le groupe ne compte pas — c'est le démarrage
+  // qui l'a mis, pas le coach. Le champ n'existe que là où il vaut
+  // vrai, pour ne pas faire réécrire toutes les séances par la synchro.
+  if (s.modele === undefined && DATES_DES_TYPES[s.id] === s.date && !(s.bilan && s.bilan.fait)) {
+    s.modele = true;
+    reparations++;
+  }
+  if (!s.modele) delete s.modele;
+  // « Proposer une séance » écrivait ce mode d'emploi dans les notes,
+  // qui se relisent au bord de la glace. Mot pour mot, donc sans
+  // risque de prendre une phrase du coach.
+  if (s.notes === NOTE_MACHINE) {
+    s.notes = "";
+    reparations++;
+  }
   return s;
 }
 
@@ -311,6 +336,21 @@ export const Store = {
       copie.cree = Date.now();
       return this.sauver(copie);
     },
+    /* Une vraie séance à partir d'un modèle : même déroulé, mêmes
+       notes, mais datée d'aujourd'hui, sans bilan, et le modèle reste
+       intact pour la fois suivante. */
+    depuisModele(id, base = {}) {
+      const src = this.get(id);
+      if (!src) return null;
+      const copie = JSON.parse(JSON.stringify(src));
+      delete copie.modele;
+      copie.id = nouvelId("se");
+      copie.date = aujourdhuiIso();
+      copie.bilan = null;
+      copie.blocs.forEach((b) => (b.id = nouvelId("bl")));
+      copie.cree = Date.now();
+      return this.creer({ ...copie, ...base });
+    },
     supprimer(id) {
       seances = seances.filter((s) => s.id !== id);
       persisterSeances();
@@ -393,6 +433,7 @@ export const Store = {
   rattacherGroupes() {
     let n = 0;
     for (const se of seances) {
+      if (se.modele) continue; // un modèle n'appartient à aucun groupe
       if (se.groupeId && this.groupes.get(se.groupeId)) continue;
       const nom = (se.groupe || "").trim();
       if (!nom) continue;

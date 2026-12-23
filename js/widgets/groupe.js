@@ -183,10 +183,10 @@ export const Groupe = {
         const se = Store.seances.creer({ groupeId: g.id, groupe: g.nom });
         const r = proposerDeroule(se);
         se.blocs = r.blocs;
-        se.objectif = r.objectif;
-        se.notes = "Brouillon proposé d'après l'historique du groupe. « Autre proposition » dans le déroulé en fait une autre.";
+        // ni fil rouge ni notes : ce sont les mots du coach, et les
+        // notes se relisent au bord de la glace
         Store.seances.sauver(se);
-        statut("Séance proposée — à retoucher.");
+        statut(`Séance proposée — à retoucher.${r.objectif ? ` ${r.objectif}.` : ""}`);
         location.hash = `#/seance/${se.id}`;
       } else if (b.dataset.act === "nouvelle-seance") {
         Store.groupes.sauver(g);
@@ -367,7 +367,7 @@ function ceQuOnNaPasFait(g, faites) {
              <ul class="manques">${absentes
                .map((cat) => {
                  const n = jamais.filter((e) => e.categorie === cat).length;
-                 return `<li>${pastille(cat)} <span>rien depuis ${trois.length} séances</span><a class="bouton" href="#/exercices">voir ${n} exercice${n > 1 ? "s" : ""} jamais fait${n > 1 ? "s" : ""}</a></li>`;
+                 return `<li>${pastille(cat)} <span>rien depuis ${trois.length} séances</span><a class="bouton" href="#/exercices?categorie=${encodeURIComponent(cat)}&groupe=${encodeURIComponent(g.id)}&usage=jamais">voir ${n} exercice${n > 1 ? "s" : ""} jamais fait${n > 1 ? "s" : ""}</a></li>`;
                })
                .join("")}</ul>
            </section>`
