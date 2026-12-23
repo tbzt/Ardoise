@@ -2414,6 +2414,24 @@ svg.patinoire .lasso {
 .palette-corps li.sel {
   background: var(--accent-soft);
 }
+/* là où une séance répond : le bloc, ou la phrase du bilan */
+.palette-corps li {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+/* sans base nulle, un nom long renverrait le détail à la ligne */
+.palette-corps li .nom {
+  flex-basis: 0;
+}
+.palette-corps li .extrait {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-mention);
+  color: var(--ink-soft);
+}
 /* Au téléphone, le détail passe sous le nom : côte à côte, « Préparer
    la prochaine séance » se lisait « Préparer la prochaine s… ». */
 @media (max-width: 640px) {

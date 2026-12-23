@@ -78,7 +78,7 @@ function itemExercice(e, usage) {
   };
 }
 
-function itemSeance(s) {
+function itemSeance(s, extrait = "") {
   return {
     type: "seance",
     id: s.id,
@@ -86,7 +86,44 @@ function itemSeance(s) {
     detail: `${mention(s.modele ? "modèle" : formaterJour(s.date) || "sans date")}${s.groupe ? `${SEP}${mention(s.groupe)}` : ""}${
       estFaite(s) ? `${SEP}${mention("faite")}` : ""
     }`,
+    extrait,
   };
+}
+
+/* Une séance se cherchait à son titre, son groupe, son lieu, son
+   objectif et sa date — pas à ce qu'on y a fait ni à ce qu'on en a dit.
+   « Quand ai-je fait les croisés ? », « où avais-je noté que c'était
+   trop long ? » restaient sans réponse. Elle se cherche aussi aux
+   titres de ses blocs et à son bilan ; son en-tête compte d'abord, et
+   quand c'est le contenu qui répond, la ligne dit où : le bloc, ou la
+   phrase du bilan. 0 : hors sujet. */
+function rangSeance(s, mots) {
+  const tete = sansAccents([s.titre, s.groupe, s.date, formaterJour(s.date)].join(" "));
+  const second = sansAccents([s.objectif, s.lieu].join(" "));
+  const blocs = (s.blocs || []).map((b) => b.titre || "");
+  const notes = (s.bilan && s.bilan.blocs) || {};
+  const dits = [s.bilan && s.bilan.retenir, ...(s.blocs || []).map((b) => notes[b.id] && notes[b.id].commentaire)].filter(Boolean);
+  const contenu = sansAccents([...blocs, ...dits].join(" "));
+  let rang = 0;
+  const parContenu = [];
+  for (const x of mots) {
+    if (tete.includes(x)) rang += 3;
+    else if (second.includes(x)) rang += 2;
+    else if (contenu.includes(x)) {
+      rang += 1;
+      parContenu.push(x);
+    } else return { rang: 0 };
+  }
+  if (!parContenu.length) return { rang, extrait: "" };
+  // le passage qui répond : un bloc d'abord, sinon ce que dit le bilan
+  const tient = (t) => parContenu.some((x) => sansAccents(t).includes(x));
+  const bloc = blocs.find(tient);
+  if (bloc) return { rang, extrait: `bloc « ${bloc} »` };
+  const dit = dits.find(tient) || "";
+  const i = Math.max(0, sansAccents(dit).indexOf(parContenu.find((x) => sansAccents(dit).includes(x)) || ""));
+  const debut = Math.max(0, i - 24);
+  const passage = (debut ? "…" : "") + dit.slice(debut, debut + 64).trim() + (debut + 64 < dit.length ? "…" : "");
+  return { rang, extrait: `bilan : « ${passage} »` };
 }
 
 function itemGroupe(g) {
@@ -174,10 +211,11 @@ function chercher(q) {
 
   const seances = Store.seances
     .toutes()
-    .filter((s) => correspond([s.titre, s.groupe, s.lieu, s.objectif, s.date].join(" "), mots))
-    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .map((s) => ({ s, ...rangSeance(s, mots) }))
+    .filter((x) => x.rang > 0)
+    .sort((a, b) => b.rang - a.rang || (b.s.date || "").localeCompare(a.s.date || ""))
     .slice(0, MAX)
-    .map(itemSeance);
+    .map((x) => itemSeance(x.s, x.extrait));
 
   const groupes = Store.groupes
     .tous()
@@ -312,7 +350,7 @@ export function ouvrirRecherche(depart = "") {
         html += `<p class="palette-groupe">${x.groupe}</p><ul>`;
         dernier = x.groupe;
       }
-      html += `<li class="${i === sel ? "sel" : ""}" data-i="${i}"><span class="nom">${esc(x.nom)}</span><span class="detail">${x.detail}</span></li>`;
+      html += `<li class="${i === sel ? "sel" : ""}" data-i="${i}"><span class="nom">${esc(x.nom)}</span><span class="detail">${x.detail}</span>${x.extrait ? `<span class="extrait">${esc(x.extrait)}</span>` : ""}</li>`;
     });
     html += `</ul>`;
     if (vide) html += `<p class="palette-vide">La recherche pardonne les accents et l'ordre des mots : « tir revers » trouve « Réception en revers et tir ».</p>`;
