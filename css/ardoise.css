@@ -1241,23 +1241,26 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   margin: 0 0 var(--e3);
   padding: 0;
 }
+/* Une rangée, une ligne : poignée, heure, titre, durée, cadenas, « ⋯ ». */
 .blocs .bloc {
   position: relative;
   display: grid;
-  grid-template-columns: 18px 4.25rem minmax(0, 1fr) 5.25rem auto;
-  gap: var(--e2) var(--e3);
-  align-items: baseline;
-  padding: var(--e3) 0 var(--e3) var(--e3);
-  border-radius: var(--rayon-petit);
+  grid-template-columns: 18px 3.25rem minmax(0, 1fr) auto 30px 30px;
+  gap: 2px var(--e2);
+  align-items: center;
+  min-height: var(--tap);
+  padding: 3px 0 3px var(--e3);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
 }
 .blocs .bloc::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 8px;
-  bottom: 8px;
+  top: 4px;
+  bottom: 4px;
   width: 3px;
-  border-radius: 3px;
+  border-radius: 0;
   background: var(--c, var(--rule));
 }
 .blocs .bloc:hover {
@@ -1301,8 +1304,34 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
 }
 .blocs .bloc-titre {
   min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--e1);
   font-size: var(--t-corps);
-  line-height: 1.4;
+  line-height: 1.35;
+}
+.blocs .titre-texte {
+  flex: 1;
+  min-width: 0;
+}
+.blocs .bloc-titre .note {
+  flex-basis: 100%;
+}
+/* Déplier le schéma : le geste le plus fréquent après la durée, donc
+   en tête de titre plutôt que dans un menu. */
+.blocs .voir {
+  min-height: 24px;
+  min-width: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-faint);
+  justify-content: center;
+}
+.blocs .voir:hover,
+.blocs .voir[aria-expanded="true"] {
+  color: var(--ink);
 }
 .blocs .bloc-titre a {
   text-decoration: none;
@@ -1357,28 +1386,41 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
 }
 .blocs .duree {
   display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
+  align-items: center;
+  gap: 2px;
   margin: 0;
   justify-content: flex-end;
   font-weight: 400;
   color: var(--ink-faint);
-  font-size: var(--t-mention);
-  font-family: var(--mono);
+  font-size: var(--t-corps);
+  font-family: var(--chiffres);
+}
+.blocs .duree button {
+  min-height: 26px;
+  min-width: 26px;
+  padding: 0;
+  justify-content: center;
+  font-size: var(--t-corps);
+  color: var(--ink-soft);
+  background: transparent;
+  border-color: var(--rule);
+}
+.blocs .duree .unite {
+  margin: 0 var(--e1) 0 -3px;
 }
 .blocs .duree input {
   /* Les flèches d'un champ nombre sont du bruit dans un document, et
      elles mangeaient le second chiffre : « 10 » s'affichait « 1 ». */
   appearance: textfield;
   -moz-appearance: textfield;
-  width: 3rem;
-  padding: 2px 4px;
+  width: 2.2rem;
+  padding: 2px 3px 2px 2px;
   min-height: 0;
   text-align: right;
-  font-family: var(--mono);
-  font-size: var(--t-mention);
+  font-family: var(--chiffres);
+  font-size: var(--t-corps);
   font-weight: 600;
-  color: var(--ink-soft);
+  color: var(--ink);
   background: transparent;
   border-color: transparent;
 }
@@ -1395,32 +1437,46 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
 /* Les commandes sont VISIBLES, seulement discrètes. Un contrôle qui
    n'apparaît qu'au survol n'existe pas au doigt, et le doigt est
    l'appareil du bord de la glace. */
-.blocs .bloc-actions {
-  display: inline-flex;
-  gap: 1px;
-  align-self: center;
-}
-.blocs .bloc-actions button {
-  min-height: 26px;
-  min-width: 26px;
-  padding: 2px 6px;
-  font-size: var(--t-mention);
-  color: var(--ink-faint);
-  background: none;
-  border: none;
-  border-radius: var(--rayon-petit);
+.blocs .cadenas,
+.blocs .bloc-menu > summary {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0;
   justify-content: center;
+  border: none;
+  background: none;
+  color: var(--ink-faint);
+  opacity: 0.55;
 }
-.blocs .bloc-actions button:hover:not(:disabled) {
-  background: var(--panel);
+.blocs .cadenas:hover,
+.blocs .bloc-menu > summary:hover,
+.blocs .bloc-menu[open] > summary {
+  opacity: 1;
   color: var(--ink);
 }
-.blocs .bloc-actions button.danger:hover {
-  color: var(--danger);
+/* Cadenassé : le cadenas fermé, à l'encre, et le trait de marge
+   doublé — on voit d'un coup d'œil ce que « Compléter » gardera. */
+.blocs .bloc.verrouille .cadenas {
+  opacity: 1;
+  color: var(--ink);
 }
-.blocs .bloc-actions .voir[aria-expanded="true"] {
-  color: var(--accent-ink);
-  background: var(--accent-soft);
+.blocs .bloc.verrouille::before {
+  width: 5px;
+}
+/* Un exercice qu'on glisse depuis la colonne : un trait bleu dit où il
+   tombera — avant tel bloc, ou à la fin. */
+.blocs.accueille {
+  outline: 1px dashed var(--rule-controle);
+  outline-offset: 4px;
+}
+.blocs .bloc.depot-avant {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+.blocs.depot-fin {
+  box-shadow: 0 2px 0 var(--accent);
+}
+.bibli-liste li[draggable="true"] {
+  cursor: grab;
 }
 
 /* Vérifier un exercice sans quitter le déroulé. Sinon il faut ouvrir
@@ -1510,6 +1566,15 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   .blocs .note {
     opacity: 1;
     border-color: var(--rule);
+  }
+  /* au doigt, plus de demi-mesure : le cadenas et le « ⋯ » sont des
+     cibles pleines, et ne s'estompent pas — il n'y a pas de survol
+     pour les révéler */
+  .blocs .cadenas,
+  .blocs .bloc-menu > summary {
+    min-height: 40px;
+    min-width: 32px;
+    opacity: 1;
   }
 }
 
@@ -1766,27 +1831,15 @@ svg.patinoire.interactive:not([data-outil="sel"]) .obj {
   }
 }
 @media (max-width: 640px) {
+  /* Sur téléphone, toujours une ligne : les −/+ s'effacent (la durée
+     se tape dans son champ), le titre prend la place. */
   .blocs .bloc {
-    grid-template-columns: 18px 4.25rem minmax(0, 1fr) auto;
+    grid-template-columns: 14px 2.75rem minmax(0, 1fr) auto 32px 32px;
+    gap: 2px var(--e1);
+    padding-left: var(--e2);
   }
-  /* Le titre prend toute la ligne : sinon la colonne des commandes,
-     bien que vide sur la première rangée, réserve sa largeur et le
-     titre se replie sur quatre lignes. */
-  .blocs .bloc-titre {
-    grid-column: 3 / -1;
-  }
-  .blocs .duree {
-    grid-column: 3 / 4;
-    grid-row: 2;
-    justify-content: flex-start;
-  }
-  .blocs .bloc-actions {
-    grid-column: 4 / 5;
-    grid-row: 2;
-  }
-  .blocs .bloc-actions button {
-    min-height: var(--tap-menu);
-    min-width: var(--tap-menu);
+  .blocs .duree button {
+    display: none;
   }
   .blocs .bloc-apercu {
     grid-template-columns: 1fr;

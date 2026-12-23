@@ -25,6 +25,8 @@ import { filtrer } from "./widgets/communs.js";
 import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
 import { estFaite } from "./core/analyse.js";
+import { proposerDeroule } from "./core/brouillon.js";
+import { Store } from "./core/store.js";
 import { seancesDeBase } from "./data/catalogue.js";
 import { Distant, HorsLigne, clefCourriel } from "./core/distant.js";
 
@@ -233,6 +235,50 @@ function verifierAssainissement() {
   // ce que l'écran Séances fait vraiment, et qui plantait
   const total = [amputee, indexee].reduce((t, s) => t + s.blocs.length, 0);
   dire(total === 2, "« blocs.length » ne lève plus sur une donnée revenue amputée");
+}
+
+/* ── Compléter autour des cadenas ─────────────────────────────
+
+   Ce que le coach a cadenassé est un choix : une proposition qui le
+   rogne, le déplace hors de sa catégorie ou le propose une seconde
+   fois trahit exactement ce que le cadenas promettait. */
+
+function verifierCadenas() {
+  groupe("Compléter autour des cadenas");
+  if (Store.exercices.tous().length < 50 || !Store.exercices.get("cat_tir_poignet")) {
+    return void dire(null, "Bibliothèque absente de ce navigateur", "épreuve non jouée : ouvrir l'appli une fois installe le catalogue");
+  }
+  const tir = Store.exercices.get("cat_tir_poignet");
+  for (let essai = 0; essai < 6; essai++) {
+    // la proposition tire au sort : on rejoue pour ne pas passer par chance
+    const se = {
+      id: "se_verif_cadenas",
+      date: "2026-12-30",
+      duree_glace: 60,
+      groupeId: null,
+      blocs: [
+        { id: "bl_mot", exerciceId: null, titre: "Mot du coach", duree: 3, note: "", verrou: true },
+        { id: "bl_x", exerciceId: "cat_tour_de_piste", titre: "Tour", duree: 5, note: "" },
+        { id: "bl_tir", exerciceId: tir.id, titre: tir.nom, duree: 13, note: "côté revers", verrou: true },
+      ],
+    };
+    const r = proposerDeroule(se);
+    const gardeTir = r.blocs.find((b) => b.id === "bl_tir");
+    const total = r.blocs.reduce((t, b) => t + b.duree, 0);
+    const iTir = r.blocs.findIndex((b) => b.id === "bl_tir");
+    const patinages = r.blocs.map((b, i) => ({ b, i })).filter(({ b }) => (Store.exercices.get(b.exerciceId) || {}).categorie === "patinage");
+    const ok =
+      r.blocs[0].id === "bl_mot" &&
+      gardeTir && gardeTir.duree === 13 && gardeTir.note === "côté revers" &&
+      r.blocs.filter((b) => b.exerciceId === tir.id).length === 1 &&
+      !r.blocs.some((b) => b.id === "bl_x") &&
+      total === 60 &&
+      patinages.every(({ i }) => i < iTir);
+    if (!ok) {
+      return void dire(false, "Un cadenas n'a pas été tenu", `essai ${essai + 1} : ${r.blocs.map((b) => `${b.titre} ${b.duree}′`).join(" · ")} (total ${total})`);
+    }
+  }
+  dire(true, "Les blocs cadenassés sont gardés tels quels, à leur rang, sans doublon", "six tirages : « Mot du coach » reste en tête, le tir garde ses 13′ et sa consigne, la séance tombe juste à 60′");
 }
 
 /* ── Ce qui mérite qu'on dérange le coach ─────────────────────
@@ -632,6 +678,7 @@ export async function lancer(conteneur, resume) {
   verifierDoublons();
   verifierAssainissement();
   verifierConflits();
+  verifierCadenas();
   verifierRecherche();
   await verifierCoque();
   await verifierDistant();

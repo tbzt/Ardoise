@@ -9,6 +9,12 @@ import { svg } from "./patinoire.js";
 import { seancesDuGroupe, seancesFaites, usageExercices, recouvrement, aRevoir, libelleUsage, formaterCourt, estFaite, cycleCourant } from "../core/analyse.js";
 import { apercu, choisir } from "./dialogue.js";
 import { proposerDeroule } from "../core/brouillon.js";
+import { nouvelId } from "../core/ids.js";
+
+/* Le cadenas, ouvert ou fermé : dessiné plutôt qu'en émoji, pour qu'il
+   prenne la couleur du texte et la même taille partout. */
+const CADENAS = (ferme) =>
+  `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="${ferme ? "M5.5 7V5a2.5 2.5 0 0 1 5 0v2" : "M5.5 7V5a2.5 2.5 0 0 1 4.9-.7"}"/></svg>`;
 
 const filtre = { q: "", categorie: "" };
 
@@ -227,9 +233,18 @@ export const Seance = {
        [durée] min, note, quatre boutons — et chaque rangée portait
        fond, bordure et rayon : neuf boîtes empilées pour ce qui est
        un déroulé, c'est-à-dire un document avec un axe de temps.
-       L'heure passe en marge, en chasse fixe ; le titre est du corps
-       de texte ; la note se pose dessous et ne montre son champ qu'au
-       toucher ; la couleur de catégorie devient un trait de marge. */
+       L'heure passe en marge ; le titre est du corps de texte ; la
+       couleur de catégorie devient un trait de marge.
+
+       L'ÉTABLI. Une rangée tient sur une ligne (≈ 44 px, contre 85) :
+       ce qu'on fait sans arrêt reste visible — régler la durée d'une
+       minute, cadenasser, déplier le schéma — et ce qu'on fait de temps
+       en temps passe sous « ⋯ » : fiche atelier, consigne, dupliquer,
+       monter, descendre, retirer. Rien n'a disparu ; tout a une place
+       selon sa fréquence. La consigne ne prend une ligne que si elle
+       existe — un champ vide sous chaque titre doublait la hauteur. */
+    const notesOuvertes = new Set();
+
     function peindreBlocs() {
       blocsEl.innerHTML = se.blocs.length
         ? se.blocs
@@ -242,22 +257,34 @@ export const Seance = {
                 : b.exerciceId
                   ? `<span>${esc(b.titre)}</span> ${mention("exercice supprimé", "alerte")}`
                   : `<input class="titre-libre" name="titre" value="${esc(b.titre)}" placeholder="Titre du bloc" aria-label="Titre du bloc">`;
+              const avecNote = b.note || notesOuvertes.has(b.id);
               return `
-                <li class="bloc ${b.exerciceId ? "" : "bloc-libre"}" data-id="${b.id}" style="--c:${c}">
+                <li class="bloc ${b.exerciceId ? "" : "bloc-libre"} ${b.verrou ? "verrouille" : ""}" data-id="${b.id}" style="--c:${c}">
                   <button type="button" class="poignee" data-poignee title="Glisser pour déplacer" aria-label="Déplacer ce bloc">⋮⋮</button>
                   <span class="heure"></span>
                   <div class="bloc-titre">
-                    ${titre}
-                    <input class="note" name="note" value="${esc(b.note)}" placeholder="Ajouter une consigne, une variante…" aria-label="Note du bloc">
+                    ${ex ? `<button type="button" class="voir" data-act="voir" aria-expanded="${ouvert}" aria-label="${ouvert ? "Replier" : "Déplier"} le schéma" title="Le schéma et les points clés, sans quitter le déroulé">${ouvert ? "▾" : "▸"}</button>` : ""}
+                    <span class="titre-texte">${titre}</span>
+                    ${avecNote ? `<input class="note" name="note" value="${esc(b.note)}" placeholder="Une consigne, une variante…" aria-label="Consigne du bloc">` : ""}
                   </div>
-                  <label class="duree"><input type="number" name="duree" min="1" max="120" value="${esc(b.duree)}" aria-label="Durée en minutes"><span>min</span></label>
-                  <div class="bloc-actions">
-                    ${ex ? `<button type="button" class="voir" data-act="voir" aria-expanded="${ouvert}" title="Le schéma et les points clés, sans quitter le déroulé">${ouvert ? "▾" : "▸"} Voir</button>` : ""}
-                    ${ex ? `<button type="button" data-act="atelier" title="Fiche atelier (PDF) pour celui qui tient l'atelier, avec la note de ce bloc">Fiche</button>` : ""}
-                    <button type="button" data-act="monter" title="Monter" aria-label="Monter" ${i === 0 ? "disabled" : ""}>↑</button>
-                    <button type="button" data-act="descendre" title="Descendre" aria-label="Descendre" ${i === se.blocs.length - 1 ? "disabled" : ""}>↓</button>
-                    <button type="button" data-act="retirer" class="danger" title="Retirer de la séance" aria-label="Retirer">×</button>
-                  </div>
+                  <span class="duree">
+                    <button type="button" data-act="moins" aria-label="Une minute de moins" ${Number(b.duree) <= 1 ? "disabled" : ""}>−</button>
+                    <input type="number" name="duree" min="1" max="120" value="${esc(b.duree)}" aria-label="Durée en minutes"><span class="unite">′</span>
+                    <button type="button" data-act="plus" aria-label="Une minute de plus">+</button>
+                  </span>
+                  <button type="button" class="cadenas" data-act="verrou" aria-pressed="${!!b.verrou}" title="${b.verrou ? "Cadenassé : « Compléter » le garde tel quel" : "Cadenasser : « Proposer » gardera ce bloc et complétera autour"}" aria-label="Cadenasser ce bloc">${CADENAS(!!b.verrou)}</button>
+                  <details class="menu bloc-menu">
+                    <summary class="bouton" aria-label="Autres actions sur ce bloc" title="Autres actions">⋯</summary>
+                    <div class="menu-liste">
+                      ${ex ? `<button type="button" data-act="atelier">Fiche atelier (PDF)</button>` : ""}
+                      ${b.note ? "" : `<button type="button" data-act="consigne">Ajouter une consigne</button>`}
+                      <button type="button" data-act="dupliquer-bloc">Dupliquer</button>
+                      <button type="button" data-act="monter" ${i === 0 ? "disabled" : ""}>Monter</button>
+                      <button type="button" data-act="descendre" ${i === se.blocs.length - 1 ? "disabled" : ""}>Descendre</button>
+                      <hr />
+                      <button type="button" class="danger" data-act="retirer">Retirer du déroulé</button>
+                    </div>
+                  </details>
                 </li>
                 ${ouvert ? apercuBloc(b, ex) : ""}
                 <li class="entre ${insertion === i + 1 ? "vise" : ""}"><button type="button" data-inserer="${i + 1}" title="Insérer ici ce qu'on ajoutera">${insertion === i + 1 ? "on insère ici — cliquer pour annuler" : "insérer ici"}</button></li>`;
@@ -268,6 +295,19 @@ export const Seance = {
       peindreContexte();
       peindreActionPrincipale();
       peindreOu();
+      peindreProposer();
+    }
+
+    /* « Proposer » remplace tout ; dès qu'un bloc est cadenassé, le
+       même bouton devient « Compléter » et garde ce qu'on a choisi. */
+    function peindreProposer() {
+      const n = se.blocs.filter((b) => b.verrou).length;
+      for (const bouton of sec.querySelectorAll(".ajouts [data-act='proposer']")) {
+        bouton.textContent = n ? `✦ Compléter autour ${n > 1 ? `des ${n} cadenas` : "du cadenas"}` : "✦ Proposer un déroulé";
+        bouton.title = n
+          ? "Garde les blocs cadenassés, à leur place dans la séance, et propose le reste du temps de glace"
+          : "Un déroulé complet, calé sur le temps de glace et l'historique du groupe, à retoucher";
+      }
     }
 
     /* Le bouton primaire dépend de l'état de la séance : il change quand
@@ -349,6 +389,48 @@ export const Seance = {
       const id = li.dataset.id || li.dataset.apercuDe;
       const i = se.blocs.findIndex((x) => x.id === id);
       if (i < 0) return;
+      const menu = btn.closest("details.menu");
+      if (menu) menu.open = false;
+      const b = se.blocs[i];
+      if (btn.dataset.act === "moins" || btn.dataset.act === "plus") {
+        b.duree = Math.max(1, Math.min(120, (Number(b.duree) || 1) + (btn.dataset.act === "plus" ? 1 : -1)));
+        // on repeint la rangée seulement : le bouton garde le focus et
+        // se laisse marteler, au doigt comme au clavier
+        li.querySelector("input[name='duree']").value = b.duree;
+        li.querySelector("[data-act='moins']").disabled = b.duree <= 1;
+        peindreTemps();
+        toucher();
+        return;
+      }
+      if (btn.dataset.act === "verrou") {
+        if (b.verrou) delete b.verrou;
+        else b.verrou = true;
+        peindreBlocs();
+        toucher();
+        blocsEl.querySelector(`li[data-id="${id}"] [data-act='verrou']`)?.focus();
+        return;
+      }
+      if (btn.dataset.act === "consigne") {
+        notesOuvertes.add(id);
+        peindreBlocs();
+        blocsEl.querySelector(`li[data-id="${id}"] input[name='note']`)?.focus();
+        return;
+      }
+      if (btn.dataset.act === "dupliquer-bloc") {
+        const copie = { ...JSON.parse(JSON.stringify(b)), id: nouvelId("bl") };
+        delete copie.verrou;
+        se.blocs.splice(i + 1, 0, copie);
+        peindreBlocs();
+        toucher();
+        statut(`« ${b.titre || "Bloc"} » dupliqué juste en dessous.`, {
+          annuler: () => {
+            se.blocs = se.blocs.filter((x) => x.id !== copie.id);
+            peindreBlocs();
+            toucher();
+          },
+        });
+        return;
+      }
       if (btn.dataset.act === "voir") {
         // déplier ne touche pas la séance : rien à enregistrer
         if (ouverts.has(id)) ouverts.delete(id);
@@ -403,7 +485,11 @@ export const Seance = {
         <p class="legende">${se.groupeId ? "Parts de temps : la cible pour des adultes débutants, corrigée par ce que ce groupe a peu travaillé sur ses quatre dernières séances. " : "Sans groupe rattaché, la proposition ne connaît pas votre historique : rattachez la séance à un groupe pour qu'elle en tienne compte. "}Retouchez librement : c'est un point de départ, pas une consigne.</p>`;
       el.hidden = false;
       statut(
-        avant.blocs.length ? "Déroulé remplacé par une proposition — à retoucher." : "Déroulé proposé — à retoucher.",
+        avant.blocs.some((b) => b.verrou)
+          ? "Déroulé complété autour des cadenas — à retoucher."
+          : avant.blocs.length
+            ? "Déroulé remplacé par une proposition — à retoucher."
+            : "Déroulé proposé — à retoucher.",
         avant.blocs.length
           ? {
               annuler: () => {
@@ -574,7 +660,7 @@ export const Seance = {
               const u = usage ? usage.get(ex.id) : undefined;
               const indice = usage ? mention(libelleUsage(u), u ? "" : "attire") : "";
               return `
-              <li>
+              <li draggable="true" data-glisser="${ex.id}">
                 <button type="button" class="bibli-vue" data-apercu="${ex.id}" tabindex="-1" aria-hidden="true">${vignette(ex.schema)}</button>
                 <button type="button" class="bibli-titre" data-apercu="${ex.id}" title="Voir l'exercice">
                   <span class="nom">${esc(ex.nom) || "Sans nom"}</span>
@@ -591,11 +677,11 @@ export const Seance = {
         : `<p class="vide">Rien ne correspond.</p>`;
     }
 
-    function ajouterAuDeroule(ex) {
-      const ou = insertion === null ? se.blocs.length : insertion;
+    function ajouterAuDeroule(ex, position = null) {
+      const ou = position !== null ? position : insertion === null ? se.blocs.length : insertion;
       se.blocs.splice(ou, 0, blocDepuisExercice(ex));
       // le point d'insertion avance : on enchaîne deux ajouts d'affilée
-      if (insertion !== null) insertion = ou + 1;
+      if (position === null && insertion !== null) insertion = ou + 1;
       peindreBlocs();
       toucher();
       statut(`« ${ex.nom} » ajouté${ou < se.blocs.length - 1 ? ` en ${ou + 1}ᵉ position` : " au déroulé"}.`);
@@ -622,6 +708,59 @@ export const Seance = {
         peindreBibliListe();
       }
     });
+    /* Glisser un exercice de la colonne jusque dans le déroulé, à
+       l'endroit voulu : c'est le geste de l'établi. Le « + » et le point
+       d'insertion restent — au clavier, et au doigt, où le glisser natif
+       n'existe pas. */
+    const TYPE_GLISSE = "application/x-ardoise-exercice";
+    bibliEl.addEventListener("dragstart", (e) => {
+      const li = e.target.closest("li[data-glisser]");
+      if (!li) return;
+      e.dataTransfer.setData(TYPE_GLISSE, li.dataset.glisser);
+      e.dataTransfer.effectAllowed = "copy";
+      blocsEl.classList.add("accueille");
+    });
+    bibliEl.addEventListener("dragend", () => {
+      blocsEl.classList.remove("accueille");
+      effacerDepot();
+    });
+    function effacerDepot() {
+      blocsEl.querySelectorAll(".depot-avant").forEach((x) => x.classList.remove("depot-avant"));
+      blocsEl.classList.remove("depot-fin");
+    }
+    // l'indice où tomberait le dépôt : avant le premier bloc dont le
+    // milieu est sous le pointeur, sinon à la fin
+    function indiceDeDepot(y) {
+      const rangs = [...blocsEl.querySelectorAll("li[data-id]")];
+      const i = rangs.findIndex((li) => {
+        const r = li.getBoundingClientRect();
+        return y < r.top + r.height / 2;
+      });
+      return { i: i < 0 ? se.blocs.length : se.blocs.findIndex((b) => b.id === rangs[i].dataset.id), li: i < 0 ? null : rangs[i] };
+    }
+    blocsEl.addEventListener("dragover", (e) => {
+      if (!e.dataTransfer.types.includes(TYPE_GLISSE)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      const { li } = indiceDeDepot(e.clientY);
+      effacerDepot();
+      if (li) li.classList.add("depot-avant");
+      else blocsEl.classList.add("depot-fin");
+    });
+    blocsEl.addEventListener("dragleave", (e) => {
+      if (!blocsEl.contains(e.relatedTarget)) effacerDepot();
+    });
+    blocsEl.addEventListener("drop", (e) => {
+      const id = e.dataTransfer.getData(TYPE_GLISSE);
+      if (!id) return;
+      e.preventDefault();
+      const { i } = indiceDeDepot(e.clientY);
+      effacerDepot();
+      blocsEl.classList.remove("accueille");
+      const ex = Store.exercices.get(id);
+      if (ex) ajouterAuDeroule(ex, i);
+    });
+
     const repeindreBibli = debounce(peindreBibliListe, 160);
     bibliEl.addEventListener("input", (e) => {
       if (e.target.name === "q") {

@@ -9,7 +9,7 @@
    récemment. Dans chaque catégorie, on préfère ce qui n'a jamais été
    fait, ce que le dernier bilan a marqué « à revoir », ce qui est du
    niveau du groupe — et on évite ce qu'on a fait la dernière fois. */
-import { Store, blocDepuisExercice, blocLibre } from "./store.js";
+import { Store, blocDepuisExercice, blocLibre, estPause } from "./store.js";
 import { CATEGORIES } from "../data/catalogue.js";
 import { fiche } from "../data/referentiel.js";
 import { CIBLE, seancesFaites, repartition, usageExercices, formaterCourt, cycleCourant } from "./analyse.js";
@@ -99,19 +99,33 @@ export function proposerDeroule(se) {
   }
   const cycle = cycleCourant(groupe, se.date);
   const D = Math.max(20, Number(se.duree_glace) || 60);
-  const pause = D >= 50 ? 2 : 0;
-  const dispo = D - pause;
+
+  /* LES CADENAS. Un bloc cadenassé est un choix du coach : la
+     proposition le garde tel quel — même exercice, même durée, même
+     consigne — et ne propose que le reste. Ses minutes comptent dans
+     sa catégorie, son exercice n'est pas proposé une seconde fois, et
+     il reprend sa place dans l'ordre de la séance. */
+  const gardes = (se.blocs || []).filter((b) => b.verrou);
+  const catDe = (b) => {
+    const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
+    return ex ? ex.categorie : null;
+  };
+  const minutes = (l) => l.reduce((t, b) => t + (Number(b.duree) || 0), 0);
+  const pause = D >= 50 && !gardes.some(estPause) ? 2 : 0;
+  const libresGardes = gardes.filter((b) => !ORDRE.includes(catDe(b)));
+  const dispo = Math.max(0, D - pause - minutes(libresGardes));
   const { objectifs, accents } = objectifsMinutes(dispo, faites, cycle);
+  for (const cat of ORDRE) objectifs[cat] = Math.max(0, objectifs[cat] - minutes(gardes.filter((b) => catDe(b) === cat)));
 
   const bibli = Store.exercices.tous().filter((e) => e.categorie !== "gardien");
-  const pris = new Set();
+  const pris = new Set(gardes.map((b) => b.exerciceId).filter(Boolean));
   const blocs = [];
   const explications = [];
   const reprises = [];
 
   for (const cat of ORDRE) {
     let restant = objectifs[cat];
-    let n = 0;
+    let n = gardes.filter((b) => catDe(b) === cat).length;
     const candidats = bibli
       .filter((e) => e.categorie === cat && !pris.has(e.id))
       .map((e) => {
@@ -166,8 +180,10 @@ export function proposerDeroule(se) {
     else blocs.splice(Math.max(0, blocs.length - 1), 0, p);
   }
 
-  // ajuster au temps de glace : on donne le reste au jeu, on rogne sur le patinage
-  let total = blocs.reduce((t, b) => t + b.duree, 0);
+  // ajuster au temps de glace : on donne le reste au jeu, on rogne sur
+  // le patinage — jamais sur un bloc cadenassé, qui n'est pas dans
+  // `blocs` et dont on ne compte que les minutes
+  let total = blocs.reduce((t, b) => t + b.duree, 0) + minutes(gardes);
   const parCat = (cat) =>
     blocs.filter((b) => {
       const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
@@ -196,6 +212,25 @@ export function proposerDeroule(se) {
       bloc.duree -= 1;
       exces -= 1;
     }
+  }
+
+  // les cadenas reprennent leur place : chaque bloc se range au rang de
+  // sa catégorie, les gardés d'abord dans la leur ; un bloc libre
+  // cadenassé (« Mot du coach ») suit l'exercice qui le précédait
+  if (gardes.length) {
+    const rangCat = (c) => (c === "gardien" ? ORDRE.indexOf("tir") + 0.5 : ORDRE.indexOf(c));
+    const rangs = new Map();
+    let dernier = -1;
+    for (const b of se.blocs) {
+      const c = catDe(b);
+      if (c) dernier = rangCat(c);
+      if (b.verrou) rangs.set(b.id, c ? rangCat(c) : dernier + 0.5);
+    }
+    const rangGenere = (b) => (estPause(b) ? ORDRE.indexOf("jeu") - 0.25 : rangCat(catDe(b)));
+    const tous = [...gardes.map((b, k) => ({ b, r: rangs.get(b.id), o: k })), ...blocs.map((b, k) => ({ b, r: rangGenere(b), o: 1000 + k }))];
+    tous.sort((x, y) => x.r - y.r || x.o - y.o);
+    blocs.splice(0, blocs.length, ...tous.map((x) => x.b));
+    explications.unshift(...gardes.map((b) => ({ titre: b.titre || "Bloc", categorie: catDe(b) || "", raisons: ["cadenassé : gardé tel quel"] })));
   }
 
   const morceaux = [];

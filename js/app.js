@@ -156,6 +156,16 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && menuSysteme.open) fermerMenu();
 });
+/* Même règle pour tous les autres menus « ⋯ » et « Exporter » : il y
+   en a un par bloc du déroulé, et un menu resté ouvert à côté de celui
+   qu'on ouvre ressemble à un clic perdu. */
+document.addEventListener("click", (e) => {
+  for (const d of document.querySelectorAll("details.menu[open]")) if (!d.contains(e.target)) d.open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  for (const d of document.querySelectorAll("details.menu[open]")) d.open = false;
+});
 
 /* Tous les menus déroulants (le système, « Exporter », « Autres
    actions »…) s'ancrent par défaut à droite de leur bouton. Sur un
