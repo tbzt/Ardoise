@@ -539,6 +539,14 @@ export function vueContenant(schema) {
   return w > base.w ? { x: base.x, y: base.y, w, h: base.h } : null;
 }
 
+/* La vue où LIRE un schéma en entier — fiche, impression, PDF : celle
+   de sa patinoire, élargie si une consigne dépasse, et la même pour
+   toutes les phases (calculée sur leur réunion), pour qu'elles se
+   comparent. null : la vue ordinaire suffit. */
+export function vueDeLecture(schema) {
+  return vueContenant({ vue: schema && schema.vue, objets: phasesDe(schema).flatMap((p) => p.objets) });
+}
+
 export function cadrage(schema, format = 8 / 5) {
   const objets = (schema && schema.objets) || [];
   if (!objets.length) return null;

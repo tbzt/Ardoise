@@ -20,7 +20,7 @@ import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, FAMILLES, fichesParFamille } from "../data/referentiel.js";
 import { creerEditeur } from "./editeur.js";
 import { choisir, demander } from "./dialogue.js";
-import { exporterFicheAtelier, pastille, mention, blocTechnique, vignette, schemaLu } from "./communs.js";
+import { exporterFicheAtelier, pastille, mention, blocTechnique, vignette, schemaLu, listeCorrections } from "./communs.js";
 import { estFaite, formaterCourt } from "../core/analyse.js";
 import { Navigation } from "../core/navigation.js";
 
@@ -73,9 +73,12 @@ function lire(sec, ex) {
         ${ex.objectif ? `<p class="mini-titre">Objectif</p><p class="objectif">${esc(ex.objectif)}</p>` : ""}
         ${ex.description ? `<p class="mini-titre">Déroulé</p><p>${esc(ex.description).replace(/\n/g, "<br>")}</p>` : ""}
         ${ex.points_cles && ex.points_cles.length ? `<p class="mini-titre">Points clés</p><ul>${ex.points_cles.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-        ${ex.materiel ? `<p class="materiel"><strong>Matériel :</strong> ${esc(ex.materiel)}</p>` : ""}
-        ${ex.variantes ? `<details><summary>Variantes</summary><p>${esc(ex.variantes).replace(/\n/g, "<br>")}</p></details>` : ""}
-        ${blocTechnique(ex)}
+        ${ex.corrections && ex.corrections.length ? `<p class="mini-titre">Corrections</p>${listeCorrections(ex.corrections)}` : ""}
+        ${ex.variantes ? `<p class="mini-titre">Variantes</p><p>${esc(ex.variantes).replace(/\n/g, "<br>")}</p>` : ""}
+        ${ex.materiel || (ex.forme && FORMES_TRAVAIL[ex.forme])
+          ? `<dl class="fiche-pratique">${ex.materiel ? `<dt>Matériel</dt><dd>${esc(ex.materiel)}</dd>` : ""}${ex.forme && FORMES_TRAVAIL[ex.forme] ? `<dt>Forme de travail</dt><dd>${esc(FORMES_TRAVAIL[ex.forme])}</dd>` : ""}</dl>`
+          : ""}
+        ${blocTechnique({ ...ex, corrections: [], forme: "" })}
       </div>
     </div>
 

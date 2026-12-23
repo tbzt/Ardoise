@@ -4,7 +4,7 @@ import { esc, statut, telechargerBlob, slug, sansAccents, formaterDuree } from "
 import { seanceEnPdf, carteDePoche, ficheAtelier } from "./feuillepdf.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
-import { svg, cadrage, phasesDe, schemaDePhase, libellePhase } from "./patinoire.js";
+import { svg, cadrage, phasesDe, schemaDePhase, libellePhase, vueDeLecture } from "./patinoire.js";
 import { Store, blocDepuisExercice, estPause } from "../core/store.js";
 import { formaterCourt } from "../core/analyse.js";
 
@@ -47,9 +47,15 @@ export function libelleNiveau(n) {
 export function schemaLu(schema) {
   const phases = phasesDe(schema);
   const vue = schema && schema.vue === "moitie" ? "moitie" : "entiere";
-  if (phases.length < 2) return `<div class="vignette vignette-${vue}">${svg(schema)}</div>`;
+  // une demi-patinoire dont la consigne dépasse s'élargit pour la
+  // contenir : 50 exercices du catalogue se lisaient coupés
+  const cadre = vueDeLecture(schema);
+  const boite = cadre
+    ? `<div class="vignette" style="aspect-ratio:${cadre.w} / ${cadre.h}">`
+    : `<div class="vignette vignette-${vue}">`;
+  if (phases.length < 2) return `${boite}${svg(schema, { cadre })}</div>`;
   return `<ol class="phases-lues">${phases
-    .map((p, i) => `<li><figure><div class="vignette vignette-${vue}">${svg(schemaDePhase(schema, i))}</div><figcaption>${esc(libellePhase(p, i))}</figcaption></figure></li>`)
+    .map((p, i) => `<li><figure>${boite}${svg(schemaDePhase(schema, i), { cadre })}</div><figcaption>${esc(libellePhase(p, i))}</figcaption></figure></li>`)
     .join("")}</ol>`;
 }
 
@@ -201,8 +207,8 @@ export function blocTechnique(ex, { ouvert = false } = {}) {
   if (!codes.length && !forme && !(ex.corrections && ex.corrections.length)) return "";
   return `
     <div class="technique-bloc">
-      ${forme ? `<p class="forme-travail"><strong>Forme de travail :</strong> ${esc(forme)}</p>` : ""}
-      ${ex.corrections && ex.corrections.length ? `<p class="corrections-titre"><strong>Corrections</strong></p><ul class="corrections">${ex.corrections.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+      ${forme ? `<p class="mini-titre">Forme de travail</p><p class="forme-travail">${esc(forme)}</p>` : ""}
+      ${ex.corrections && ex.corrections.length ? `<p class="mini-titre">Corrections</p>${listeCorrections(ex.corrections)}` : ""}
       ${codes
         .map(
           (fi) => `<details class="fiche-technique" ${ouvert ? "open" : ""}><summary>${esc(fi.nom)} <small>fiche technique</small></summary>
@@ -212,6 +218,13 @@ export function blocTechnique(ex, { ouvert = false } = {}) {
         )
         .join("")}
     </div>`;
+}
+
+/* Une correction s'écrit « erreur → correction ». Toute la ligne en
+   rouge se lisait comme une alerte et fatiguait l'œil : la croix dit
+   l'erreur, le texte reste à l'encre. */
+export function listeCorrections(liste) {
+  return `<ul class="corrections">${liste.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
 }
 
 export function codesTechniques(ex) {

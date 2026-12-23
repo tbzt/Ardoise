@@ -19,7 +19,7 @@ import { feuille } from "../core/feuille.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
-import { svg, VUES, phasesDe, schemaDePhase, libellePhase } from "./patinoire.js";
+import { svg, VUES, phasesDe, schemaDePhase, libellePhase, vueDeLecture } from "./patinoire.js";
 
 const ENCRE = [24, 35, 46];
 const GRIS = [100, 112, 124];
@@ -53,8 +53,11 @@ async function plancheDePhases(doc, schema, largeur, echelle, colonnes) {
   const LEGENDE = n > 1 ? 11 : 0;
   const w = (largeur - ECART_X * (cols - 1)) / cols;
   const images = [];
+  // la même vue que la fiche : une consigne qui dépasse d'une
+  // demi-patinoire n'est plus coupée sur le papier
+  const cadre = vueDeLecture(schema);
   for (let i = 0; i < n; i++) {
-    const image = await rasteriser(schemaDePhase(schema, i), echelle);
+    const image = await rasteriser(schemaDePhase(schema, i), echelle, 0.88, cadre);
     images.push({ id: doc.ajouterImage(image.octets, image.w, image.h), h: w * image.ratio });
   }
   const hCase = LEGENDE + Math.max(...images.map((x) => x.h));
@@ -74,11 +77,11 @@ async function plancheDePhases(doc, schema, largeur, echelle, colonnes) {
   };
 }
 
-async function rasteriser(schema, echelle = 2.5, qualite = 0.88) {
-  const vue = VUES[schema?.vue] || VUES.entiere;
+async function rasteriser(schema, echelle = 2.5, qualite = 0.88, cadre = null) {
+  const vue = cadre || VUES[schema?.vue] || VUES.entiere;
   const w = Math.round(vue.w * echelle);
   const h = Math.round(vue.h * echelle);
-  const source = svg(schema, { taille: { w, h } });
+  const source = svg(schema, { taille: { w, h }, cadre });
   const url = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const img = new Image();

@@ -3693,10 +3693,10 @@ details.menu summary::-webkit-details-marker {
 .corrections {
   margin: 0 0 var(--e2);
   padding-left: 1.2em;
-  color: var(--danger);
 }
 .corrections li::marker {
   content: "✗ ";
+  color: var(--danger);
 }
 .fiche-technique {
   border-left: 3px solid var(--accent);
@@ -3722,11 +3722,11 @@ details.menu summary::-webkit-details-marker {
 .glace-corrections {
   margin: 0 0 var(--e2);
   padding-left: 1.2em;
-  color: var(--danger);
   font-size: var(--t-second);
 }
 .glace-corrections li::marker {
   content: "✗ ";
+  color: var(--danger);
 }
 .glace-rappels {
   margin: var(--e3) 0 0;
@@ -4643,6 +4643,28 @@ button.lien:hover {
 }
 .fiche-texte details {
   margin-bottom: var(--e3);
+}
+/* ce qu'il faut sortir du sac et comment on répartit les joueurs :
+   deux réponses courtes, sous le même intitulé que le reste */
+.fiche-pratique {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px var(--e3);
+  margin: var(--e4) 0 0;
+  padding-top: var(--e2);
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-second);
+}
+.fiche-pratique dt {
+  font-size: var(--t-micro);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  padding-top: 2px;
+}
+.fiche-pratique dd {
+  margin: 0;
 }
 .fiche-texte details summary {
   cursor: pointer;

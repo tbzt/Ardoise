@@ -17,6 +17,7 @@ import { esc, statut, formaterDuree, formaterJour, sansAccents, debounce } from 
 import { pastille, mention, exporterFicheAtelier } from "./communs.js";
 import { estFaite, libelleUsage, usageExercices, seancesFaites, formaterCourt } from "../core/analyse.js";
 import { Navigation } from "../core/navigation.js";
+import { fiche } from "../data/referentiel.js";
 
 const MAX = 6;
 
@@ -36,6 +37,27 @@ function prochaine() {
 function correspond(meule, mots) {
   const m = sansAccents(meule);
   return mots.every((x) => m.includes(x));
+}
+
+/* Le rang d'un exercice pour une recherche. Tous les mots doivent s'y
+   trouver ; le nom compte d'abord — « revers » donnait « Triangle de
+   passes, en revers » après huit exercices qui disaient « revers »
+   quelque part dans leur description —, puis l'objectif et les
+   techniques travaillées, puis le reste du texte. 0 : hors sujet. */
+function rangExercice(e, mots) {
+  const nom = sansAccents(e.nom || "");
+  const titre = sansAccents([e.objectif, ...(e.techniques || []).map((c) => (fiche(c) || {}).nom || ""), ...(e.collections || [])].join(" "));
+  const reste = sansAccents(
+    [e.description, e.materiel, e.variantes, (e.points_cles || []).join(" "), (e.corrections || []).join(" ")].join(" "),
+  );
+  let rang = 0;
+  for (const x of mots) {
+    if (nom.includes(x)) rang += new RegExp(`(^|[^a-z0-9])${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(nom) ? 4 : 3;
+    else if (titre.includes(x)) rang += 2;
+    else if (reste.includes(x)) rang += 1;
+    else return 0;
+  }
+  return rang;
 }
 
 function usageCible() {
@@ -144,14 +166,11 @@ function chercher(q) {
 
   const exercices = Store.exercices
     .tous()
-    .filter((e) =>
-      correspond(
-        [e.nom, e.objectif, e.description, e.materiel, (e.points_cles || []).join(" ")].join(" "),
-        mots,
-      ),
-    )
+    .map((e) => ({ e, rang: rangExercice(e, mots) }))
+    .filter((x) => x.rang > 0)
+    .sort((a, b) => b.rang - a.rang || (a.e.nom || "").localeCompare(b.e.nom || "", "fr"))
     .slice(0, MAX)
-    .map((e) => itemExercice(e, usage));
+    .map((x) => itemExercice(x.e, usage));
 
   const seances = Store.seances
     .toutes()
