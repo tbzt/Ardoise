@@ -27,6 +27,7 @@ import { esc, formaterJour, formaterDuree, aujourdhuiIso, statut } from "../core
 import { mention } from "./communs.js";
 import { proposerDeroule } from "../core/brouillon.js";
 import { estFaite, estModele, aRevoir, seancesFaites, cycleCourant, formaterCourt } from "../core/analyse.js";
+import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
 
 let onglet = "avenir";
 
@@ -68,7 +69,7 @@ export const Seances = {
             ? `<p class="vide">Aucune séance. Créez-en une : la proposition de déroulé la remplit d'un coup, et il n'y a plus qu'à retoucher.</p>`
             : liste.length === 0
               ? `<p class="vide">${onglet === "avenir" ? "Rien à venir. La prochaine séance se crée avec le bouton en haut." : "Aucune séance passée pour l'instant."}</p>`
-              : `<div class="spine">${liste.map((s) => rangee(s, onglet === "passees")).join("")}</div>`
+              : `<div class="spine">${liste.map((s, i) => rangee(s, onglet === "passees", onglet === "avenir" && i === 0)).join("")}</div>`
         }
 
         ${aFaire(toutes, avenir)}`;
@@ -167,8 +168,13 @@ function etat(s) {
 
 /* ── Une rangée ───────────────────────────────────────────────── */
 
-function rangee(s, passee) {
-  const e = etat(s);
+function rangee(s, passee, prochaine = false) {
+  let e = etat(s);
+  const pret = prochaine ? lignesPrete(s) : [];
+  // « prête » en vert au-dessus d'une liste qui dit le contraire : le
+  // mot suit la liste
+  const manques = pret.filter((l) => !l.ok).length;
+  if (e.mot === "prête" && manques) e = { mot: `presque prête — ${manques} chose${manques > 1 ? "s" : ""} à régler`, ton: "tiede" };
   const total = Store.dureeSeance(s);
   const aujourdhui = !passee && s.date === aujourdhuiIso();
 
@@ -192,10 +198,47 @@ function rangee(s, passee) {
         <h3><a class="couvre-rang" href="#/seance/${s.id}">${esc(s.titre) || "Séance sans titre"}</a></h3>
         <p class="ligne-meta">${meta}</p>
         ${s.objectif && !passee ? `<p class="objectif">${esc(s.objectif)}</p>` : ""}
+        ${pret.length ? `<ul class="prete" aria-label="Est-elle prête ?">${pret.map((l) => `<li class="${l.neutre ? "neutre" : l.ok ? "ok" : "manque"}">${l.html}</li>`).join("")}</ul>` : ""}
         <p class="gestes">${gestes(s, aujourdhui, passee)}</p>
       </div>
       <span class="chevron" aria-hidden="true"></span>
     </article>`;
+}
+
+/* « PRÊTE ? » — pour la prochaine séance seulement. « prête » disait
+   seulement que le déroulé n'était pas vide ; ce qui manque la veille
+   au soir est ailleurs : l'heure qu'on n'a pas notée, le bilan de la
+   semaine passée resté en plan (dont la proposition et les « à revoir »
+   ont besoin), le matériel à sortir du local. Quatre lignes, chacune
+   cochée ou non, et ce qui manque mène là où on le règle. */
+function lignesPrete(s) {
+  if (!s.blocs.length) return [];
+  const lignes = [];
+  const total = Store.dureeSeance(s);
+  const glace = Number(s.duree_glace) || 0;
+  // trop long, ou franchement court (moins des quatre cinquièmes) : la
+  // glace est payée, une demi-séance n'est pas prête
+  lignes.push(
+    glace && (total > glace || total < glace * 0.8)
+      ? { ok: false, html: `Déroulé : ${esc(formaterDuree(total))} pour ${esc(formaterDuree(glace))} de glace` }
+      : { ok: true, html: `Déroulé : ${s.blocs.length} blocs, ${esc(formaterDuree(total))}` },
+  );
+  lignes.push(s.heure ? { ok: true, html: `Heure : ${esc(s.heure.replace(":", " h "))}` } : { ok: false, html: `Heure à noter` });
+  if (s.groupeId) {
+    const derniere = seancesFaites(s.groupeId)
+      .filter((x) => x.id !== s.id)
+      .sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+    if (derniere)
+      lignes.push(
+        derniere.bilan && derniere.bilan.fait
+          ? { ok: true, html: `Bilan du ${esc(formaterJour(derniere.date).toLowerCase())} fait` }
+          : { ok: false, html: `<a href="#/seance/${derniere.id}/bilan">Bilan du ${esc(formaterJour(derniere.date).toLowerCase())} à faire</a>` },
+      );
+  } else lignes.push({ ok: false, html: `Sans groupe : la proposition ne connaît pas son historique` });
+  const exos = s.blocs.map((b) => Store.exercices.get(b.exerciceId)).filter(Boolean);
+  const materiel = cumulMateriel(exos.map((e) => ({ titre: e.nom, materiel: e.materiel })));
+  if (materiel.length) lignes.push({ ok: true, neutre: true, html: `À sortir : ${materiel.map((c) => esc(libelleMateriel(c).toLowerCase())).join(", ")}` });
+  return lignes;
 }
 
 /* Un modèle n'a pas de date qui compte : sa rangée dit ce qu'il

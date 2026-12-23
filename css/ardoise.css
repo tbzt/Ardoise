@@ -898,6 +898,15 @@ label.pastille-case.actif {
 .vignette-moitie {
   aspect-ratio: 310 / 300;
 }
+/* Cadrée sur ce qui est posé : toujours le même format, le schéma le
+   remplit (sauf s'il couvre toute la glace : il s'y centre). */
+.vignette-cadree {
+  aspect-ratio: 8 / 5;
+}
+.vignette-cadree svg {
+  width: 100%;
+  height: 100%;
+}
 .vignette {
   background: #f6fafc;
   border-bottom: 1px solid var(--rule);
@@ -3692,6 +3701,7 @@ button.lien:hover {
 }
 .filtres-groupe select {
   width: auto;
+  max-width: 16rem;
   background: transparent;
   border-color: transparent;
   border-bottom: 1px solid var(--rule);
@@ -3700,6 +3710,114 @@ button.lien:hover {
   min-height: 0;
   color: var(--ink);
   font-weight: 600;
+}
+/* Les filtres de second rang se replient sous un mot — au téléphone,
+   six sélecteurs empilés repoussaient la première vignette sous le
+   pli. Leur nombre, s'il y en a de posés, se lit sur le mot. */
+.filtres-plus {
+  margin: calc(var(--e3) * -1) 0 var(--e3);
+}
+.filtres-plus > summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--e1);
+  min-height: var(--tap-menu);
+  padding: 4px 0;
+  cursor: pointer;
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+  list-style: none;
+}
+.filtres-plus > summary::-webkit-details-marker {
+  display: none;
+}
+.filtres-plus > summary::before {
+  content: "▸";
+  font-size: var(--t-micro);
+  color: var(--ink-faint);
+}
+.filtres-plus[open] > summary::before {
+  content: "▾";
+}
+.filtres-plus > .filtres-groupe {
+  margin: var(--e1) 0 var(--e2);
+  row-gap: var(--e2);
+}
+/* Ce qui filtre, en étiquettes qu'on retire d'un geste, et le compte. */
+/* « Prête ? » sous la prochaine séance : une coche, ou un rond vide
+   pour ce qui manque — des mots, pas un tableau de bord. */
+.prete {
+  list-style: none;
+  margin: var(--e2) 0 var(--e1);
+  padding: 0;
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+}
+/* seul le lien passe au-dessus de la nappe : le reste de la liste
+   ouvre la séance, comme toute la rangée */
+.prete a {
+  position: relative;
+  z-index: 1;
+}
+.prete li {
+  display: flex;
+  gap: var(--e2);
+  align-items: baseline;
+  padding: 1px 0;
+}
+.prete li::before {
+  flex: none;
+  width: 1em;
+  text-align: center;
+  font-weight: 700;
+}
+.prete li.ok::before {
+  content: "✓";
+  color: var(--ok);
+}
+.prete li.manque::before {
+  content: "○";
+  color: var(--warning);
+}
+.prete li.manque {
+  color: var(--ink);
+}
+.prete li.neutre::before {
+  content: "·";
+  color: var(--ink-faint);
+}
+.filtres-actifs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  margin: 0 0 var(--e4);
+}
+.filtres-actifs:empty {
+  display: none;
+}
+.compte-resultats {
+  font-family: var(--chiffres);
+  font-weight: 600;
+  font-size: var(--t-corps);
+  color: var(--ink);
+  margin-right: var(--e2);
+}
+.etiquette-filtre {
+  min-height: 32px;
+  padding: 0 var(--e3);
+  gap: var(--e2);
+  font-size: var(--t-second);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  border-radius: var(--rayon-petit);
+}
+.etiquette-filtre:hover {
+  background: var(--panel);
+}
+.etiquette-filtre span {
+  color: var(--ink-faint);
 }
 
 /* ── La planche-contact ──────────────────────────────────────
@@ -3810,6 +3928,50 @@ button.lien:hover {
   margin-top: var(--e6);
   border-top: 1px solid var(--rule);
   padding-top: var(--e3);
+}
+/* Les collections, sous la ligne de catégorie : des mots qui mènent à
+   la bibliothèque filtrée, et une croix pour retirer. */
+.fiche-collections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e3);
+  margin: calc(var(--e3) * -1) 0 var(--e4);
+  font-size: var(--t-second);
+}
+.fiche-collections .collection {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--rule-controle);
+  border-radius: var(--rayon-petit);
+  padding-left: var(--e2);
+}
+.fiche-collections .collection a {
+  text-decoration: none;
+  color: var(--ink);
+}
+.fiche-collections .collection button {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--ink-faint);
+}
+.fiche-collections .collection button:hover {
+  color: var(--danger);
+}
+.fiche-proches {
+  margin-top: var(--e6);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--e3);
+}
+.fiche-proches h2 {
+  margin-bottom: var(--e3);
+}
+.fiche-proches .planche {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
 .fiche-historique h2 {
   font-size: var(--t-second);

@@ -19,8 +19,8 @@ import { Archive } from "../core/archive.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, FAMILLES, fichesParFamille } from "../data/referentiel.js";
 import { creerEditeur } from "./editeur.js";
-import { choisir } from "./dialogue.js";
-import { exporterFicheAtelier, pastille, mention, blocTechnique } from "./communs.js";
+import { choisir, demander } from "./dialogue.js";
+import { exporterFicheAtelier, pastille, mention, blocTechnique, vignette } from "./communs.js";
 import { svg } from "./patinoire.js";
 import { estFaite, formaterCourt } from "../core/analyse.js";
 import { Navigation } from "../core/navigation.js";
@@ -64,6 +64,7 @@ function lire(sec, ex) {
 
     <h1 class="fiche-titre">${esc(ex.nom) || "<em>Sans nom</em>"}</h1>
     <p class="fiche-meta">${pastille(ex.categorie)} <span>${ex.duree} min</span> <span>${esc(NIVEAUX[ex.niveau] || "")}</span></p>
+    <p class="fiche-collections" data-collections>${collections(ex)}</p>
 
     <div class="fiche-corps">
       <div class="fiche-schema-lecture">
@@ -79,17 +80,101 @@ function lire(sec, ex) {
       </div>
     </div>
 
-    ${historique(ex)}`;
+    ${historique(ex)}
+    ${proches(ex)}`;
 
   sec.addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-act]");
     if (!b) return;
     const menu = b.closest("details.menu");
     if (menu) menu.open = false;
+    if (b.dataset.act === "collection-ajouter") {
+      const deja = new Set(ex.collections || []);
+      const autres = Store.exercices.collections().filter((c) => !deja.has(c));
+      let nom = autres.length
+        ? await choisir({
+            titre: "Ranger dans une collection",
+            texte: "Une collection est une liste à vous — « Mes classiques », « Pour les ados », « Sans palet » — qu'on retrouve en filtre dans la bibliothèque.",
+            options: [...autres.map((c) => ({ id: c, libelle: c })), { id: "__nouvelle_collection__", libelle: "Nouvelle collection…" }],
+          })
+        : "__nouvelle_collection__";
+      if (nom === "__nouvelle_collection__")
+        nom = await demander({ titre: "Nouvelle collection", texte: "Une liste à vous, qu'on retrouve en filtre dans la bibliothèque.", libelle: "Nom de la collection", valider: "Créer et ranger" });
+      if (!nom) return;
+      Store.exercices.ranger(ex.id, nom, true);
+      sec.querySelector("[data-collections]").innerHTML = collections(ex);
+      statut(`Rangé dans « ${nom} ».`);
+      return;
+    }
+    if (b.dataset.act === "collection-retirer") {
+      const nom = b.dataset.collection;
+      Store.exercices.ranger(ex.id, nom, false);
+      sec.querySelector("[data-collections]").innerHTML = collections(ex);
+      statut(`Retiré de « ${nom} ».`, {
+        annuler: () => {
+          Store.exercices.ranger(ex.id, nom, true);
+          sec.querySelector("[data-collections]").innerHTML = collections(ex);
+        },
+      });
+      return;
+    }
     await agir(b.dataset.act, ex, b);
   });
 
   return { detruire() {} };
+}
+
+/* Les collections de l'exercice : chacune mène à la bibliothèque
+   filtrée sur elle, et se retire d'un geste. */
+function collections(ex) {
+  const liste = ex.collections || [];
+  return (
+    liste
+      .map(
+        (c) =>
+          `<span class="collection"><a href="#/exercices?collection=${encodeURIComponent(c)}">${esc(c)}</a><button type="button" data-act="collection-retirer" data-collection="${esc(c)}" aria-label="Retirer de « ${esc(c)} »" title="Retirer de cette collection">×</button></span>`,
+      )
+      .join("") + `<button type="button" class="lien" data-act="collection-ajouter">${liste.length ? "+ collection" : "+ Ranger dans une collection"}</button>`
+  );
+}
+
+/* Exercices proches : ce qu'on cherche juste après avoir lu une fiche
+   qui ne convient pas tout à fait — la même chose, autrement. Ce qui
+   travaille les mêmes techniques compte d'abord, puis la catégorie,
+   puis la forme de travail ; à égalité, la durée la plus voisine. */
+export function exercicesProches(ex, n = 4) {
+  const techniques = new Set(ex.techniques || []);
+  return Store.exercices
+    .tous()
+    .filter((e) => e.id !== ex.id)
+    .map((e) => {
+      const communes = (e.techniques || []).filter((c) => techniques.has(c)).length;
+      const s = communes * 3 + (e.categorie === ex.categorie ? 1 : 0) + (ex.forme && e.forme === ex.forme ? 0.5 : 0);
+      return { e, s, ecart: Math.abs((Number(e.duree) || 0) - (Number(ex.duree) || 0)) };
+    })
+    .filter((x) => x.s >= 1)
+    .sort((a, b) => b.s - a.s || a.ecart - b.ecart || (a.e.nom || "").localeCompare(b.e.nom || "", "fr"))
+    .slice(0, n)
+    .map((x) => x.e);
+}
+
+function proches(ex) {
+  const liste = exercicesProches(ex);
+  if (!liste.length) return "";
+  return `
+    <section class="fiche-proches">
+      <h2>Exercices proches</h2>
+      <div class="planche">${liste
+        .map(
+          (e) => `
+        <a class="planche-vue" href="#/exercice/${e.id}">
+          <div class="vue">${vignette(e.schema, { recadrer: true })}</div>
+          <h3>${esc(e.nom) || "Sans nom"}</h3>
+          <p class="sous">${pastille(e.categorie)}<span class="sep">·</span>${mention(`${e.duree} min`)}</p>
+        </a>`,
+        )
+        .join("")}</div>
+    </section>`;
 }
 
 /* Ce que l'appli savait déjà et ne disait nulle part : dans quelles

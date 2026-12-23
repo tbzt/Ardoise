@@ -20,7 +20,7 @@
 import { CATEGORIES } from "./data/catalogue.js";
 import { exercicesDeBase } from "./data/catalogue.js";
 import { FICHES } from "./data/referentiel.js";
-import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT } from "./widgets/patinoire.js";
+import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT, cadrage } from "./widgets/patinoire.js";
 import { filtrer } from "./widgets/communs.js";
 import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
@@ -236,6 +236,46 @@ function verifierAssainissement() {
   // ce que l'écran Séances fait vraiment, et qui plantait
   const total = [amputee, indexee].reduce((t, s) => t + s.blocs.length, 0);
   dire(total === 2, "« blocs.length » ne lève plus sur une donnée revenue amputée");
+}
+
+/* ── La bibliothèque : filtres, cadrage, collections ──────────── */
+
+function verifierBibliotheque() {
+  groupe("Bibliothèque");
+  const ex = exercicesDeBase();
+
+  // les nouveaux filtres se cumulent, et chacun tient sa promesse
+  const r = filtrer(ex, { q: "", categorie: "", niveau: "debutant", dureeMax: 6, materiel: "sans-plot" });
+  const tient = r.every((e) => ["debutant", "tous"].includes(e.niveau) && Number(e.duree) <= 6 && !/plot|cone|cône/i.test(e.materiel || ""));
+  const sansMat = filtrer(ex, { materiel: "aucun" });
+  dire(
+    tient && r.length > 0 && r.length < ex.length && sansMat.every((e) => !e.materiel || /^aucun/i.test(e.materiel)),
+    "Niveau, durée et matériel filtrent ensemble, et « débutant » garde les « tous niveaux »",
+    `${r.length} sur ${ex.length} débutant · ≤ 6 min · sans plots ; ${sansMat.length} sans matériel`,
+  );
+  const ancien = filtrer(ex, { q: "tir", categorie: "" }).length;
+  const memeAvecVides = filtrer(ex, { q: "tir", categorie: "", niveau: "", dureeMax: "", materiel: "", technique: "", forme: "", collection: "" }).length;
+  dire(ancien === memeAvecVides && ancien > 0, "Un filtre vide ne filtre rien (la colonne de Préparer n'en connaît que deux)", `${ancien} = ${memeAvecVides}`);
+
+  // le cadrage : dans la glace, au format demandé, et seulement s'il gagne
+  const coin = cadrage({ vue: "entiere", objets: [{ t: "joueur", x: 40, y: 40 }, { t: "trait", pts: [{ x: 40, y: 40 }, { x: 120, y: 90 }] }] });
+  const partout = cadrage({ vue: "entiere", objets: [{ t: "joueur", x: 20, y: 20 }, { t: "joueur", x: 580, y: 280 }] });
+  const vide = cadrage({ vue: "entiere", objets: [] });
+  const dansLaGlace = coin && coin.x >= 0 && coin.y >= 0 && coin.x + coin.w <= 600.01 && coin.y + coin.h <= 300.01;
+  dire(
+    dansLaGlace && Math.abs(coin.w / coin.h - 1.6) < 0.01 && coin.x <= 16 && partout === null && vide === null,
+    "La vignette se cadre sur ce qui est posé, sans sortir de la glace",
+    coin ? `coin : ${coin.x},${coin.y} ${coin.w}×${coin.h} ; étalé partout et vide : glace entière` : "pas de cadrage",
+  );
+
+  // une collection vide n'est pas écrite (sinon la synchro réécrit tout)
+  const sans = exerciceSain({ id: "ex_c", nom: "A", collections: [] });
+  const avec = exerciceSain({ id: "ex_c", nom: "A", collections: [" Ados ", "Ados", "", 3] });
+  dire(
+    !("collections" in sans) && JSON.stringify(avec.collections) === '["Ados"]' && !("collections" in exerciceSain({ id: "ex_d", nom: "B" })),
+    "Les collections ne s'écrivent que si elles portent quelque chose",
+    `vide → absent ; [" Ados ","Ados","",3] → ${JSON.stringify(avec.collections)}`,
+  );
 }
 
 /* ── D'où l'on vient ──────────────────────────────────────────
@@ -712,6 +752,7 @@ export async function lancer(conteneur, resume) {
   verifierConflits();
   verifierCadenas();
   verifierNavigation();
+  verifierBibliotheque();
   verifierRecherche();
   await verifierCoque();
   await verifierDistant();

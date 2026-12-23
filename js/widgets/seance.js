@@ -49,6 +49,7 @@ export const Seance = {
           <div class="menu-liste">
             ${se.modele ? "" : `<a href="#/seance/${se.id}/bilan">${se.bilan && se.bilan.fait ? "Modifier le bilan" : "Faire le bilan"}</a>`}
             <button type="button" data-act="dupliquer">Dupliquer</button>
+            ${se.modele ? "" : `<button type="button" data-act="en-modele" title="Une copie sans date ni groupe, rangée sous Séances › Modèles, d'où l'on part ou qu'on insère dans un autre déroulé">Enregistrer comme modèle…</button>`}
             <button type="button" data-act="vers-groupe" title="Copier cette séance dans un groupe, ou la déplacer">Vers un groupe…</button>
             <hr />
             <button type="button" class="danger" data-act="supprimer">Supprimer la séance</button>
@@ -105,6 +106,7 @@ export const Seance = {
             <button type="button" data-act="libre" data-titre="">+ Bloc libre</button>
             <button type="button" data-act="libre" data-titre="Pause eau" data-duree="2">+ Pause eau</button>
             <button type="button" data-act="libre" data-titre="Mot du coach" data-duree="3">+ Mot du coach</button>
+            <button type="button" data-act="inserer-modele" title="Les blocs d'un modèle — un échauffement type, une séquence qu'on refait — au point d'insertion">+ Depuis un modèle…</button>
           </div>
           <label class="notes">Notes <textarea name="notes" rows="4" placeholder="Matériel à sortir, joueurs à surveiller, ce qu'on refera…">${esc(se.notes)}</textarea></label>
         </div>
@@ -514,7 +516,47 @@ export const Seance = {
       else if (b.dataset.act === "fermer-explication") sec.querySelector("[data-explication]").hidden = true;
     });
 
-    sec.querySelector(".ajouts").addEventListener("click", (e) => {
+    sec.querySelector(".ajouts").addEventListener("click", async (e) => {
+      if (e.target.closest("button[data-act='inserer-modele']")) {
+        const modeles = Store.seances
+          .toutes()
+          .filter((s) => s.modele && s.id !== se.id && s.blocs.length)
+          .sort((a, b) => (a.titre || "").localeCompare(b.titre || "", "fr"));
+        const id = await choisir({
+          titre: "Insérer les blocs d'un modèle",
+          texte: insertion === null ? "Ils s'ajoutent à la fin du déroulé." : `Ils s'insèrent en ${insertion + 1}ᵉ position.`,
+          options: modeles.map((m) => ({
+            id: m.id,
+            libelle: m.titre || "Modèle",
+            detail: `${m.blocs.length} bloc${m.blocs.length > 1 ? "s" : ""}, ${formaterDuree(m.blocs.reduce((t, x) => t + (Number(x.duree) || 0), 0))} — ${m.blocs
+              .slice(0, 4)
+              .map((x) => x.titre || "bloc")
+              .join(" · ")}${m.blocs.length > 4 ? "…" : ""}`,
+          })),
+          vide: "Aucun modèle pour l'instant. « Enregistrer comme modèle… », dans le menu ⋯ d'une séance, en crée un.",
+        });
+        const m = id && Store.seances.get(id);
+        if (!m) return;
+        const ou = insertion === null ? se.blocs.length : insertion;
+        const nouveaux = m.blocs.map((x) => {
+          const c = { ...JSON.parse(JSON.stringify(x)), id: nouvelId("bl") };
+          delete c.verrou;
+          return c;
+        });
+        se.blocs.splice(ou, 0, ...nouveaux);
+        if (insertion !== null) insertion = ou + nouveaux.length;
+        peindreBlocs();
+        toucher();
+        statut(`${nouveaux.length} bloc${nouveaux.length > 1 ? "s" : ""} de « ${m.titre} » insérés.`, {
+          annuler: () => {
+            const ids = new Set(nouveaux.map((x) => x.id));
+            se.blocs = se.blocs.filter((x) => !ids.has(x.id));
+            peindreBlocs();
+            toucher();
+          },
+        });
+        return;
+      }
       const b = e.target.closest("button[data-act='libre']");
       if (!b) return;
       const ou = insertion === null ? se.blocs.length : insertion;
@@ -662,7 +704,7 @@ export const Seance = {
               const indice = usage ? mention(libelleUsage(u), u ? "" : "attire") : "";
               return `
               <li draggable="true" data-glisser="${ex.id}">
-                <button type="button" class="bibli-vue" data-apercu="${ex.id}" tabindex="-1" aria-hidden="true">${vignette(ex.schema)}</button>
+                <button type="button" class="bibli-vue" data-apercu="${ex.id}" tabindex="-1" aria-hidden="true">${vignette(ex.schema, { recadrer: true })}</button>
                 <button type="button" class="bibli-titre" data-apercu="${ex.id}" title="Voir l'exercice">
                   <span class="nom">${esc(ex.nom) || "Sans nom"}</span>
                   <span class="meta">${pastille(ex.categorie)}<span class="sep">·</span>${mention(formaterDuree(ex.duree))}${indice ? `<span class="sep">·</span>${indice}` : ""}</span>
@@ -885,6 +927,37 @@ export const Seance = {
         const copie = Store.seances.dupliquer(se.id);
         statut("Séance dupliquée.");
         location.hash = `#/seance/${copie.id}`;
+      } else if (b.dataset.act === "en-modele") {
+        Store.seances.sauver(se);
+        const cadenasses = se.blocs.filter((x) => x.verrou);
+        let blocs = null;
+        if (cadenasses.length && cadenasses.length < se.blocs.length) {
+          const quoi = await choisir({
+            titre: "Enregistrer comme modèle",
+            options: [
+              { id: "tout", libelle: `Toute la séance`, detail: `${se.blocs.length} blocs, ${formaterDuree(se.blocs.reduce((t, x) => t + (Number(x.duree) || 0), 0))}` },
+              {
+                id: "cadenas",
+                libelle: `Seulement les ${cadenasses.length > 1 ? `${cadenasses.length} blocs cadenassés` : "bloc cadenassé"}`,
+                detail: cadenasses.map((x) => x.titre || "Bloc").join(" · "),
+              },
+            ],
+          });
+          if (!quoi) return;
+          if (quoi === "cadenas") blocs = cadenasses;
+        }
+        const titre = await demander({
+          titre: "Enregistrer comme modèle",
+          texte: "Sans date ni groupe : on en part pour une nouvelle séance, ou on insère ses blocs dans un autre déroulé.",
+          libelle: "Nom du modèle",
+          valeur: blocs ? "" : se.titre || "",
+          valider: "Enregistrer",
+        });
+        if (!titre) return;
+        const m = Store.seances.enModele(se.id, { titre, blocs });
+        statut(`Modèle « ${m.titre} » enregistré, sous Séances › Modèles.`, {
+          annuler: () => Store.seances.supprimer(m.id),
+        });
       } else if (b.dataset.act === "supprimer") {
         Store.seances.sauver(se);
         const copie = JSON.parse(JSON.stringify(se));

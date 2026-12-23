@@ -191,6 +191,16 @@ export function exerciceSain(ex) {
   if (!e) return null;
   e.schema = e.schema && typeof e.schema === "object" ? e.schema : { vue: "entiere", objets: [] };
   e.schema.objets = enTableau(e.schema.objets);
+  // Les collections du coach (« Mes classiques », « Pour les ados »).
+  // Le champ n'existe que s'il porte quelque chose : l'ajouter vide à
+  // chaque exercice changerait l'empreinte des 195 et la synchro les
+  // réécrirait tous — et Firebase ne garde de toute façon pas un
+  // tableau vide.
+  if ("collections" in e) {
+    const propres = [...new Set(enTableau(e.collections).filter((c) => typeof c === "string" && c.trim()).map((c) => c.trim()))];
+    if (propres.length) e.collections = propres;
+    else delete e.collections;
+  }
   return e;
 }
 
@@ -277,6 +287,24 @@ export const Store = {
       exercices = exercices.filter((e) => e.id !== id);
       persisterExercices();
     },
+    /* Les noms de collection en usage, dans l'ordre alphabétique. Une
+       collection n'existe que par ses exercices : retirer le dernier la
+       fait disparaître, il n'y a rien d'autre à ranger. */
+    collections() {
+      const noms = new Set();
+      for (const e of exercices) for (const c of e.collections || []) noms.add(c);
+      return [...noms].sort((a, b) => a.localeCompare(b, "fr"));
+    },
+    ranger(id, collection, dedans = true) {
+      const ex = this.get(id);
+      const nom = String(collection || "").trim();
+      if (!ex || !nom) return null;
+      const avant = ex.collections || [];
+      const apres = dedans ? [...new Set([...avant, nom])] : avant.filter((c) => c !== nom);
+      if (apres.length) ex.collections = apres;
+      else delete ex.collections;
+      return this.sauver(ex);
+    },
     /* Ajoute les exercices absents (par id). Avec `mettreAJour`, remplace
        aussi ceux dont la version importée est plus récente — c'est le cas
        d'un exercice exporté seul, retouché ailleurs, puis rapporté. */
@@ -339,6 +367,32 @@ export const Store = {
     /* Une vraie séance à partir d'un modèle : même déroulé, mêmes
        notes, mais datée d'aujourd'hui, sans bilan, et le modèle reste
        intact pour la fois suivante. */
+    /* Un modèle tiré d'une séance : sans date, sans groupe (il n'est à
+       personne en particulier, et reste dans l'espace de son auteur),
+       sans bilan. `blocs` en restreint le contenu — les blocs
+       cadenassés d'un échauffement qu'on refait chaque semaine, par
+       exemple : un modèle de trois blocs est ce qu'ailleurs on
+       appellerait une « séquence », et s'insère dans un déroulé. */
+    enModele(id, { titre, blocs } = {}) {
+      const src = this.get(id);
+      if (!src) return null;
+      const copie = JSON.parse(JSON.stringify(src));
+      copie.id = nouvelId("se");
+      copie.modele = true;
+      copie.titre = titre || src.titre || "Modèle";
+      copie.date = "";
+      copie.heure = "";
+      copie.groupeId = null;
+      copie.groupe = "";
+      copie.bilan = null;
+      copie.blocs = (blocs || copie.blocs).map((b) => {
+        const c = { ...JSON.parse(JSON.stringify(b)), id: nouvelId("bl") };
+        delete c.verrou;
+        return c;
+      });
+      copie.cree = Date.now();
+      return this.sauver(copie);
+    },
     depuisModele(id, base = {}) {
       const src = this.get(id);
       if (!src) return null;

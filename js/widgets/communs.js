@@ -4,7 +4,7 @@ import { esc, statut, telechargerBlob, slug, sansAccents } from "../core/dom.js"
 import { seanceEnPdf, carteDePoche, ficheAtelier } from "./feuillepdf.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
-import { svg } from "./patinoire.js";
+import { svg, cadrage } from "./patinoire.js";
 
 /* LA PASTILLE — le seul élément coloré de l'interface. Elle porte le
    système de couleurs qui sert aussi de trait de marge au déroulé, de
@@ -39,7 +39,13 @@ export function libelleNiveau(n) {
    navigateur de lui réserver sa place sans rendre le schéma : sans
    cela, les cartes hors champ se déplient en arrivant et la page
    s'allonge sous le pouce pendant qu'on descend. */
-export function vignette(schema) {
+export function vignette(schema, { recadrer = false } = {}) {
+  if (recadrer) {
+    // la planche et la colonne de Préparer : un cadre fixe en 8:5, et le
+    // schéma cadré sur ce qui est posé (voir cadrage() dans patinoire.js)
+    const cadre = cadrage(schema, 8 / 5);
+    return `<div class="vignette vignette-cadree${cadre ? " recadree" : ""}">${svg(schema, { classe: "mini", cadre })}</div>`;
+  }
   const vue = schema && schema.vue === "moitie" ? "moitie" : "entiere";
   return `<div class="vignette vignette-${vue}">${svg(schema, { classe: "mini" })}</div>`;
 }
@@ -65,12 +71,33 @@ export function barreFiltres(filtre) {
    il tape sans accent (« echauffement »), et il tape des mots dans
    l'ordre qui lui vient (« tir revers » pour « Réception en revers et
    tir »). Tous les mots doivent être présents, chacun où il veut. */
+/* Le matériel est un texte libre (« 20 palets », « Aucun. », « 4
+   plots »). On le filtre par ce qu'on N'A PAS ce soir — c'est la vraie
+   question au bord de la glace : « je n'ai pas de plots, qu'est-ce que
+   je peux faire ? ». */
+export const MATERIEL = {
+  aucun: { libelle: "Sans matériel", ok: (m) => !m || /^aucun/.test(m) },
+  "sans-palet": { libelle: "Sans palet", ok: (m) => !/palet/.test(m) },
+  "sans-plot": { libelle: "Sans plots", ok: (m) => !/plot|cone|cône/.test(m) },
+  "sans-chasuble": { libelle: "Sans chasubles", ok: (m) => !/chasuble/.test(m) },
+  "sans-cage": { libelle: "Sans cages", ok: (m) => !/cage/.test(m) },
+};
+export const DUREES_MAX = [5, 6, 8, 10];
+
 export function filtrer(exercices, filtre) {
   const mots = sansAccents(filtre.q || "")
     .split(/\s+/)
     .filter(Boolean);
+  const materiel = MATERIEL[filtre.materiel];
   return exercices
     .filter((e) => !filtre.categorie || e.categorie === filtre.categorie)
+    // « débutant » garde les exercices « tous niveaux » : ils le sont aussi
+    .filter((e) => !filtre.niveau || e.niveau === filtre.niveau || e.niveau === "tous")
+    .filter((e) => !filtre.dureeMax || (Number(e.duree) || 0) <= Number(filtre.dureeMax))
+    .filter((e) => !materiel || materiel.ok(sansAccents(e.materiel || "").trim()))
+    .filter((e) => !filtre.technique || (e.techniques || []).includes(filtre.technique))
+    .filter((e) => !filtre.forme || e.forme === filtre.forme)
+    .filter((e) => !filtre.collection || (e.collections || []).includes(filtre.collection))
     .filter((e) => {
       if (!mots.length) return true;
       const meule = sansAccents(

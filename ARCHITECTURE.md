@@ -84,9 +84,14 @@ ligne ; un cache qui s'en mêlerait lui mentirait sur l'état du réseau.
   forme: "" | actif|vagues|groupes3|parcours|duo|relais,   // forme de travail
   materiel, variantes,
   schema: { vue: "entiere" | "moitie", objets: [ ... ] },
+  collections?: ["Mes classiques", …],        // absent quand vide
   cree, modifie                               // horodatages
 }
 ```
+
+`collections` range l'exercice dans les listes du coach, retrouvées en filtre dans la bibliothèque (`#/exercices?collection=…`). Comme `modele` et `verrou`, le champ n'existe que s'il porte quelque chose : `exerciceSain()` retire un tableau vide, et `Store.exercices.ranger(id, nom, dedans)` le supprime quand le dernier nom part. Une collection n'existe que par ses exercices.
+
+Les vignettes de la bibliothèque et de la colonne de Préparer se cadrent sur ce qui est posé (`cadrage()` dans `patinoire.js`, passé à `svg()` en `opts.cadre`) ; la fiche, l'éditeur, l'impression et les PDF gardent la patinoire entière.
 
 ### Objets d'un schéma
 Le repère est la patinoire entière en décimètres : `600 × 300`, origine en haut à gauche. La vue n'est qu'un cadrage (`viewBox`).
@@ -120,7 +125,7 @@ Styles de trait, d'après la légende usuelle des schémas : `patin`, `conduite`
   modele?: true          // absent sur une séance ordinaire
 }
 ```
-`modele: true` fait d'une séance un **modèle** : jamais « faite », jamais « à venir », hors de l'historique de tout groupe (`estFaite`, `seancesDuGroupe`), ni rattachée par `rattacherGroupes()`. On en tire une vraie séance par `Store.seances.depuisModele(id)`. Le champ n'est écrit que là où il vaut vrai : l'ajouter partout changerait l'empreinte de chaque séance et la synchro les réécrirait toutes. Les deux séances types du catalogue le portent ; installées avant lui, elles le reçoivent dans `seanceSaine()` tant qu'elles gardent leur date d'origine et n'ont pas de bilan.
+`modele: true` fait d'une séance un **modèle** : jamais « faite », jamais « à venir », hors de l'historique de tout groupe (`estFaite`, `seancesDuGroupe`), ni rattachée par `rattacherGroupes()`. On en tire une vraie séance par `Store.seances.depuisModele(id)`, et on en crée un depuis une séance par `Store.seances.enModele(id, { titre, blocs })` — sans date ni groupe, éventuellement réduit aux blocs cadenassés : un modèle de trois blocs tient lieu de « séquence », et « + Depuis un modèle… » insère ses blocs dans un déroulé. Le champ n'est écrit que là où il vaut vrai : l'ajouter partout changerait l'empreinte de chaque séance et la synchro les réécrirait toutes. Les deux séances types du catalogue le portent ; installées avant lui, elles le reçoivent dans `seanceSaine()` tant qu'elles gardent leur date d'origine et n'ont pas de bilan.
 
 `verrou: true` marque un bloc **cadenassé** : `proposerDeroule()` le garde tel quel (exercice, durée, consigne), compte ses minutes dans sa catégorie, ne propose pas son exercice une seconde fois, et le remet à son rang dans l'ordre de la séance ; « Proposer » devient alors « Compléter autour des N cadenas ». Comme `modele`, le champ n'existe que là où il vaut vrai — on le supprime en ouvrant le cadenas — et un bloc dupliqué ne l'hérite pas.
 

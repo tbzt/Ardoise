@@ -484,12 +484,76 @@ function defs(uid) {
   );
 }
 
+/* ── Le cadrage d'une vignette ─────────────────────────────────
+
+   Un exercice joué dans un coin, montré en patinoire entière dans une
+   vignette de 230 px, devient trois points et un trait : la glace
+   occupe tout le cadre, l'exercice un dixième. La vignette se cadre
+   donc sur ce qui est posé — avec de la marge, pour garder les lignes
+   de la glace qui disent où l'on est — au format du cadre qui la
+   reçoit. Seule la vignette : la fiche, l'éditeur, l'impression et les
+   PDF gardent la patinoire entière, qui est la référence.
+
+   Renvoie { x, y, w, h } dans le repère de la patinoire, ou null quand
+   recadrer ne gagnerait presque rien (schéma vide, ou étalé partout). */
+const ENCOMBREMENT = { separateur: 32, passeur: 16, cage: 13, joueur: 10, fantome: 10 };
+
+export function cadrage(schema, format = 8 / 5) {
+  const objets = (schema && schema.objets) || [];
+  if (!objets.length) return null;
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  const prendre = (x, y, rx, ry = rx) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    x0 = Math.min(x0, x - rx);
+    y0 = Math.min(y0, y - ry);
+    x1 = Math.max(x1, x + rx);
+    y1 = Math.max(y1, y + ry);
+  };
+  for (const o of objets) {
+    if (o.t === "trait") for (const p of o.pts || []) prendre(p.x, p.y, 6);
+    else if (o.t === "texte") {
+      const lignes = String(o.texte || o.label || "").split("\n");
+      const taille = o.taille === "grand" ? 15 : o.taille === "petit" ? 9 : 11.5;
+      const larg = Math.max(...lignes.map((l) => l.length), 2) * taille * 0.55;
+      prendre(o.x, o.y, 0);
+      prendre(o.x + larg, o.y + lignes.length * taille * 1.2 - taille, 0);
+      prendre(o.x, o.y - taille, 0);
+    } else prendre(o.x, o.y, ENCOMBREMENT[o.t] || 8);
+  }
+  if (!Number.isFinite(x0)) return null;
+  const marge = 24;
+  const bw = x1 - x0 + 2 * marge;
+  const bh = y1 - y0 + 2 * marge;
+  // jamais plus serré que 180 × 112 : en dessous, les joueurs
+  // deviennent énormes et la glace n'est plus reconnaissable
+  let w = Math.max(bw, bh * format, 180);
+  let h = w / format;
+  if (h > 300) {
+    h = 300;
+    w = h * format;
+  }
+  if (w > 600) return null;
+  // le gain doit valoir la peine : moins d'un tiers de surface en moins,
+  // on garde la glace entière
+  if (w * h > 600 * 300 * 0.66) return null;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const x = Math.min(Math.max(0, cx - w / 2), 600 - w);
+  const y = Math.min(Math.max(0, cy - h / 2), 300 - h);
+  const arr = (n) => Math.round(n * 10) / 10;
+  return { x: arr(x), y: arr(y), w: arr(w), h: arr(h) };
+}
+
 /* ── L'assemblage ─────────────────────────────────────────────── */
 
 /* Rend un schéma complet. `opts.classe` habille le <svg>, `opts.uid`
    force l'identifiant des marqueurs (l'éditeur en garde un stable). */
 export function svg(schema, opts = {}) {
-  const vue = VUES[schema?.vue] || VUES.entiere;
+  // `opts.cadre` : un cadrage calculé par cadrage(), pour les vignettes
+  const vue = opts.cadre || VUES[schema?.vue] || VUES.entiere;
   const uid = opts.uid || `p${++compteurSvg}`;
   const objets = (schema?.objets || []).map((o) => objet(o, uid)).join("");
   return (
