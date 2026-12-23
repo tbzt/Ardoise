@@ -2,6 +2,7 @@
 
 Dossier de travail, sans effet sur l'appli : ni importé, ni mis en cache hors ligne.
 
+- [../base-v2](../base-v2/README.md) : **refonte complète**, 143 exercices normalisés, qui remplacera les 262 fiches
 - [candidats.md](candidats.md) : provenance, observé / déduit, notes, décisions
 - [sources.md](sources.md) : documents consultés et droits
 - [quarantaine.md](quarantaine.md) : ce qui reste hors bibliothèque, et les points à arbitrer

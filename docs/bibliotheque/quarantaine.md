@@ -1,5 +1,7 @@
 # Quarantaine documentaire
 
+> **23 décembre 2026.** Le mainteneur a levé les réserves de ce document pour un usage personnel et non commercial. Les idées des documents listés ci-dessous sont donc utilisées dans [la base v2](../base-v2/README.md), toujours avec des textes et des dessins originaux. Cette décision ne vaut pas licence des auteurs : le constat sur les droits reste consigné tel quel, à relire si la base devait être diffusée plus largement. Les accès restreints et les sites excluant les robots restent non consultés.
+
 Ce qui suit n'est **pas** dans la bibliothèque distribuée. Seuls des titres, des adresses et un motif sont consignés ici ; aucun contenu n'est recopié.
 
 ## Contenus aux droits incertains
