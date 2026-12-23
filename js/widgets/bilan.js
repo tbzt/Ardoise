@@ -15,7 +15,13 @@
 
 import { Store, bilanVierge, estPause } from "../core/store.js";
 import { esc, debounce, statut, formaterDate, aujourdhuiIso } from "../core/dom.js";
-import { pastille, mention } from "./communs.js";
+import { pastille, mention, gesteRevoir, mettreAuProgramme } from "./communs.js";
+import { estFaite, seancesDuGroupe, formaterCourt } from "../core/analyse.js";
+
+/* Le mot d'un bloc s'écrit quand il y a quelque chose à dire : il est
+   ouvert s'il porte déjà un mot, ou si le bloc est « à revoir » — le
+   seul cas où l'on veut presque toujours dire pourquoi. */
+const motOuvert = (r) => !!(r && (r.commentaire || r.note === 1));
 
 export const Bilan = {
   afficher(main, id) {
@@ -75,17 +81,18 @@ export const Bilan = {
               ? `
           <li class="bilan-pause"><span>${i + 1}. ${esc(b.titre || "Pause")}</span>${mention(`${b.duree} min`)}</li>`
               : `
-          <li data-bloc="${b.id}">
+          <li data-bloc="${b.id}" class="${de(b.id).fait === false ? "non-fait" : ""}">
             <div class="bilan-titre">
               <label class="bilan-fait"><input type="checkbox" name="fait" ${de(b.id).fait === false ? "" : "checked"}> <strong>${i + 1}. ${esc(b.titre || (ex && ex.nom) || "")}</strong></label>
               ${ex ? pastille(ex.categorie) : ""}
             </div>
-            <div class="bilan-notes" role="group" aria-label="Comment ça s'est passé">
-              <button type="button" data-note="1" class="${de(b.id).note === 1 ? "actif" : ""}">À revoir</button>
-              <button type="button" data-note="2" class="${de(b.id).note === 2 ? "actif" : ""}">Correct</button>
-              <button type="button" data-note="3" class="${de(b.id).note === 3 ? "actif" : ""}">Bien</button>
+            <button type="button" class="bilan-mot-ouvrir" data-act="mot" aria-expanded="${motOuvert(de(b.id))}" ${motOuvert(de(b.id)) ? "hidden" : ""}>+ un mot</button>
+            <div class="bilan-notes" role="group" aria-label="Comment ça s'est passé : ${esc(b.titre || (ex && ex.nom) || "")}">
+              <button type="button" data-note="1" aria-pressed="${de(b.id).note === 1}" class="${de(b.id).note === 1 ? "actif" : ""}">À revoir</button>
+              <button type="button" data-note="2" aria-pressed="${de(b.id).note === 2}" class="${de(b.id).note === 2 ? "actif" : ""}">Correct</button>
+              <button type="button" data-note="3" aria-pressed="${de(b.id).note === 3}" class="${de(b.id).note === 3 ? "actif" : ""}">Bien</button>
             </div>
-            <input name="commentaire" value="${esc(de(b.id).commentaire || "")}" placeholder="Un mot : trop long, à refaire avec palet, X a eu peur…">
+            <input name="commentaire" value="${esc(de(b.id).commentaire || "")}" placeholder="${de(b.id).note === 1 ? "Pourquoi à revoir ? trop long, sans palet, X a eu peur…" : "Un mot : trop long, à refaire avec palet, X a eu peur…"}" aria-label="Un mot sur ce bloc" ${motOuvert(de(b.id)) ? "" : "hidden"}>
           </li>`,
           )
           .join("")}
@@ -99,20 +106,77 @@ export const Bilan = {
         ${se.groupeId ? `<a class="bouton" href="#/groupe/${se.groupeId}">Historique du groupe</a>` : ""}
         <span class="spacer"></span>
         <button type="button" class="primaire" data-act="valider">${se.bilan.fait ? "Mettre à jour le bilan" : "Enregistrer le bilan"}</button>
-      </div>`;
+      </div>
+      <section class="bilan-suite" data-suite aria-live="polite" hidden></section>`;
 
     const etat = sec.querySelector("[data-etat]");
     const sauver = debounce(() => Store.seances.sauver(se), 500);
+
+    /* DE L'OBSERVATION AU GESTE. Le bilan disait « à revoir » et
+       s'arrêtait là : pour en faire quelque chose, il fallait aller sur
+       la page du groupe ou attendre l'accueil. Une fois le bilan
+       enregistré, sa fin propose de remettre chaque « à revoir » à la
+       prochaine séance du groupe, d'un toucher — rien de plus à saisir. */
+    const suite = sec.querySelector("[data-suite]");
+    function prochaineDuGroupe() {
+      if (!se.groupeId) return null;
+      return (
+        seancesDuGroupe(se.groupeId).filter((s) => s.id !== se.id && !estFaite(s) && (s.date || "") >= (se.date || ""))[0] || null
+      );
+    }
+    function peindreSuite() {
+      const revoir = lignes
+        .filter(({ b, pause }) => !pause && se.bilan.blocs[b.id] && se.bilan.blocs[b.id].note === 1 && se.bilan.blocs[b.id].fait !== false)
+        .map(({ b, ex }) => ({ exerciceId: ex ? ex.id : null, titre: b.titre || (ex && ex.nom) || "Bloc", commentaire: se.bilan.blocs[b.id].commentaire || "" }));
+      if (!se.bilan.fait || !se.groupeId || !revoir.length) {
+        suite.hidden = true;
+        suite.innerHTML = "";
+        return;
+      }
+      const prochaine = prochaineDuGroupe();
+      suite.innerHTML = `
+        <h2 class="mini-titre" tabindex="-1">Pour la prochaine séance</h2>
+        <p class="bilan-suite-dit">${
+          prochaine
+            ? `${revoir.length > 1 ? `${revoir.length} blocs étaient` : "Un bloc était"} à revoir. Les remettre au ${esc(formaterCourt(prochaine.date) || "prochain")}${prochaine.titre ? ` — ${esc(prochaine.titre)}` : ""}, devant le retour au calme :`
+            : `Aucune séance à venir avec ${esc(se.groupe || "ce groupe")} : ces blocs vous attendront dans « À revoir » sur <a href="#/groupe/${se.groupeId}">la page du groupe</a>.`
+        }</p>
+        <ul class="revoir">${revoir
+          .map(
+            (r) =>
+              `<li><span class="quoi">${r.exerciceId ? `<a href="#/exercice/${r.exerciceId}">${esc(r.titre)}</a>` : esc(r.titre)}${r.commentaire ? ` <small>— ${esc(r.commentaire)}</small>` : ""}</span>${gesteRevoir(r, prochaine)}</li>`,
+          )
+          .join("")}</ul>`;
+      suite.hidden = false;
+    }
+    peindreSuite();
 
     sec.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.note) {
-        const r = de(b.closest("li[data-bloc]").dataset.bloc);
+        const li = b.closest("li[data-bloc]");
+        const r = de(li.dataset.bloc);
         const n = Number(b.dataset.note);
         r.note = r.note === n ? null : n;
-        b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("actif", Number(x.dataset.note) === r.note));
+        b.parentElement.querySelectorAll("button").forEach((x) => {
+          x.classList.toggle("actif", Number(x.dataset.note) === r.note);
+          x.setAttribute("aria-pressed", String(Number(x.dataset.note) === r.note));
+        });
+        // « à revoir » ouvre le mot, sans y mettre le focus : au
+        // téléphone, le clavier surgirait à chaque bloc qu'on note
+        const champ = li.querySelector("input[name='commentaire']");
+        champ.placeholder = r.note === 1 ? "Pourquoi à revoir ? trop long, sans palet, X a eu peur…" : "Un mot : trop long, à refaire avec palet, X a eu peur…";
+        if (r.note === 1) montrerMot(li, false);
         sauver();
+        peindreSuite();
+      } else if (b.dataset.act === "mot") {
+        montrerMot(b.closest("li[data-bloc]"), true);
+      } else if (b.dataset.act === "reprendre") {
+        mettreAuProgramme(b.dataset.seance, b.dataset.exercice);
+        peindreSuite();
+        // le focus reste dans la liste : au geste suivant, ou au titre
+        (suite.querySelector("[data-act='reprendre']") || suite.querySelector("h2"))?.focus();
       } else if (b.dataset.etoile) {
         const n = Number(b.dataset.etoile);
         se.bilan.note = se.bilan.note === n ? null : n;
@@ -125,13 +189,28 @@ export const Bilan = {
         etat.textContent = `Enregistré le ${formaterDate(se.bilan.date)}`;
         b.textContent = "Mettre à jour le bilan";
         statut("Bilan enregistré : l'historique du groupe est à jour.", { duree: 4000 });
+        peindreSuite();
+        if (!suite.hidden) suite.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
       }
     });
+
+    function montrerMot(li, focus) {
+      const champ = li.querySelector("input[name='commentaire']");
+      const bouton = li.querySelector(".bilan-mot-ouvrir");
+      champ.hidden = false;
+      bouton.hidden = true;
+      bouton.setAttribute("aria-expanded", "true");
+      if (focus) champ.focus();
+    }
 
     sec.addEventListener("input", (e) => {
       const c = e.target;
       if (c.name === "commentaire") de(c.closest("li[data-bloc]").dataset.bloc).commentaire = c.value;
-      else if (c.name === "fait") de(c.closest("li[data-bloc]").dataset.bloc).fait = c.checked;
+      else if (c.name === "fait") {
+        de(c.closest("li[data-bloc]").dataset.bloc).fait = c.checked;
+        c.closest("li[data-bloc]").classList.toggle("non-fait", !c.checked);
+        peindreSuite();
+      }
       else if (c.name === "presents") se.bilan.presents = c.value === "" ? null : Number(c.value);
       else if (c.name === "retenir") se.bilan.retenir = c.value;
       else return;

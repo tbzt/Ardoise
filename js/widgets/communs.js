@@ -243,6 +243,17 @@ export async function exporterFicheAtelier(ex, bouton, opts = {}) {
 /* « À revoir, et dans aucune séance à venir » : le geste qui comble
    ce manque est de le remettre au programme, pas d'aller consulter
    une fiche de groupe. Partagé par l'accueil et la page d'un groupe. */
+/* Un « à revoir » se LISAIT ; il se traite au même endroit : le
+   remettre à la prochaine séance du groupe (devant le retour au calme),
+   ou dire qu'il y est déjà. La page du groupe et la fin du bilan
+   portent le même geste. */
+export function gesteRevoir(r, prochaine) {
+  if (!r.exerciceId || !Store.exercices.get(r.exerciceId) || !prochaine) return "";
+  if ((prochaine.blocs || []).some((b) => b.exerciceId === r.exerciceId))
+    return `<span class="geste">${mention(`au programme du ${formaterCourt(prochaine.date)}`, "bien")}</span>`;
+  return `<span class="geste"><button type="button" class="lien" data-act="reprendre" data-seance="${prochaine.id}" data-exercice="${r.exerciceId}">Le mettre au ${esc(formaterCourt(prochaine.date) || "prochain")}</button></span>`;
+}
+
 export function mettreAuProgramme(seanceId, exerciceId) {
   const se = Store.seances.get(seanceId);
   const ex = Store.exercices.get(exerciceId);

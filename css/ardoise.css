@@ -3193,13 +3193,52 @@ details.groupe-section[open] summary::before {
 }
 /* Une ligne de carnet par bloc, séparée par un filet : douze cartes
    encadrées l'une sous l'autre faisaient un tableau de bord. */
+/* Une ligne par bloc : le titre, le choix à trois crans, et le mot
+   quand il y a quelque chose à dire. Le champ du mot, répété à
+   l'identique sous chacun des dix blocs, doublait la hauteur du bilan
+   et le faisait ressembler à un formulaire à remplir. */
 .bilan-blocs li {
   border-bottom: 1px solid var(--rule);
-  padding: var(--e3) 0;
+  padding: var(--e2) 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: var(--e2) var(--e3);
   align-items: center;
+}
+.bilan-mot-ouvrir {
+  min-height: var(--tap-menu);
+  padding: 0 var(--e1);
+  border: none;
+  background: none;
+  font-size: var(--t-second);
+  color: var(--ink-faint);
+}
+.bilan-mot-ouvrir:hover {
+  color: var(--accent-ink);
+}
+/* chacun sa colonne : le choix à trois crans reste aligné d'une
+   rangée à l'autre, que « + un mot » soit là ou non */
+.bilan-blocs .bilan-titre {
+  grid-column: 1;
+}
+.bilan-blocs .bilan-mot-ouvrir {
+  grid-column: 2;
+}
+.bilan-blocs .bilan-notes {
+  grid-column: 3;
+}
+/* la règle des boutons (display: inline-flex) l'emporterait sur hidden */
+.bilan-mot-ouvrir[hidden] {
+  display: none;
+}
+/* Décoché : pas fait. Le titre s'efface, la note perd son sens. */
+.bilan-blocs li.non-fait .bilan-titre strong {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+.bilan-blocs li.non-fait .bilan-notes,
+.bilan-blocs li.non-fait .bilan-mot-ouvrir {
+  opacity: 0.45;
 }
 .bilan-titre {
   display: flex;
@@ -3246,6 +3285,12 @@ details.groupe-section[open] summary::before {
   background: transparent;
   min-height: var(--tap);
   font-size: var(--t-second);
+}
+/* à la souris, la ligne n'a pas besoin de la hauteur du pouce */
+@media (pointer: fine) {
+  .bilan-notes button {
+    min-height: 34px;
+  }
 }
 .bilan-notes button.actif {
   background: var(--surface);
@@ -3305,6 +3350,16 @@ details.groupe-section[open] summary::before {
   align-items: center;
   flex-wrap: wrap;
 }
+.bilan-suite {
+  margin-top: var(--e5);
+  padding-top: var(--e4);
+  border-top: 2px solid var(--rule);
+}
+.bilan-suite-dit {
+  margin: var(--e1) 0 var(--e2);
+  color: var(--ink-soft);
+  font-size: var(--t-second);
+}
 @media (max-width: 640px) {
   .groupe-champs {
     grid-template-columns: 1fr;
@@ -3313,7 +3368,28 @@ details.groupe-section[open] summary::before {
     grid-template-columns: 90px minmax(0, 1fr) 70px;
   }
   .bilan-blocs li {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "titre titre"
+      "notes mot"
+      "champ champ";
+    gap: var(--e1) var(--e2);
+  }
+  .bilan-blocs .bilan-titre {
+    grid-area: titre;
+    gap: var(--e1) var(--e2);
+  }
+  .bilan-blocs .bilan-notes {
+    grid-area: notes;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bilan-blocs .bilan-mot-ouvrir {
+    grid-area: mot;
+    min-height: var(--tap);
+  }
+  .bilan-blocs input[name="commentaire"] {
+    grid-area: champ;
   }
 }
 

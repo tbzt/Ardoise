@@ -27,7 +27,7 @@ import { Store, cycleVierge, GLACE_PAR_DEFAUT } from "../core/store.js";
 import { proposerDeroule } from "../core/brouillon.js";
 import { esc, debounce, statut, formaterDate, formaterDuree, aujourdhuiIso } from "../core/dom.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
-import { pastille, mention, mettreAuProgramme } from "./communs.js";
+import { pastille, mention, mettreAuProgramme, gesteRevoir } from "./communs.js";
 import { choisir } from "./dialogue.js";
 import { panneauCoachs, badgePartage, nomDuProprietaire } from "./partage.js";
 import { FICHES, FAMILLES, fichesParFamille } from "../data/referentiel.js";
@@ -237,16 +237,6 @@ export const Groupe = {
 };
 
 /* ── Onglet 1 : ce qui vient ──────────────────────────────────── */
-
-/* Un « à revoir » se LISAIT ici ; il se traite maintenant au même
-   endroit : le remettre à la prochaine séance du groupe (devant le
-   retour au calme), ou dire qu'il y est déjà. */
-function gesteRevoir(r, prochaine) {
-  if (!r.exerciceId || !Store.exercices.get(r.exerciceId) || !prochaine) return "";
-  if ((prochaine.blocs || []).some((b) => b.exerciceId === r.exerciceId))
-    return `<span class="geste">${mention(`au programme du ${formaterCourt(prochaine.date)}`, "bien")}</span>`;
-  return `<span class="geste"><button type="button" class="lien" data-act="reprendre" data-seance="${prochaine.id}" data-exercice="${r.exerciceId}">Le mettre au ${esc(formaterCourt(prochaine.date) || "prochain")}</button></span>`;
-}
 
 function ceQuiVient(g, faites, avenir) {
   const revoir = aRevoir(faites, 3);
