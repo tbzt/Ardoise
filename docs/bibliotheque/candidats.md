@@ -1,0 +1,108 @@
+# Candidats examinés
+
+89 exercices examinés jusqu'à la notation : **67 retenus**, **22 écartés**. Les fiches parcourues sans être ouvertes à la notation n'ont pas été comptées.
+
+## Lecture
+
+- **Observé** : la règle ou l'idée relevée dans le document cité.
+- **Déduit** : tout le reste (dosages, distances, effectifs, corrections, variantes, schéma). Écrit pour Ardoise, à partir du public visé : **ces valeurs ne viennent pas de la source** et n'ont pas été éprouvées sur la glace.
+- **Note /100** : évaluation proposée par un modèle de langage à la lecture, sans test de terrain. Ordre : pédagogie 25, situation 20, complémentarité avec Ardoise 20, consignes 15, adaptabilité 10, potentiel graphique 10. Les retenus vont de 81 à 91, les écartés de 52 à 70.
+
+## Retenus
+
+| Fiche | Source | Exercice d'origine | Observé | Déduit | Notes | /100 |
+|---|---|---|---|---|---|---|
+| L'appui derrière la cage<br>`cat_appui_derriere_cage` | [USC](sources.md#usc), [U12](sources.md#u12) | Kane/Gretzky Game | appui protégé derrière la cage, passage obligé avant le tir | durées, rotation, règle de perte | 23·18·18·13·9·9 | **90** |
+| Le joueur libre<br>`cat_joueur_libre` | [U12](sources.md#u12), [USB](sources.md#usb) | 3v3 with Rover ; Rover Transition | joueur en surnombre toujours avec le porteur | limite de rôle, corrections | 21·17·16·13·10·9 | **86** |
+| Toujours deux contre un<br>`cat_toujours_deux_contre_un` | [U12](sources.md#u12), [OMH](sources.md#omh) | Always 2v1 ; 2vs1 Transition Game | terrain coupé en deux, attaquants qui ne reviennent pas | rotation, dosage | 23·18·17·13·9·9 | **89** |
+| Derrière sa cage avant d'attaquer<br>`cat_ressortir_avant_attaquer` | [U12](sources.md#u12), [U14](sources.md#u14) | Breakout Game | contourner sa cage avant d'attaquer | critères d'arrêt, simplification | 23·17·18·13·8·9 | **88** |
+| Trois contre trois avec appuis sur les côtés<br>`cat_appuis_exterieurs` | [OMH](sources.md#omh), [OFS](sources.md#ofs) | 3v3 Outlets ; Trois passes, trois goals | appuis immobiles en périphérie | nombre d'appuis, limite de touches | 21·17·16·13·9·8 | **84** |
+| L'équipe qui grandit<br>`cat_equipe_qui_grandit` | [OMH](sources.md#omh) | Build Up Game | deux échanges avec le banc font entrer un renfort | découpage en deux phases, corrections | 22·18·19·12·8·9 | **88** |
+| Marquer dans les deux cages<br>`cat_deux_cages_au_choix` | [OMH](sources.md#omh) | 3v3 Any Net | on marque dans n'importe quelle cage | une passe après récupération | 22·18·17·13·9·8 | **87** |
+| Cages dos à dos<br>`cat_cages_dos_a_dos` | [OMH](sources.md#omh), [OFS](sources.md#ofs) | Back to Back Nets ; buts retournés | cages adossées au centre | joueur poste, consignes de sécurité | 22·18·18·12·9·9 | **88** |
+| La cage tournée vers le coin<br>`cat_cage_vers_la_bande` | [OMH](sources.md#omh) | 2 on 2 Corner Drill | cage tournée vers la bande, petit espace | ligne de ressortie, vagues | 20·17·17·13·9·8 | **84** |
+| Trois contre deux qui s'inverse au sifflet<br>`cat_surnombre_alterne` | [OMH](sources.md#omh) | Alternating 3v2 | le surnombre change de camp | signal, sortant nommé | 22·18·18·12·8·9 | **87** |
+| Remonter à la pointe avant d'attaquer<br>`cat_jouer_avec_la_pointe` | [U12](sources.md#u12), [USC](sources.md#usc) | 2v2 with Point ; Using the Points | passer par la pointe avant d'attaquer | rôle de masque, phase 2 | 22·17·16·13·8·9 | **85** |
+| Changer de ligne sans se faire prendre<br>`cat_changer_de_ligne` | [USC](sources.md#usc) | Line Change Game | changement de ligne sur passe au banc | critères de sortie | 22·17·20·12·8·8 | **87** |
+| La règle qui change<br>`cat_regle_qui_change` | [USB](sources.md#usb) | Decision Maker | règle annoncée en cours de jeu | liste de règles adaptée | 22·18·19·13·10·7 | **89** |
+| Diriger le porteur vers la bande<br>`cat_diriger_vers_la_bande` | [SCH](sources.md#sch), [HCH](sources.md#hch) | Angling | approche en arc, intérieur fermé | vitesse, contact exclu | 23·17·19·13·9·9 | **90** |
+| Couper la sortie<br>`cat_couper_la_sortie` | [SCH](sources.md#sch) | Open Ice Angling | deux plots, trajectoire de fermeture | repères, contact exclu | 21·16·18·12·8·9 | **84** |
+| Garder la maison<br>`cat_garder_la_maison` | [U12](sources.md#u12) | 1v1 Defend the House | zone à protéger, tir de l'intérieur seulement | le cercle comme repère | 22·18·18·13·9·9 | **89** |
+| Quatre façons de prendre un palet<br>`cat_crosse_sur_palet` | [HCH](sources.md#hch), [STK](sources.md#stk) | Stick checks | familles de gestes de crosse | ordre, dosage, interdits | 22·15·19·14·9·8 | **87** |
+| Un poursuivant dans le dos<br>`cat_poursuite_dans_le_dos` | [CHK](sources.md#chk), [U12](sources.md#u12), [U17](sources.md#u17) | Breakaway with Chaser ; Attack Under Pressure ; Breakaways with Trailer | échappée poursuivie | écart de départ, contact exclu | 21·18·15·13·9·8 | **84** |
+| Couper les lignes, à deux contre trois<br>`cat_couper_les_lignes_de_tir` | [CHK](sources.md#chk) | Cover the Shooting Lanes | défendre une ligne, pas un joueur | deux phases, tirs au sol | 22·17·19·12·8·9 | **87** |
+| Deux contre un depuis le coin<br>`cat_deux_contre_un_coin` | [CHK](sources.md#chk) | 2 vs 1 From the Corner | surnombre depuis le coin | partage passe/tir, rotation | 21·18·16·13·9·8 | **85** |
+| Barrer le milieu en zone neutre<br>`cat_barrer_le_milieu` | [CHK](sources.md#chk) | Steering Drill | orienter vers l'extérieur | porte matérialisée, rôles | 22·16·19·12·8·8 | **85** |
+| Trois attaquants l'un après l'autre<br>`cat_trois_vagues_ecart` | [CHK](sources.md#chk) | 3×1vs1 Defensive Zone | trois duels enchaînés pour un défenseur | repos, consigne d'écart | 22·17·18·13·8·9 | **87** |
+| Le palet partagé<br>`cat_palet_partage` | [U14](sources.md#u14) | 50/50 to 2v1 with Backchecker | palet disputé, puis surnombre et repli | délai du second bleu | 22·18·17·13·8·9 | **87** |
+| Garder le point<br>`cat_garder_le_point` | [HCH](sources.md#hch), [SCH](sources.md#sch) | Own the Dot ; Stick Wrestling | protéger un palet sur un point | appariement par gabarit, durée | 19·16·17·13·10·8 | **83** |
+| Récupérer au fond : regarder, puis choisir<br>`cat_recuperer_et_choisir` | [HDE](sources.md#hde) | Retrievals | regard, récupération, options de sortie | trois signaux de pression | 24·17·20·13·8·9 | **91** |
+| De défenseur à défenseur, puis devant<br>`cat_relance_def_def` | [OMH](sources.md#omh), [HDE](sources.md#hde) | Team Sweden 2 on 0 Stretch ; regroupements | passe entre défenseurs, choix devant | simplification, deux phases | 22·16·19·12·8·9 | **86** |
+| Deux contre deux sans arrêt<br>`cat_deux_contre_deux_continu` | [OMH](sources.md#omh) | 2vs2 Continuous | relance immédiate vers la vague suivante | rotation, consignes | 22·19·18·12·8·8 | **87** |
+| Attaquer, revenir, relancer<br>`cat_attaque_repli_relance` | [USC](sources.md#usc), [U14](sources.md#u14) | Backcheck Game | attaquer puis se replier | découpage, comptage | 23·18·18·12·8·8 | **87** |
+| Traverser l'axe avant de tirer<br>`cat_traverser_l_axe` | [U14](sources.md#u14) | Royal Road 3v2 | passe qui franchit l'axe de la cage | ligne de plots, pointage | 22·17·19·13·8·9 | **88** |
+| Mises au jeu à points<br>`cat_mise_au_jeu_points` | [U14](sources.md#u14) | Face-Off Competition | mises au jeu comptées | barème, placement | 20·16·20·13·8·8 | **85** |
+| Percer au filet<br>`cat_percer_au_filet` | [OMH](sources.md#omh), [CHK](sources.md#chk) | Net Drive Progression ; Wide Drive Race | passer large et couper au poteau | freinage imposé, progression | 22·17·17·13·9·9 | **87** |
+| Le porteur, le filet, le retard<br>`cat_trois_roles_en_attaque` | [U14](sources.md#u14) | 3v2 Middle Lane Drive | porteur, axe, retardataire | étiquettes et repères | 24·17·20·13·8·9 | **91** |
+| Entrer, s'arrêter, servir<br>`cat_ralentir_et_servir` | [OMH](sources.md#omh) | Delay / I-Up | ralentir après l'entrée, servir l'intérieur | vitesse, écart entre joueurs | 22·17·19·13·8·9 | **88** |
+| Traverser le carré<br>`cat_traverser_le_carre` | [U14](sources.md#u14) | Cross-Fire Passing | traverser d'un appui à l'autre, 1 ou 2 points | dimensions, durées | 22·18·16·13·9·9 | **87** |
+| Passe, puis chasse<br>`cat_passe_et_chasse` | [U12](sources.md#u12) | Pass and Chase Tag | on poursuit celui à qui on passe | deux plots, point du chasseur | 20·18·18·13·9·9 | **87** |
+| Dedans, dehors<br>`cat_dedans_dehors` | [OFS](sources.md#ofs) | Attention au trafic | joueurs au bord et joueurs en circulation | appel du prénom, comptage | 20·17·14·14·10·8 | **83** |
+| Reculer, remiser, repartir<br>`cat_reculer_remiser_repartir` | [OMH](sources.md#omh) | Slovak 1 | passes en reculant autour du rond, puis tir | deux phases, vitesse | 21·17·17·11·8·9 | **83** |
+| Partir au bon moment<br>`cat_partir_au_bon_moment` | [U12](sources.md#u12) | Stretch Pass | départ synchronisé sur le passeur | consigne du regard | 22·18·17·13·9·9 | **88** |
+| Donner par la bande en zone neutre<br>`cat_bande_en_zone_neutre` | [OMH](sources.md#omh) | 2 on 0 NZ Bump | remise par la bande en zone neutre | coach passeur, simplification | 21·16·19·12·8·9 | **85** |
+| Toujours un palet de moins<br>`cat_moins_de_palets` | [U12](sources.md#u12) | Ducks on the Pond | moins de palets que de joueurs | retrait progressif, passes en fin | 19·18·14·14·10·7 | **82** |
+| Hors glace : le circuit des mains<br>`cat_circuit_mains_hors_glace` | [HOF](sources.md#hof) | section 4, maniement | manier hors glace en circuit | choix de quatre ateliers, dosage | 20·15·19·13·9·7 | **83** |
+| Hors glace : rabattre la balle<br>`cat_balle_en_l_air_mur` | [HOF](sources.md#hof) | section 4, balle lancée, mur | lancer à la main, rabattre | déviation finale, limite de hauteur | 20·15·19·13·9·8 | **84** |
+| Trois tirs, en s'éloignant<br>`cat_trois_tirs_en_reculant` | [U12](sources.md#u12) | Three Shot Unjam | trois tirs à trois distances | dosage, sens du recul | 21·16·16·13·8·9 | **83** |
+| Tire, puis va masquer<br>`cat_tire_et_va_masquer` | [U17](sources.md#u17), [OMH](sources.md#omh) | Traffic ; All Purpose | tireur devenu écran | deux files, sécurité du tir | 21·17·15·12·8·9 | **82** |
+| Dix palets à deux<br>`cat_dix_palets_a_deux` | [U12](sources.md#u12) | Quick Score | dix palets à la bleue, deux joueurs | règle des vingt secondes | 20·18·16·14·9·8 | **85** |
+| Quatre relais, un tir<br>`cat_quatre_relais_un_tir` | [OMH](sources.md#omh) | NTDP High/Low | passes et remises avec quatre files, puis tir | version à un seul joueur | 21·16·16·12·9·8 | **82** |
+| Autour de sa crosse<br>`cat_autour_de_sa_crosse` | [U12](sources.md#u12) | Edge Control Around Sticks | carres autour d'une crosse posée | sauts, distances | 22·16·15·14·10·8 | **85** |
+| Semer son ombre<br>`cat_semer_son_ombre` | [SCH](sources.md#sch) | Evasive Skating | fuir en reculant, contenir | couloirs, durée, critère | 21·17·17·13·9·8 | **85** |
+| Toujours face au plot<br>`cat_toujours_face_au_plot` | [OMH](sources.md#omh) | Moe Mania | pivoter en regardant le plot | règle unique formulée, rythme | 22·16·17·13·9·9 | **86** |
+| Hors glace : l'échelle au sol<br>`cat_echelle_au_sol` | [HOF](sources.md#hof), [DRY](sources.md#dry) | échelle d'agilité | appuis dans une échelle | choix des passages, demi-tours | 19·15·18·13·9·7 | **81** |
+| Hors glace : les sauts du patineur<br>`cat_sauts_du_patineur` | [HOF](sources.md#hof), [DRY](sources.md#dry) | sauts latéraux ; Lateral Ski Jumps | sauts latéraux | arrêt sur réception, adaptation genoux | 21·14·18·14·9·7 | **83** |
+| Hors glace : le relais des animaux<br>`cat_relais_des_animaux` | [DRY](sources.md#dry) | Crab Walk / Bridge ; Hopping Tug of War | crabe avec pont, duel à cloche-pied | ours et grenouille, relais | 18·16·18·13·10·7 | **82** |
+| Les palets musicaux<br>`cat_palets_musicaux` | [ALT](sources.md#alt) | Musical Pucks | chaises musicales avec des palets | aucune élimination, variations | 18·17·15·14·10·7 | **81** |
+| Le ballon à la main<br>`cat_ballon_a_la_main` | [U12](sources.md#u12), [USC](sources.md#usc) | handball sur glace | jouer à la main, passes avant tir | trois poussées, sans crosse | 20·18·17·13·9·8 | **85** |
+| Le baseball sur glace<br>`cat_baseball_sur_glace` | [USB](sources.md#usb) | Baseball | bases, trois passes, cage vide | éliminations, sécurité du tir | 18·17·18·13·8·8 | **82** |
+| Le curling de palets<br>`cat_curling_de_palets` | — | création originale | rien : aucune source | tout | 17·15·19·14·10·8 | **83** |
+| Le gardien : écrire des lettres<br>`cat_gardien_lettres` | [U17](sources.md#u17) | Letter Drills | déplacements en lettres | dosage, choix de T, V, U | 22·15·17·14·9·8 | **85** |
+| Le gardien : le tour des quatre palets<br>`cat_gardien_quatre_palets` | [KOH](sources.md#koh) | 4 puck skating | tour de quatre palets | dimensions, dosage, main du coach | 21·15·17·13·10·8 | **84** |
+| Le gardien : le palet et l'autre joueur<br>`cat_gardien_deux_menaces` | [U17](sources.md#u17), [KOH](sources.md#koh) | vision derrière la cage ; back door threat | regarder par-dessus l'épaule, menace au second poteau | trois places du tireur : montage propre à Ardoise | 23·17·19·13·8·9 | **89** |
+| Le gardien : la course au poteau<br>`cat_gardien_course_au_poteau` | [U17](sources.md#u17), [KOH](sources.md#koh) | Net Tactics ; Behind Net | le tour de cage | progression annoncé / libre | 21·17·17·13·9·9 | **86** |
+| Le gardien : renvoyer dans la cage d'à côté<br>`cat_gardien_vers_la_cage_vide` | [KOH](sources.md#koh) | 3 Stick Saves Progression | rebond orienté dans une cage vide, trois paliers | dosage, corrections | 23·17·20·13·8·9 | **90** |
+| Le gardien : attraper à travers l'écran<br>`cat_gardien_balles_a_travers` | [KOH](sources.md#koh) | Tennis Ball, Active Hands | balles à travers un écran, sans gants | séries, deux couleurs | 20·16·18·14·10·7 | **85** |
+| Le gardien : le tir contré<br>`cat_gardien_tir_contre` | [KOH](sources.md#koh) | Tight Recoveries off Block | tir sur un obstacle, second palet | critères glisser / se relever | 22·18·19·13·8·9 | **89** |
+| Le gardien : trois palets, un gagnant<br>`cat_gardien_trois_palets` | [KOH](sources.md#koh) | 3 Puck Battle | trois palets, un point par duel | replacement, repos | 20·18·16·14·9·8 | **85** |
+| Le chat des gardiens<br>`cat_gardien_chat` | [KOH](sources.md#koh) | Goalie Tag | chat en trois modes de déplacement | carré, durée, sécurité | 19·17·17·14·10·7 | **84** |
+| Le gardien : quand le palet fait le tour<br>`cat_gardien_palet_qui_circule` | [U17](sources.md#u17) | Proper Flexion | flexion modulée selon le danger | rotation des joueurs, « Tir ! » | 22·16·17·13·8·9 | **85** |
+| Le gardien : arrêter, regarder, relancer<br>`cat_gardien_premiere_relance` | [U17](sources.md#u17) | Playing the Puck | arrêter derrière la cage et choisir | trois séries de pression | 22·17·16·13·8·9 | **85** |
+
+## Écartés
+
+| Exercice | Source | Motif | Précision | Notes | /100 |
+|---|---|---|---|---|---|
+| Miroir hors glace | [HOF](sources.md#hof) | Doublon conceptuel | miroir | 17·14·3·12·9·6 | 61 |
+| Échauffement dynamique 14U | [U14](sources.md#u14) | Doublon conceptuel | echauffement_hors_glace | 17·13·3·13·9·4 | 59 |
+| Étirements et cool-down 14U | [U14](sources.md#u14) | Doublon conceptuel | retour_au_calme, etirements_dos_hanches | 14·12·3·13·9·4 | 55 |
+| Full-ice, jeu à trois zones | [U12](sources.md#u12) | Doublon conceptuel | jeu_trois_zones | 20·17·3·12·8·8 | 68 |
+| 4v2 Tight Areas | [U14](sources.md#u14) | Doublon conceptuel | carre_quatre_contre_deux | 21·17·2·13·9·8 | 70 |
+| Prisonniers de la sphère | [OFS](sources.md#ofs) | Doublon conceptuel | carre_quatre_contre_deux, joueur_libre | 18·16·4·12·9·7 | 66 |
+| Navire et pirates | [OFS](sources.md#ofs) | Doublon conceptuel | demenagement, chasse_au_tresor, police_voleur | 15·16·3·13·9·7 | 63 |
+| Box-out devant la cage | [CHK](sources.md#chk) | Doublon conceptuel | bataille_devant_cage | 20·16·4·12·8·8 | 68 |
+| Diminishing Pucks / Chaos | [OMH](sources.md#omh) | Doublon conceptuel | roi_du_cercle, moins_de_palets | 17·17·4·13·9·7 | 67 |
+| Pass and follow | [U12](sources.md#u12) | Doublon conceptuel | passe_et_suit | 18·15·2·13·9·8 | 65 |
+| Échappée avec poursuivant (gardien) | [U17](sources.md#u17) | Doublon conceptuel | fusionnée dans poursuite_dans_le_dos | 20·17·5·12·8·8 | 70 |
+| Regroup Game | [USC](sources.md#usc) | Doublon conceptuel | variante de ressortir_avant_attaquer | 20·16·6·12·8·8 | 70 |
+| Feintes aux pneus | [U12](sources.md#u12) | Doublon conceptuel | feintes_cone | 17·15·3·13·9·8 | 65 |
+| Relais d'échappées (Breakaway Relay, Build-Up) | [USB](sources.md#usb) | Doublon conceptuel | dix_palets_a_deux, poursuite_dans_le_dos | 17·16·6·13·8·7 | 67 |
+| Dodgeball | [U12](sources.md#u12) | Intérêt pédagogique insuffisant | élimination et attente, lien faible avec le hockey | 11·12·14·12·8·5 | 62 |
+| Partner bumping | [HCH](sources.md#hch) | Sécurité, public ou matériel | contact recherché, public adulte loisir | 14·11·12·11·4·6 | 58 |
+| Bull in the Ring | [HCH](sources.md#hch) | Sécurité, public ou matériel | contact recherché, angle mort | 11·10·12·10·3·6 | 52 |
+| Bump and roll | [HCH](sources.md#hch) | Sécurité, public ou matériel | contact recherché | 14·11·12·11·4·6 | 58 |
+| Open-ice body check | [HCH](sources.md#hch) | Sécurité, public ou matériel | mise en échec en pleine glace | 12·11·12·11·2·6 | 54 |
+| 1c1 avec mise en échec | [HCH](sources.md#hch) | Sécurité, public ou matériel | mise en échec | 15·13·9·11·3·7 | 58 |
+| Plongeon (sweep) à plat ventre | [STK](sources.md#stk) | Sécurité, public ou matériel | risque de blessure pour des débutants | 11·9·13·10·3·6 | 52 |
+| Anneau de ringuette | [U12](sources.md#u12) | Sécurité, public ou matériel | matériel rare en France | 16·14·12·11·3·7 | 63 |

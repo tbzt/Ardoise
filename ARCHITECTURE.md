@@ -55,6 +55,7 @@ Le patron vient de [GNomon](https://github.com/tbzt/GNomon) et de [ShadowHerds](
                    js/core/ids.js           identifiants courts
                    js/core/installation.js  l'appli installée : service worker, invite d'installation
 0. Données         js/data/catalogue.js     catégories, niveaux, exercices et séances fournis
+                   js/data/complements.js   jeux réduits à règle, défense, transitions, gardiens, hors glace ; provenance dans docs/bibliotheque/
                    js/data/referentiel.js   fiches techniques (codes, points clés, corrections), formes de travail
 
 hors couches       sw.js                    le service worker : réseau d'abord, cache en secours

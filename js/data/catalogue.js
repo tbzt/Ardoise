@@ -4,6 +4,8 @@
    a un identifiant fixe : réinstaller le catalogue n'écrase jamais
    ce que le coach a modifié. */
 
+import { exercicesComplementaires } from "./complements.js";
+
 export const CATEGORIES = {
   echauffement: { libelle: "Échauffement", couleur: "#e0a020" },
   patinage: { libelle: "Patinage", couleur: "#2b62c4" },
@@ -5283,6 +5285,8 @@ export function exercicesDeBase() {
     }),
 
   ];
+  // toujours à la fin : la date de chacun vient de son rang
+  liste.push(...exercicesComplementaires({ ex, J, P, K, T, CG, L, objet: (o) => ({ id: id(), ...o }) }));
   return liste.map((e, i) => ({ ...e, cree: t0 + i, modifie: t0 + i }));
 }
 
