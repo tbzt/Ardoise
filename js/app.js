@@ -7,7 +7,7 @@ import { Store } from "./core/store.js";
 import { Theme } from "./core/theme.js";
 import { Archive } from "./core/archive.js";
 import { statut, transition } from "./core/dom.js";
-import { exercicesDeBase, seancesDeBase } from "./data/catalogue.js";
+import { exercicesDeBase, seancesDeBase, nouveautesDuCatalogue } from "./data/catalogue.js";
 import { Exercices } from "./widgets/exercices.js";
 import { Exercice } from "./widgets/exercice.js";
 import { Seances } from "./widgets/seances.js";
@@ -158,6 +158,17 @@ brancherCompte({
 if (!Storage.lire("initialise", false)) {
   installerCatalogue(true);
   Storage.ecrire("initialise", true);
+  Storage.ecrire("catalogue_livre", exercicesDeBase().length);
+} else {
+  // les fiches ajoutées au catalogue depuis la dernière visite
+  const { nouveaux, livre } = nouveautesDuCatalogue(
+    exercicesDeBase(),
+    new Set(Store.exercices.tous().map((e) => e.id)),
+    Storage.lire("catalogue_livre", null),
+  );
+  const n = nouveaux.length ? Store.exercices.installer(nouveaux).ajoutes : 0;
+  Storage.ecrire("catalogue_livre", livre);
+  if (n) statut(`${n} exercice${n > 1 ? "s" : ""} de plus dans la bibliothèque.`, { duree: 5000 });
 }
 // les séances d'avant les groupes portaient un nom en texte libre
 Store.rattacherGroupes();

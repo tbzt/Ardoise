@@ -5294,6 +5294,27 @@ export function exercicesDeBase() {
    ci-dessus. Les identifiants de bloc sont fixes pour la même raison. */
 const bloc = (i, exerciceId, titre, duree, note = "") => ({ id: `cbl_${i}`, exerciceId, titre, duree, note });
 
+/* Ce qu'une installation existante n'a pas encore reçu. Le catalogue ne
+   s'installait qu'au premier lancement : les quatre placements du 19
+   décembre et les 67 compléments n'arrivaient jamais sur un téléphone
+   déjà installé, sauf à trouver « Réinstaller » dans les réglages.
+
+   Le catalogue ne grandit que par la fin (la date de chacun vient de
+   son rang). `livre` est le nombre de fiches déjà livrées : tout ce qui
+   vient après est nouveau, tout ce qui manque avant a été supprimé par
+   le coach — et le reste. Une installation d'avant ce compteur le
+   déduit de la dernière fiche du catalogue qu'elle possède. */
+export function nouveautesDuCatalogue(base, presents, livre = null) {
+  let rang = livre;
+  if (!Number.isInteger(rang)) {
+    rang = 0;
+    base.forEach((e, i) => {
+      if (presents.has(e.id)) rang = i + 1;
+    });
+  }
+  return { nouveaux: base.slice(rang).filter((e) => !presents.has(e.id)), livre: base.length };
+}
+
 export function seancesDeBase() {
   return [seanceType(), seancePremiereGlace()];
 }

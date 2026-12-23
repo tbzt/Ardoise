@@ -18,7 +18,7 @@
    identifiant plutôt que de faire comme si de rien n'était. */
 
 import { CATEGORIES } from "./data/catalogue.js";
-import { exercicesDeBase } from "./data/catalogue.js";
+import { exercicesDeBase, nouveautesDuCatalogue } from "./data/catalogue.js";
 import { FICHES } from "./data/referentiel.js";
 import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT, cadrage, vueContenant } from "./widgets/patinoire.js";
 import { filtrer } from "./widgets/communs.js";
@@ -304,6 +304,21 @@ function verifierBibliotheque() {
         /3 blocs de tirs d'affilée, du 3ᵉ au 6ᵉ/.test(bancal.find((x) => x.type === "suite").texte),
       "La cohérence du déroulé ne dit rien d'un déroulé bien formé ni des séances du catalogue, et une phrase par écart sinon",
       `bien formé : ${juste.length} ; trois patinages : ${patinage.length} ; catalogue : ${references.join(", ")} ; bancal : ${types}`,
+    );
+  }
+
+  // les fiches ajoutées au catalogue arrivent sur une installation
+  // existante, sans ressusciter celles que le coach a supprimées
+  {
+    const base = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id }));
+    const ids = (r) => r.nouveaux.map((e) => e.id).join("");
+    const ancienne = nouveautesDuCatalogue(base, new Set(["a", "c", "d"])); // b supprimée, e et f jamais reçues
+    const suivie = nouveautesDuCatalogue(base, new Set(["a", "c"]), 4); // d supprimée après livraison
+    const ajour = nouveautesDuCatalogue(base, new Set(["a", "b", "c", "d", "e", "f"]), 6);
+    dire(
+      ids(ancienne) === "ef" && ancienne.livre === 6 && ids(suivie) === "ef" && ids(ajour) === "",
+      "Les nouvelles fiches du catalogue arrivent sur une installation existante, pas celles que le coach a supprimées",
+      `sans compteur : ${ids(ancienne)} ; avec compteur : ${ids(suivie)} ; à jour : ${ids(ajour) || "rien"}`,
     );
   }
 

@@ -25,7 +25,7 @@
    Ce fichier ne connaît rien de l'appli : pas d'import, pas de Store.
    Il vit dans son propre contexte, il n'est pas une couche. */
 
-const VERSION = "ardoise-2026-12-23";
+const VERSION = "ardoise-2026-12-24";
 const DELAI = 2500;
 
 /* La coque : ce qu'il faut avoir sous la main pour démarrer une
