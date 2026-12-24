@@ -26,17 +26,16 @@ Après une modification : changer `VERSION` dans `sw.js`, puis lancer `verifier.
 
 ## Ce qui est branché
 
-- **Données.** `source/versv1.mjs` projette chaque fiche dans le modèle de l'appli. L'effectif, le rythme, la sécurité et les critères de passage passent dans le texte du déroulé ; l'espace, le thème et les étapes jouées par une séance ne sont pas livrés comme champs, faute d'écran pour les lire.
+- **Données.** `source/versv1.mjs` projette chaque fiche dans le modèle de l'appli. L'effectif, le rythme, la sécurité et les critères de passage passent dans le texte du déroulé ; l'espace et le thème ne sont pas livrés comme champs, faute d'écran pour les lire.
+- **Étapes jouées par bloc**, dans Préparer, « Proposer », au bord de la glace et à l'impression. L'appli les relit dans le déroulé : garder la forme « 2. Nom (3 min). Consigne. » qu'écrit `versv1.mjs`, une épreuve y veille.
 - **Vue par étape**, dans l'éditeur, la fiche, le bord de glace, l'impression et le PDF ; un sol sans lignes pour le hors-glace.
 - **Migration** des bibliothèques installées : `js/core/livraison.js`, règles dans `ARCHITECTURE.md`.
 - La fiche atelier en PDF passe sur deux pages quand il le faut, et le déroulé se lit au bord de la glace.
 
 ## Ce qui reste
 
-1. **Étape par étape** sur l'écran exercice et au bord de la glace : schéma, consigne, critère de passage, bouton « suivante ».
-2. **Séance.** Un bloc doit pouvoir dire quelles étapes il joue ; aujourd'hui les séances types l'écrivent dans la note (« Étapes 1, 2. »), et l'impression montre toutes les étapes.
-3. **Suivi de groupe.** Retenir la dernière étape réussie par groupe et la proposer ensuite. C'est l'intérêt principal du format.
-4. **Filtres** : effectif, espace, avec ou sans gardien, onze catégories. Le duel et le jeu collectif se rangent aujourd'hui dans « Jeu », le hors-glace dans « Échauffement ».
+1. **Suivi de groupe.** Retenir la dernière étape réussie par groupe et la proposer ensuite. C'est l'intérêt principal du format.
+2. **Filtres** : effectif, espace, avec ou sans gardien, onze catégories. Le duel et le jeu collectif se rangent aujourd'hui dans « Jeu », le hors-glace dans « Échauffement ».
 
 ## Ce qui n'est pas prouvé
 

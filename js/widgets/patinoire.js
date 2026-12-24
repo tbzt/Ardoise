@@ -641,7 +641,10 @@ export function phasesDe(schema) {
   const suite = (Array.isArray(s.suite) ? s.suite : [])
     .filter((p) => p && typeof p === "object")
     .map((p) => ({ nom: typeof p.nom === "string" ? p.nom : "", objets: Array.isArray(p.objets) ? p.objets : [], ...(p.vue ? { vue: p.vue } : {}) }));
-  return [premiere, ...suite];
+  const phases = [premiere, ...suite];
+  // un schéma réduit aux étapes jouées (core/etapes.js) garde leurs numéros
+  if (s.numeros) phases.forEach((p, i) => (p.n = s.numeros[i]));
+  return phases;
 }
 
 export function avecPhases(schema, phases) {
@@ -666,7 +669,8 @@ export function schemaDePhase(schema, i) {
 }
 
 export function libellePhase(p, i) {
-  return p.nom ? `${i + 1} · ${p.nom}` : `Phase ${i + 1}`;
+  const n = p.n || i + 1;
+  return p.nom ? `${n} · ${p.nom}` : `Phase ${n}`;
 }
 
 export function viewBox(vue) {

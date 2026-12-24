@@ -12,6 +12,7 @@
 import { Store, blocDepuisExercice, blocLibre, estPause } from "./store.js";
 import { CATEGORIES } from "../data/catalogue.js";
 import { fiche } from "../data/referentiel.js";
+import { etapesDe, libelleEtapes } from "./etapes.js";
 import { CIBLE, seancesFaites, repartition, usageExercices, formaterCourt, cycleCourant } from "./analyse.js";
 
 const ORDRE = ["echauffement", "patinage", "maniement", "passe", "tir", "jeu", "retour"];
@@ -86,6 +87,30 @@ function score(ex, u, groupe, nbFaites) {
   return { s, raisons };
 }
 
+/* Ce qu'on prend d'un exercice pour un temps donné. Celui qui s'apprend
+   en étapes se joue par le début, une ou deux à la fois : « Lever le
+   palet » dure 18 minutes en quatre étapes, et lui en donner quatre pour
+   le tout ne voulait rien dire. */
+function part(ex, temps) {
+  const etapes = etapesDe(ex);
+  if (!etapes.length) return { minutes: Number(ex.duree) || 5, etapes: null };
+  const deux = etapes[0].minutes + etapes[1].minutes;
+  return deux <= temps ? { minutes: deux, etapes: [1, 2] } : { minutes: etapes[0].minutes, etapes: [1] };
+}
+
+/* L'ajustement au temps de glace a rogné ou allongé des blocs : on
+   retire l'étape qui n'a plus la moitié de son temps, on ajoute celle
+   dont le temps est presque là. */
+function accorderEtapes(b, ex) {
+  if (!b.etapes) return;
+  const etapes = etapesDe(ex);
+  let n = b.etapes.length;
+  const jusque = (k) => etapes.slice(0, k).reduce((t, e) => t + e.minutes, 0);
+  while (n > 1 && b.duree < jusque(n) - etapes[n - 1].minutes / 2) n--;
+  while (n < etapes.length && b.duree >= jusque(n) + etapes[n].minutes * 0.75) n++;
+  b.etapes = etapes.slice(0, n).map((e) => e.n);
+}
+
 /* Le brouillon : blocs, objectif suggéré, et une explication par bloc. */
 export function proposerDeroule(se) {
   const groupe = se.groupeId ? Store.groupes.get(se.groupeId) : null;
@@ -151,15 +176,17 @@ export function proposerDeroule(se) {
       // le meilleur qui tient dans le temps restant (avec une tolérance
       // pour le premier bloc de la catégorie), sinon le meilleur tout court
       const tolerance = n === 0 ? 3 : 1;
-      let i = candidats.findIndex((c) => (c.e.duree || 5) <= restant + tolerance);
+      let i = candidats.findIndex((c) => part(c.e, restant + tolerance).minutes <= restant + tolerance);
       if (i < 0) i = 0;
       // un exercice franchement déconseillé (niveau, fait la dernière fois)
       // ne sert pas à boucher un trou : on laisse le temps à l'ajustement
       if (n > 0 && candidats[i].s < -1.5) break;
       const [c] = candidats.splice(i, 1);
-      const duree = Math.max(3, Math.min(c.e.duree || 5, Math.round(restant + tolerance)));
+      const prise = part(c.e, restant + tolerance);
+      const duree = Math.max(3, Math.min(prise.minutes, Math.round(restant + tolerance)));
       const b = blocDepuisExercice(c.e);
       b.duree = duree;
+      if (prise.etapes) b.etapes = prise.etapes;
       blocs.push(b);
       pris.add(c.e.id);
       explications.push({ titre: c.e.nom, categorie: cat, raisons: c.raisons.length ? c.raisons : ["complète la catégorie"] });
@@ -234,6 +261,16 @@ export function proposerDeroule(se) {
     const sous = ORDRE.filter((cat) => parCat(cat).length).sort((a, b) => sur(a) - sur(b));
     const cible = sous.length ? parCat(sous[0])[0] : null;
     if (cible) cible.duree += D - total;
+  }
+
+  // les durées sont fixées : chaque bloc dit ce qu'il joue vraiment
+  for (const b of blocs) {
+    const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
+    if (!ex || !b.etapes) continue;
+    accorderEtapes(b, ex);
+    const x = explications.find((e) => e.titre === b.titre);
+    if (b.etapes.length === etapesDe(ex).length) delete b.etapes;
+    else if (x) x.raisons = [libelleEtapes(ex, b.etapes), ...x.raisons];
   }
 
   // les cadenas reprennent leur place : chaque bloc se range au rang de

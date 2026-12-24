@@ -49,6 +49,7 @@ Le patron vient de [GNomon](https://github.com/tbzt/GNomon) et de [ShadowHerds](
                    js/core/synchro.js       le local d'abord : miroir, file d'attente, conflits, groupes confiés
                    js/core/distant.js       le SEUL module qui parle au réseau : comptes, jetons, base, invitations
                    js/core/storage.js       la seule porte vers localStorage
+                   js/core/etapes.js        les étapes d'un exercice, lues dans sa description, et celles que joue un bloc
                    js/core/livraison.js     accorde la bibliothèque au catalogue : nouveautés, corrections, fiches remplacées
                    js/core/empreinte.js     le contenu d'une fiche en quelques caractères : a-t-elle été retouchée ?
                    js/core/archive.js       export / import JSON
@@ -139,7 +140,7 @@ Styles de trait, d'après la légende usuelle des schémas : `patin`, `conduite`
 {
   id, titre, date: "AAAA-MM-JJ", heure: "HH:MM", groupe, groupeId, lieu,
   duree_glace, objectif, notes,
-  blocs: [ { id, exerciceId | null, titre, duree, note, verrou?: true } ],
+  blocs: [ { id, exerciceId | null, titre, duree, note, etapes?: [1, 2], verrou?: true } ],
   bilan: null | { fait, date, presents, note (1-5), retenir,
                   blocs: { [blocId]: { fait, note (1-3), commentaire } } },
   cree, modifie,
@@ -147,6 +148,8 @@ Styles de trait, d'après la légende usuelle des schémas : `patin`, `conduite`
 }
 ```
 `modele: true` fait d'une séance un **modèle** : jamais « faite », jamais « à venir », hors de l'historique de tout groupe (`estFaite`, `seancesDuGroupe`), ni rattachée par `rattacherGroupes()`. On en tire une vraie séance par `Store.seances.depuisModele(id)`, et on en crée un depuis une séance par `Store.seances.enModele(id, { titre, blocs })` — sans date ni groupe, éventuellement réduit aux blocs cadenassés : un modèle de trois blocs tient lieu de « séquence », et « + Depuis un modèle… » insère ses blocs dans un déroulé. Le champ n'est écrit que là où il vaut vrai : l'ajouter partout changerait l'empreinte de chaque séance et la synchro les réécrirait toutes. Les deux séances types du catalogue le portent ; installées avant lui, elles le reçoivent dans `seanceSaine()` tant qu'elles gardent leur date d'origine et n'ont pas de bilan.
+
+`etapes` dit ce qu'un bloc joue d'un exercice en plusieurs étapes (numéros à partir de 1) ; absent, le bloc joue tout. Les étapes ne sont pas un champ de l'exercice : `core/etapes.js` les **lit dans la description**, comme `materiel.js` lit le matériel — « `2. Dissocier (3 min). Consigne.` », puis, à la ligne, « `On passe à la suite quand : …` ». Le texte que le coach retouche reste donc la seule vérité, et ses propres exercices gagnent des étapes en s'écrivant ainsi. Des phases dessinées sans ces lignes ne sont pas des étapes. Pour montrer un bloc, partir de `exerciceDuBloc(b).joue` : le même exercice, réduit au texte, aux dessins et à la durée des étapes jouées. Un bloc qui nomme une fiche de l'ancien catalogue joue l'étape qu'elle est devenue.
 
 `verrou: true` marque un bloc **cadenassé** : `proposerDeroule()` le garde tel quel (exercice, durée, consigne), compte ses minutes dans sa catégorie, ne propose pas son exercice une seconde fois, et le remet à son rang dans l'ordre de la séance ; « Proposer » devient alors « Compléter autour des N cadenas ». Comme `modele`, le champ n'existe que là où il vaut vrai — on le supprime en ouvrant le cadenas — et un bloc dupliqué ne l'hérite pas.
 
@@ -191,6 +194,8 @@ quantité mettait « 1 sifflet » avant « chasubles ».
 
 ### Brouillon
 `js/core/brouillon.js` compose un déroulé en trois temps : (1) les minutes visées par catégorie — `CIBLE` corrigée par l'écart des quatre dernières séances, correction amortie tant que l'historique est court, patinage jamais sous 22 % ; (2) dans chaque catégorie, les exercices classés par un score lisible (jamais fait +3, fait la dernière fois −3, « à revoir » au dernier bilan +3, niveau inadapté −4, un peu de hasard) et pris tant que le temps reste ; (3) un ajustement au temps de glace qui donne le reste à la catégorie la plus en dessous de son objectif et rogne celles qui dépassent le plus. Chaque bloc ressort avec ses raisons, affichées au coach.
+
+Un exercice en étapes se joue par le début, une ou deux à la fois selon le temps disponible (`part()`), et l'ajustement final retire ou ajoute une étape quand la durée a bougé. Le brouillon repart toujours de l'étape 1 : il ne sait pas encore où en est le groupe.
 
 ### Référentiel
 `js/data/referentiel.js` décrit les fiches techniques de patinage et de maniement : code, nom, points clés, corrections, et un drapeau `socle` pour celles par lesquelles on commence avec des débutants. Il est purement descriptif : les exercices s'y rattachent par code, et tout ce qui en découle (affichage, couverture par groupe, bonus dans le brouillon) se calcule.

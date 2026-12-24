@@ -1761,7 +1761,7 @@ svg.patinoire .lasso {
    la durée ne bouge pas quand elles viennent. Au doigt, où il n'y a
    pas de survol, elles restent. */
 @media (hover: hover) {
-  .blocs .duree button:not(.duree-touche) {
+  .blocs .duree button:not(.duree-touche):not(.etapes-touche) {
     opacity: 0;
     transition: opacity var(--dur-court) var(--sortie);
   }
@@ -1773,6 +1773,75 @@ svg.patinoire .lasso {
 .blocs .duree .duree-touche,
 .blocs .reglette {
   display: none;
+}
+/* Les étapes que joue le bloc, à côté du temps qu'elles prennent. Du
+   texte, pas une étiquette : c'est une valeur qu'on règle. */
+.blocs .duree .etapes-touche {
+  opacity: 1;
+  min-height: 28px;
+  padding: 0 var(--e2);
+  border: none;
+  background: none;
+  font-size: var(--t-mention);
+  font-weight: 400;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-decoration: underline dotted var(--rule-controle);
+  text-underline-offset: 4px;
+}
+.blocs .duree .etapes-touche:hover,
+.blocs .duree .etapes-touche[aria-expanded="true"] {
+  color: var(--accent-ink);
+  text-decoration-color: currentColor;
+}
+.blocs .etapier {
+  margin: 0 0 var(--e3) var(--e3);
+  padding: var(--e3);
+  background: var(--surface);
+  border-left: 3px solid var(--c, var(--rule));
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
+.etapier fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.etapier legend {
+  padding: 0 0 var(--e2);
+  font-size: var(--t-second);
+  color: var(--ink-soft);
+}
+.etapier label {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 0 var(--e2);
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--e1) 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.etapier input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
+.etapier .etape-passage {
+  grid-column: 2;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.etapier-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2);
+  margin: var(--e2) 0 0;
+  font-size: var(--t-second);
+}
+.etapier-pied .fermer {
+  margin-left: auto;
 }
 .blocs .duree input {
   /* Les flèches d'un champ nombre sont du bruit dans un document, et
@@ -2214,8 +2283,12 @@ svg.patinoire .lasso {
   .blocs .bloc-menu {
     grid-area: menu;
   }
-  .blocs .duree > :not(.duree-touche) {
+  .blocs .duree > :not(.duree-touche):not(.etapes-touche) {
     display: none;
+  }
+  .blocs .duree .etapes-touche {
+    order: 1;
+    min-height: 32px;
   }
   .blocs .duree .duree-touche {
     display: inline-flex;
@@ -5241,6 +5314,23 @@ body[data-ecran="glace"] main {
   border-left: 3px solid var(--accent);
   padding-left: var(--e3);
   font-style: italic;
+}
+.glace-etape {
+  margin: var(--e3) 0;
+}
+.glace-etape p {
+  margin: 0 0 var(--e2);
+}
+.glace-etape .glace-passage {
+  padding-left: var(--e3);
+  border-left: 3px solid var(--rule-controle);
+}
+.glace-passage small {
+  display: block;
+  color: var(--ink-soft);
+}
+.glace-etape .lien {
+  min-height: var(--tap);
 }
 .glace-corr summary {
   cursor: pointer;

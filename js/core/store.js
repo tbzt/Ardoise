@@ -156,7 +156,17 @@ const NOTE_MACHINE = "Brouillon proposé d'après l'historique du groupe. « Aut
 export function seanceSaine(se) {
   const s = saine(se, seanceVierge, ["blocs"]);
   if (!s) return null;
-  s.blocs = s.blocs.map((b) => ({ ...b, id: b.id || nouvelId("bl") }));
+  s.blocs = s.blocs.map((b) => {
+    const c = { ...b, id: b.id || nouvelId("bl") };
+    // les étapes jouées (voir core/etapes.js) : le champ n'existe que
+    // s'il porte quelque chose
+    if ("etapes" in c) {
+      const ns = [...new Set(enTableau(c.etapes).map(Number).filter((n) => Number.isInteger(n) && n > 0))].sort((x, y) => x - y);
+      if (ns.length) c.etapes = ns;
+      else delete c.etapes;
+    }
+    return c;
+  });
   s.bilan = se && se.bilan ? se.bilan : null;
   // Les deux séances types du catalogue sont des MODÈLES. Datées de
   // septembre, elles passaient pour des séances faites et réclamaient
@@ -221,8 +231,25 @@ export function exerciceSain(ex) {
   return e;
 }
 
+/* Le 24 décembre 2026, les séances types ont dit leurs étapes dans la
+   consigne (« Étapes 1, 2. »), faute de champ. On les y reprend, à
+   l'entrée seulement : à l'enregistrement, ce serait sous les doigts du
+   coach qui tape. */
+const ETAPES_EN_NOTE = /^Étapes? (\d+(?:, \d+)*)\.(?: |$)/;
+
+function etapesHorsNote(se) {
+  for (const b of se.blocs) {
+    const m = b.exerciceId && !b.etapes && ETAPES_EN_NOTE.exec(b.note || "");
+    if (!m) continue;
+    b.etapes = m[1].split(", ").map(Number);
+    b.note = b.note.slice(m[0].length);
+    reparations++;
+  }
+  return se;
+}
+
 function sainesSeances(l) {
-  return enTableau(l).map(seanceSaine).filter(Boolean);
+  return enTableau(l).map(seanceSaine).filter(Boolean).map(etapesHorsNote);
 }
 function sainsGroupes(l) {
   return enTableau(l).map(groupeSain).filter(Boolean);

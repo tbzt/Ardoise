@@ -25,7 +25,7 @@
    Ce fichier ne connaît rien de l'appli : pas d'import, pas de Store.
    Il vit dans son propre contexte, il n'est pas une couche. */
 
-const VERSION = "ardoise-2026-12-24c";
+const VERSION = "ardoise-2026-12-24d";
 const DELAI = 2500;
 
 /* La coque : ce qu'il faut avoir sous la main pour démarrer une
@@ -54,6 +54,7 @@ const COQUE = [
   "./js/core/brouillon.js",
   "./js/core/distant.js",
   "./js/core/dom.js",
+  "./js/core/etapes.js",
   "./js/core/feuille.js",
   "./js/core/ids.js",
   "./js/core/installation.js",

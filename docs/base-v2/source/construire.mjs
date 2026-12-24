@@ -117,7 +117,7 @@ if (process.argv.includes("--controle") === false) {
   const liste = (l) => `[\n${l.map((x) => JSON.stringify(x)).join(",\n")},\n]`;
   const PRODUIT = "PRODUIT par docs/base-v2/source/construire.mjs : ne pas modifier à la main.";
   const modeles = seances.map((x) => ({ id: x.id, modele: true, titre: x.titre, date: "", heure: "", groupe: "", lieu: "", duree_glace: x.duree, objectif: x.objectif, notes: x.notes, cree: DATE, modifie: DATE,
-    blocs: x.blocs.map((b, i) => { const f = base.find((e) => e.id === b.exerciceId); return { id: `${x.id}_${i + 1}`, exerciceId: f ? f.id : null, titre: f ? f.nom : b.note, duree: b.duree, note: f ? [f.type === "evolutif" && `Étape${b.etapes.length > 1 ? "s" : ""} ${b.etapes.join(", ")}.`, b.note].filter(Boolean).join(" ") : "" }; }) }));
+    blocs: x.blocs.map((b, i) => { const f = base.find((e) => e.id === b.exerciceId); return { id: `${x.id}_${i + 1}`, exerciceId: f ? f.id : null, titre: f ? f.nom : b.note, duree: b.duree, note: f ? b.note : "", ...(f?.type === "evolutif" ? { etapes: b.etapes } : {}) }; }) }));
   fs.writeFileSync(new URL("base2.js", JS), `/* Les exercices et les séances types fournis avec l'appli.\n   ${PRODUIT} */\n\nexport const EXERCICES = ${liste(base.map((f) => versV1(f, DATE)))};\n\nexport const SEANCES = ${liste(modeles)};\n`);
   /* Dans l'ordre du premier catalogue : core/livraison.js y lit ce qu'une installation avait reçu. */
   const etapeDe = (id) => { const e = base.find((f) => f.id === sort[id].vers)?.etapes.find((t) => t.schema.repris_de === id); return e ? e.n : 0; };

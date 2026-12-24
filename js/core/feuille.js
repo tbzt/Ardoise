@@ -19,6 +19,7 @@ import { Store } from "./store.js";
 import { formaterDate, formaterDuree, heureA } from "./dom.js";
 import { CATEGORIES } from "../data/catalogue.js";
 import { fiche } from "../data/referentiel.js";
+import { exerciceDuBloc, libelleEtapes } from "./etapes.js";
 
 /* Le document, prêt à poser. Les champs vides ne sont pas là : un
    moteur de rendu n'a jamais à tester l'absence, il parcourt ce qu'on
@@ -29,7 +30,9 @@ export function feuille(se) {
 
   let t = 0;
   const blocs = (se.blocs || []).map((b, i) => {
-    const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
+    // l'exercice tel que la séance le joue : ses étapes choisies, pas les autres
+    const { ex: entier, etapes, joue: ex } = exerciceDuBloc(b);
+    const dites = libelleEtapes(entier, etapes);
     const debut = t;
     t += Number(b.duree) || 0;
     const cat = ex ? CATEGORIES[ex.categorie] : null;
@@ -39,6 +42,7 @@ export function feuille(se) {
       duree: Number(b.duree) || 0,
       titre: b.titre || (ex && ex.nom) || "",
       note: b.note || "",
+      etapes: dites,
       categorie: cat ? { cle: ex.categorie, libelle: cat.libelle, couleur: cat.couleur } : null,
       exercice: ex,
     };
@@ -51,7 +55,14 @@ export function feuille(se) {
 
     plan: {
       colonnes: ["Heure", "Durée", "Bloc", "Note"],
-      lignes: blocs.map(({ numero, heure, duree, titre, note, categorie }) => ({ numero, heure, duree, titre, note, categorie })),
+      lignes: blocs.map(({ numero, heure, duree, titre, note, etapes, categorie }) => ({
+        numero,
+        heure,
+        duree,
+        titre,
+        note: [etapes && etapes[0].toUpperCase() + etapes.slice(1), note].filter(Boolean).join(" — "),
+        categorie,
+      })),
       total: {
         minutes: total,
         depasse: glace > 0 && total > glace,
@@ -68,7 +79,7 @@ export function feuille(se) {
   };
 }
 
-function ficheDeBloc({ heure, duree, titre, note, categorie, exercice: ex }) {
+function ficheDeBloc({ heure, duree, titre, note, etapes, categorie, exercice: ex }) {
   const parties = [];
   const ajouter = (etiquette, valeur) => {
     if (valeur && (!Array.isArray(valeur) || valeur.length)) parties.push({ etiquette, valeur });
@@ -89,7 +100,7 @@ function ficheDeBloc({ heure, duree, titre, note, categorie, exercice: ex }) {
     titre,
     /* La ligne qui situe la fiche dans la séance. Elle se compose ici
        une fois, et les deux moteurs la posent telle quelle. */
-    situation: [heure, `${duree} min`, categorie ? categorie.libelle : ""].filter(Boolean).join("  ·  "),
+    situation: [heure, `${duree} min`, categorie ? categorie.libelle : "", etapes].filter(Boolean).join("  ·  "),
     categorie,
     schema: ex.schema,
     objectif: ex.objectif || "",

@@ -16,6 +16,7 @@ import { Store } from "../core/store.js";
 import { nouveauDocument, couperLignes, largeurTexte } from "../core/pdf.js";
 import { formaterDate, formaterDuree, heureA } from "../core/dom.js";
 import { feuille } from "../core/feuille.js";
+import { etapesDe, exerciceDuBloc } from "../core/etapes.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
@@ -31,7 +32,8 @@ const MARGE = 42;
 const HAUT = 46;
 const BAS = A4.hauteur - 44;
 const LARGEUR_UTILE = A4.largeur - 2 * MARGE;
-const LARGEUR_IMAGE = 172;
+// à 160, deux exercices de deux étapes tiennent sur une page ; à 172, non
+const LARGEUR_IMAGE = 160;
 const ECART = 14;
 
 function hex(c) {
@@ -308,10 +310,12 @@ export async function carteDePoche(se) {
   const total = Store.dureeSeance(se);
   let t = 0;
   const lignes = se.blocs.map((b) => {
-    const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
+    const { ex, etapes } = exerciceDuBloc(b);
     const debut = t;
     t += Number(b.duree) || 0;
-    return { b, ex, debut };
+    // au banc, le nom de l'étape dit plus que son numéro
+    const jouees = etapes ? etapesDe(ex).filter((e) => etapes.includes(e.n)).map((e) => `${e.n} ${e.nom}`).join(", ") : "";
+    return { b, ex, debut, note: [jouees, b.note].filter(Boolean).join(" — ") };
   });
   const materiel = materielDe(se);
 
@@ -375,12 +379,12 @@ function composerCarte(se, lignes, materiel, total, { points, k }) {
   const xHeure = M;
   const xTexte = M + 62;
   const largeurTexte = L - 62;
-  lignes.forEach(({ b, ex, debut }, i) => {
+  lignes.forEach(({ b, ex, debut, note }, i) => {
     const titre = `${i + 1}. ${b.titre || (ex && ex.nom) || ""}`;
     const lTitre = couperLignes(titre, "gras", T(13), largeurTexte);
     const cles = ex && ex.points_cles ? ex.points_cles.slice(0, points) : [];
     const lCles = cles.map((c) => couperLignes(c, "normal", T(10.5), largeurTexte - 12));
-    const lNote = b.note ? couperLignes(b.note, "gras", T(10.5), largeurTexte - 12) : [];
+    const lNote = note ? couperLignes(note, "gras", T(10.5), largeurTexte - 12) : [];
     const libre = !ex;
     const hauteur = libre
       ? T(13) * 1.2 + 10

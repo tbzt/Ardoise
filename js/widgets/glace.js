@@ -29,6 +29,7 @@ import { pastille, blocTechnique } from "./communs.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
 import { svg, phasesDe, schemaDePhase, libellePhase, cadrage, vueContenant, reunion } from "./patinoire.js";
 import { CATEGORIES } from "../data/catalogue.js";
+import { etapesDe, exerciceDuBloc, libelleEtapes } from "../core/etapes.js";
 
 /* Le cadre d'un schéma au bord de la glace : serré sur ce qui est
    posé, comme les vignettes — une patinoire entière dans la largeur
@@ -103,10 +104,10 @@ export const Glace = {
 
     let t = 0;
     const lignes = se.blocs.map((b) => {
-      const ex = b.exerciceId ? Store.exercices.get(b.exerciceId) : null;
+      const { ex, etapes, joue } = exerciceDuBloc(b);
       const debut = t;
       t += Number(b.duree) || 0;
-      return { b, ex, debut, fin: t };
+      return { b, ex, etapes, joue, debut, fin: t };
     });
 
     /* Avant la glace, on coche le matériel au vestiaire ; une fois
@@ -116,7 +117,13 @@ export const Glace = {
     // la phase montrée pour chaque bloc ; on y revient où on l'a
     // laissée. Un bloc qui nomme une ancienne fiche s'ouvre sur l'étape
     // qu'elle est devenue
-    const phaseDe = lignes.map(({ b, ex }) => (ex ? Math.min(Store.exercices.etapeDe(b.exerciceId), phasesDe(ex.schema).length - 1) : 0));
+    const phaseDe = lignes.map(({ b, ex, etapes }) => (ex && !etapes ? Math.min(Store.exercices.etapeDe(b.exerciceId), phasesDe(ex.schema).length - 1) : 0));
+
+    /* Le bloc montre les étapes que la séance joue. Les autres restent à
+       un toucher : le groupe a réussi plus vite que prévu, ou il faut
+       revenir à la précédente — et le plan n'en est pas réécrit. */
+    const deplies = new Set();
+    const vu = (i) => (deplies.has(i) ? lignes[i].ex : lignes[i].joue);
 
     /* LE CHRONO DU BLOC. L'horloge ne sait rien sans heure de début, et
        une séance ne démarre jamais à l'heure : ce qui compte au banc,
@@ -246,7 +253,8 @@ export const Glace = {
     /* ── Le bloc courant ─────────────────────────────────────── */
 
     function peindreBloc() {
-      const { b, ex, debut, fin } = lignes[courant];
+      const { b, etapes, debut, fin } = lignes[courant];
+      const ex = vu(courant);
       const suivant = lignes[courant + 1];
       vueEl.innerHTML = `
         <article class="glace-carte">
@@ -261,7 +269,7 @@ export const Glace = {
             <button type="button" data-act="relancer" class="glace-relancer" aria-label="Relancer le chrono de ce bloc" title="Relancer le chrono de ce bloc">↺</button>
           </div>
           <h1>${courant + 1}. ${esc(b.titre || (ex && ex.nom) || "")}</h1>
-          ${ex ? `<p class="glace-cat">${pastille(ex.categorie)}</p>` : ""}
+          ${ex ? `<p class="glace-cat">${pastille(ex.categorie)}${etapes ? ` <small>${esc(libelleEtapes(lignes[courant].ex, etapes))}</small>` : ""}</p>` : ""}
           ${b.note ? `<p class="glace-manote">${esc(b.note)}</p>` : ""}
           <!-- Le schéma venait après l'objectif et les points clés : au
                téléphone, on n'en voyait que la moitié au-dessus de
@@ -270,6 +278,7 @@ export const Glace = {
                sur ce qui est posé, et se touche pour l'agrandir. -->
           ${ex ? ongletsPhases(ex.schema, phaseDe[courant] || 0) : ""}
           ${ex ? `<button type="button" class="glace-schema" data-act="schema" aria-label="Agrandir le schéma pour les joueurs">${schemaVu(ex.schema, phaseDe[courant] || 0)}<span class="glace-agrandir" aria-hidden="true">⤢</span></button>` : ""}
+          ${ex ? etapeEnCours() : ""}
           ${ex && ex.objectif ? `<p class="glace-objectif">${esc(ex.objectif)}</p>` : ""}
           ${ex && ex.points_cles && ex.points_cles.length ? `<ul class="glace-points">${ex.points_cles.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
           ${ex && ex.description ? `<details class="glace-corr"><summary>Déroulé${phasesDe(ex.schema).length > 1 ? ` <small>${phasesDe(ex.schema).length} étapes</small>` : ""}</summary><p>${esc(ex.description).replace(/\n/g, "<br>")}</p></details>` : ""}
@@ -285,6 +294,26 @@ export const Glace = {
           }
         </nav>`;
       peindreReste();
+    }
+
+    /* L'étape qu'on regarde : sa consigne, et le signe qui dit qu'elle est
+       acquise. C'est ce qu'on observe pendant que ça tourne ; le reste du
+       déroulé est replié plus bas. */
+    function etapeEnCours() {
+      const { ex: entier, etapes } = lignes[courant];
+      const toutes = etapesDe(entier);
+      if (!toutes.length) return "";
+      const listees = etapes && !deplies.has(courant) ? toutes.filter((e) => etapes.includes(e.n)) : toutes;
+      // des dessins qui ne correspondent plus aux étapes : on ne devine pas
+      const alignes = phasesDe(entier.schema).length === toutes.length;
+      const e = alignes ? listees[phaseDe[courant] || 0] : null;
+      const autres = etapes ? toutes.length - etapes.length : 0;
+      return `
+        <div class="glace-etape">
+          ${e ? `<p><strong>${e.n}. ${esc(e.nom)}</strong> <small>${e.minutes} min</small><br>${esc(e.consigne).replace(/\n/g, "<br>")}</p>` : ""}
+          ${e && e.passage ? `<p class="glace-passage"><small>Acquise quand</small> ${esc(e.passage)}</p>` : ""}
+          ${autres ? `<button type="button" class="lien" data-act="autres-etapes" aria-expanded="${deplies.has(courant)}">${deplies.has(courant) ? "Revenir aux étapes prévues" : `Voir ${autres > 1 ? `les ${autres} autres étapes` : "l'autre étape"}`}</button>` : ""}
+        </div>`;
     }
 
     /* Le chrono est épinglé dans la carte, pas en tête de page : en
@@ -401,6 +430,21 @@ export const Glace = {
         phaseDe[courant] = Number(b.dataset.phase);
         peindreBloc();
       }
+      else if (b.dataset.act === "autres-etapes") {
+        // on reste sur la même étape, qu'on déplie ou qu'on replie
+        const { ex, etapes } = lignes[courant];
+        const alignes = phasesDe(ex.schema).length === etapesDe(ex).length;
+        const i = phaseDe[courant] || 0;
+        if (deplies.has(courant)) {
+          deplies.delete(courant);
+          if (alignes) phaseDe[courant] = Math.max(0, etapes.indexOf(i + 1));
+        } else {
+          deplies.add(courant);
+          if (alignes) phaseDe[courant] = etapes[i] - 1;
+        }
+        peindreBloc();
+        vueEl.querySelector("[data-act='autres-etapes']")?.focus({ preventScroll: true });
+      }
       else if (b.dataset.act === "avant") {
         vue = "avant";
         garder();
@@ -428,7 +472,7 @@ export const Glace = {
           },
         });
       } else if (b.dataset.act === "schema") {
-        const ex = lignes[courant].ex;
+        const ex = vu(courant);
         if (ex)
           pleinEcran(ex, phaseDe[courant] || 0, (i) => {
             phaseDe[courant] = i;
@@ -547,7 +591,7 @@ function pleinEcran(ex, depart = 0, siChange = () => {}) {
       ${ongletsPhases(ex.schema, i)}
       <div class="schema-grand">${schemaVu(ex.schema, i)}</div>
       <p class="schema-tourner">↻ Tournez le téléphone pour l'agrandir</p>
-      ${n > 1 && i < n - 1 ? `<button type="button" class="glace-phase-suivante" data-phase="${i + 1}">Phase suivante : ${esc(libellePhase(phasesDe(ex.schema)[i + 1], i + 1))} ▶</button>` : ""}
+      ${n > 1 && i < n - 1 ? `<button type="button" class="glace-phase-suivante" data-phase="${i + 1}">${etapesDe(ex).length ? "Étape" : "Phase"} suivante : ${esc(libellePhase(phasesDe(ex.schema)[i + 1], i + 1))} ▶</button>` : ""}
       ${ex.points_cles && ex.points_cles.length ? `<ul class="glace-points">${ex.points_cles.slice(0, 3).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
     </form>`;
   };

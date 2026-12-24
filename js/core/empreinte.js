@@ -65,7 +65,7 @@ export function empreinte(ex) {
    date, son heure et son groupe n'en font pas partie — le démarrage a
    pu les changer sans que le coach y soit pour rien. */
 export function empreinteSeance(se) {
-  return hacher(JSON.stringify([se.titre, se.objectif, se.notes, (se.blocs || []).map((b) => [b.exerciceId || null, b.titre, b.duree, b.note || ""])]));
+  return hacher(JSON.stringify([se.titre, se.objectif, se.notes, (se.blocs || []).map((b) => [b.exerciceId || null, b.titre, b.duree, b.note || "", ...(b.etapes ? [b.etapes] : [])])]));
 }
 
 /* L'empreinte du catalogue entier, pour ne refaire le tour des fiches

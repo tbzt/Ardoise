@@ -33,12 +33,13 @@ Livrée avec **158 exercices** et six séances types, pour adultes débutants co
 - **Proposer un déroulé** : un brouillon complet calé sur le temps de glace, dans une structure éprouvée (échauffement, patinage, palet, passes, tirs, pause, jeu, retour au calme), avec les parts de temps conseillées corrigées par ce que le groupe a peu travaillé, en préférant ce qui n'a jamais été fait et ce que le dernier bilan a marqué « à revoir ». Chaque choix est expliqué ; « Autre proposition » en fait une autre ; tout se retouche. Depuis un groupe, **Proposer une séance** crée directement la séance.
 - Une séance se **pousse dans un groupe** : copie dans un groupe (sans bilan, datée du jour) ou déplacement ; depuis un groupe, on rattache une séance existante.
 - Un **déroulé** de blocs : des exercices piochés dans la bibliothèque, ou des blocs libres (pause eau, mot du coach).
+- **Étapes** : pour un exercice qui s'apprend en plusieurs temps, le bloc dit lesquelles il joue ; on coche, le critère qui dit qu'une étape est acquise sous les yeux, et la durée suit. « Proposer » choisit les étapes qui tiennent dans le temps.
 - Durée par bloc, note par bloc, **réordonnancement par glisser-déposer** (ou avec les flèches), **heure de début calculée** pour chaque bloc.
 - Depuis la bibliothèque, un clic sur un exercice ouvre son **aperçu** (schéma, objectif, description, points clés) avant de l'ajouter.
 - Une **frise** colorée montre où passe le temps, et prévient quand on dépasse la glace.
 
 ### Au bord de la glace
-- Une fois la séance prête, le mode **Bord de glace** la montre depuis le banc, sur téléphone : le **matériel à sortir** (une liste à cocher, chiffrée : par objet, le maximum qu'un exercice demande, puisqu'on ne sort les plots qu'une fois), les notes à avoir en tête, puis chaque bloc avec ses horaires, son objectif et ses **points clés** — le schéma et le déroulé complet restent à un clic.
+- Une fois la séance prête, le mode **Bord de glace** la montre depuis le banc, sur téléphone : le **matériel à sortir** (une liste à cocher, chiffrée : par objet, le maximum qu'un exercice demande, puisqu'on ne sort les plots qu'une fois), les notes à avoir en tête, puis chaque bloc avec ses horaires, son objectif et ses **points clés** — le schéma et le déroulé complet restent à un clic. Un exercice en étapes montre celles que la séance joue, avec la consigne et le signe qui dit de passer à la suite ; les autres sont à un toucher.
 - Si la séance a une heure et qu'on est le bon jour, le **bloc en cours** est mis en avant avec le temps restant, les blocs passés s'estompent, et l'écran reste allumé.
 
 ### Suivre — les groupes et leur historique

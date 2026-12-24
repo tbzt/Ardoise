@@ -10,6 +10,7 @@ import { seancesDuGroupe, seancesFaites, usageExercices, recouvrement, aRevoir, 
 import { apercu, choisir, demander } from "./dialogue.js";
 import { proposerDeroule } from "../core/brouillon.js";
 import { nouvelId } from "../core/ids.js";
+import { etapesDe, etapesDuBloc, choisirEtapes, minutesDesEtapes, libelleEtapes, exerciceDuBloc } from "../core/etapes.js";
 import { Navigation } from "../core/navigation.js";
 
 /* Le cadenas, ouvert ou fermé : dessiné plutôt qu'en émoji, pour qu'il
@@ -154,6 +155,8 @@ export const Seance = {
     /* Le bloc dont on règle la durée au doigt : sa réglette s'ouvre
        sous lui. Un seul à la fois. */
     let reglee = null;
+    /* Le bloc dont on choisit les étapes, de la même façon. */
+    let etapesOuvertes = null;
 
     const blocsEl = sec.querySelector("[data-blocs]");
     const friseEl = sec.querySelector("[data-frise]");
@@ -226,7 +229,7 @@ export const Seance = {
       const points = ex.points_cles || [];
       return `
         <li class="bloc-apercu" data-apercu-de="${b.id}" style="--c:${(CATEGORIES[ex.categorie] || {}).couleur || "#888"}">
-          <div class="vue">${svg(ex.schema, { classe: "mini" })}</div>
+          <div class="vue">${svg(exerciceDuBloc(b).joue.schema, { classe: "mini" })}</div>
           <div class="dit">
             ${ex.objectif ? `<p class="mini-titre">Objectif</p><p class="apercu-objectif">${esc(ex.objectif)}</p>` : ""}
             ${points.length ? `<p class="mini-titre">Points clés</p><ul>${points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -278,6 +281,31 @@ export const Seance = {
         </li>`;
     }
 
+    /* CE QUE LE BLOC JOUE. Un exercice qui s'apprend en quatre étapes
+       dure vingt minutes ; une séance en prend une ou deux. On coche, et
+       le critère de passage est là pour décider : « ce groupe-là en
+       est-il déjà capable ? ». */
+    function choixEtapes(b, ex, c) {
+      const jouees = etapesDuBloc(b, ex);
+      const prevu = minutesDesEtapes(ex, jouees);
+      return `
+        <li class="etapier" data-etapes-de="${b.id}" style="--c:${c}">
+          <fieldset>
+            <legend>Étapes jouées dans cette séance</legend>
+            ${etapesDe(ex)
+              .map((e) => {
+                const jouee = !jouees || jouees.includes(e.n);
+                const seule = jouee && jouees && jouees.length === 1;
+                return `<label><input type="checkbox" data-etape="${e.n}" ${jouee ? "checked" : ""} ${seule ? 'disabled title="Un bloc joue au moins une étape"' : ""}><span class="etape-nom">${e.n}. ${esc(e.nom)} <small>${e.minutes} min</small></span>${e.passage ? `<small class="etape-passage">Acquise quand : ${esc(e.passage)}</small>` : ""}</label>`;
+              })
+              .join("")}
+          </fieldset>
+          <p class="etapier-pied"><span>${jouees ? "Ces étapes prennent" : "L'exercice entier prend"} ${prevu} min.</span>
+            ${prevu !== Number(b.duree) ? `<button type="button" data-act="caler" data-min="${prevu}">Régler le bloc sur ${prevu} min</button>` : ""}
+            <button type="button" class="fermer" data-act="etapes">Fermer</button></p>
+        </li>`;
+    }
+
     /* Une durée change : la rangée et sa réglette se mettent à jour sur
        place, sans repeindre — le bouton garde le focus et se laisse
        marteler, au doigt comme au clavier. */
@@ -298,6 +326,9 @@ export const Seance = {
         r.querySelector("[data-act='plus']").disabled = d >= 120;
         for (const p of r.querySelectorAll("[data-act='fixer']")) p.setAttribute("aria-pressed", String(Number(p.dataset.min) === d));
       }
+      const panneauEtapes = blocsEl.querySelector(`li[data-etapes-de="${b.id}"]`);
+      const ex = panneauEtapes && exerciceDe(b);
+      if (ex) panneauEtapes.outerHTML = choixEtapes(b, ex, (CATEGORIES[ex.categorie] || {}).couleur || "#888");
       peindreTemps();
       toucher();
     }
@@ -325,6 +356,7 @@ export const Seance = {
                     ${avecNote ? `<input class="note" name="note" value="${esc(b.note)}" placeholder="Une consigne, une variante…" aria-label="Consigne du bloc">` : ""}
                   </div>
                   <span class="duree">
+                    ${ex && etapesDe(ex).length ? `<button type="button" class="etapes-touche" data-act="etapes" aria-expanded="${etapesOuvertes === b.id}" title="Choisir les étapes que joue ce bloc">${esc(libelleEtapes(ex, etapesDuBloc(b, ex)) || `${etapesDe(ex).length} étapes`)}</button>` : ""}
                     <button type="button" data-act="moins" aria-label="Une minute de moins" ${Number(b.duree) <= 1 ? "disabled" : ""}>−</button>
                     <input type="number" name="duree" min="1" max="120" value="${esc(b.duree)}" aria-label="Durée en minutes"><span class="unite">′</span>
                     <button type="button" data-act="plus" aria-label="Une minute de plus">+</button>
@@ -346,6 +378,7 @@ export const Seance = {
                   </details>
                 </li>
                 ${reglee === b.id ? reglette(b, c) : ""}
+                ${ex && etapesOuvertes === b.id && etapesDe(ex).length ? choixEtapes(b, ex, c) : ""}
                 ${ouvert ? apercuBloc(b, ex) : ""}
                 <li class="entre ${insertion === i + 1 ? "vise" : ""}"><button type="button" data-inserer="${i + 1}" title="Insérer ici ce qu'on ajoutera">${insertion === i + 1 ? "on insère ici — cliquer pour annuler" : "insérer ici"}</button></li>`;
             })
@@ -423,11 +456,37 @@ export const Seance = {
     });
 
     blocsEl.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && etapesOuvertes && e.target.closest("li.etapier")) return basculerEtapes(etapesOuvertes);
       if (e.key !== "Escape" || !reglee || !e.target.closest("li.reglette")) return;
       const id = reglee;
       reglee = null;
       peindreBlocs();
       blocsEl.querySelector(`li[data-id="${id}"] .duree-touche`)?.focus();
+    });
+
+    function basculerEtapes(id) {
+      const ouvrir = etapesOuvertes !== id;
+      etapesOuvertes = ouvrir ? id : null;
+      peindreBlocs();
+      blocsEl.querySelector(ouvrir ? `li[data-etapes-de="${id}"] input:not(:disabled)` : `li[data-id="${id}"] .etapes-touche`)?.focus();
+    }
+
+    /* La durée suit les étapes tant qu'elle leur correspondait. Réglée à
+       la main, elle reste : le panneau propose alors de la recaler. */
+    blocsEl.addEventListener("change", (e) => {
+      const n = Number(e.target.dataset.etape);
+      const li = n && e.target.closest("li[data-etapes-de]");
+      const b = li && se.blocs.find((x) => x.id === li.dataset.etapesDe);
+      const ex = b && exerciceDe(b);
+      if (!ex) return;
+      const suivait = Number(b.duree) === minutesDesEtapes(ex, etapesDuBloc(b, ex));
+      const cochees = [...li.querySelectorAll("[data-etape]:checked")].map((x) => Number(x.dataset.etape));
+      if (cochees.length) choisirEtapes(b, ex, cochees);
+      if (suivait) b.duree = minutesDesEtapes(ex, etapesDuBloc(b, ex));
+      peindreBlocs();
+      toucher();
+      const panneauEtapes = blocsEl.querySelector(`li[data-etapes-de="${b.id}"]`);
+      (panneauEtapes.querySelector(`[data-etape="${n}"]:not(:disabled)`) || panneauEtapes.querySelector("input:not(:disabled)")).focus();
     });
 
     blocsEl.addEventListener("input", (e) => {
@@ -452,9 +511,9 @@ export const Seance = {
         return;
       }
       const btn = e.target.closest("button[data-act]");
-      const li = e.target.closest("li[data-id], li[data-apercu-de], li[data-regle-de]");
+      const li = e.target.closest("li[data-id], li[data-apercu-de], li[data-regle-de], li[data-etapes-de]");
       if (!btn || !li) return;
-      const id = li.dataset.id || li.dataset.apercuDe || li.dataset.regleDe;
+      const id = li.dataset.id || li.dataset.apercuDe || li.dataset.regleDe || li.dataset.etapesDe;
       const i = se.blocs.findIndex((x) => x.id === id);
       if (i < 0) return;
       const menu = btn.closest("details.menu");
@@ -477,6 +536,17 @@ export const Seance = {
         blocsEl
           .querySelector(ouvrir ? `li[data-regle-de="${id}"] [data-act='plus']` : `li[data-id="${id}"] .duree-touche`)
           ?.focus();
+        return;
+      }
+      if (btn.dataset.act === "etapes") {
+        basculerEtapes(id);
+        return;
+      }
+      if (btn.dataset.act === "caler") {
+        b.duree = Number(btn.dataset.min);
+        peindreBlocs();
+        toucher();
+        blocsEl.querySelector(`li[data-etapes-de="${id}"] .fermer`)?.focus();
         return;
       }
       if (btn.dataset.act === "inserer-apres") {
@@ -521,7 +591,7 @@ export const Seance = {
         return;
       }
       if (btn.dataset.act === "atelier") {
-        const ex = Store.exercices.get(se.blocs[i].exerciceId);
+        const ex = exerciceDuBloc(se.blocs[i]).joue;
         if (ex) exporterFicheAtelier(ex, btn, { duree: se.blocs[i].duree, note: se.blocs[i].note });
         return;
       }

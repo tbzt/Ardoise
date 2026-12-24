@@ -32,6 +32,9 @@ import { estFaite, formaterCourt, coherence } from "./core/analyse.js";
 import { aligner, repartir, bornerDeplacement, dansRectangle, copies, cadreZoom } from "./widgets/editeur.js";
 import { VUES, phasesDe, avecPhases, schemaDePhase, vueDeLecture } from "./widgets/patinoire.js";
 import { proposerDeroule } from "./core/brouillon.js";
+import { etapesDe, etapesDuBloc, choisirEtapes, exerciceDuBloc, exerciceJoue, minutesDesEtapes } from "./core/etapes.js";
+import { feuille } from "./core/feuille.js";
+import { empreinteSeance } from "./core/empreinte.js";
 import { Navigation, lireRoute } from "./core/navigation.js";
 import { Store } from "./core/store.js";
 import { seancesDeBase } from "./data/catalogue.js";
@@ -581,6 +584,69 @@ function verifierCadenas() {
   dire(true, "Les blocs cadenassés sont gardés tels quels, à leur rang, sans doublon", "quarante tirages : « Mot du coach » reste en tête, le tir garde ses 13′ et sa consigne, la séance tombe juste à 60′ — et à 30′ quand les cadenas en prennent la moitié");
 }
 
+/* ── Les étapes que joue un bloc ──────────────────────────────── */
+
+function verifierEtapes() {
+  groupe("Étapes jouées par un bloc");
+  const base = exercicesDeBase();
+  const evo = base.filter((e) => e.schema.suite);
+  const ecarts = evo.filter((e) => {
+    const l = etapesDe(e);
+    return l.length !== phasesDe(e.schema).length || minutesDesEtapes(e) !== e.duree || l.some((x, i) => !x.consigne || x.nom !== phasesDe(e.schema)[i].nom || (i < l.length - 1 && !x.passage));
+  });
+  dire(evo.length > 100 && !ecarts.length, "Les étapes se lisent dans la description : nom, minutes, consigne, passage", ecarts.length ? ecarts.map((e) => e.id).join(", ") : `${evo.length} exercices, une étape par dessin, et leur somme fait la durée`);
+  dire(base.filter((e) => !e.schema.suite).every((e) => !etapesDe(e).length) && !etapesDe({ description: "1. On se place.\n2. On tire." }).length, "Un exercice d'un seul tenant, ou une simple liste numérotée, n'a pas d'étapes");
+
+  const ex = base.find((e) => e.id === "evo_mise_en_train");
+  const joue = exerciceJoue(ex, [2, 4]);
+  const phases = phasesDe(joue.schema);
+  dire(
+    joue.duree === 6 && /^4 à 30 patineurs/.test(joue.description) && /2\. Dissocier/.test(joue.description) && !/3\. Réagir/.test(joue.description) &&
+      phases.map((p) => p.n).join() === "2,4" && phases[1].nom === "Avec le palet" && ex.schema.suite.length === 3,
+    "Réduit aux étapes 2 et 4 : leur texte, leurs dessins, leur numéro, et la fiche intacte",
+  );
+  const mixte = evo.find((e) => e.schema.suite.some((p) => p.vue));
+  const k = phasesDe(mixte.schema).findIndex((p) => p.vue);
+  dire(schemaDePhase(exerciceJoue(mixte, [k + 1]).schema, 0).vue === mixte.schema.suite[k - 1].vue, "Une étape jouée seule garde sa propre vue");
+
+  const garde = seanceSaine({ id: "se_e", blocs: [{ id: "b", exerciceId: "x", etapes: { 0: "3", 1: 1, 2: 3 } }, { id: "c", etapes: [] }] });
+  dire(garde.blocs[0].etapes.join() === "1,3" && !("etapes" in garde.blocs[1]), "Le champ « etapes » revient propre de la synchro, et n'existe pas vide");
+  const m = { titre: "A", blocs: [{ exerciceId: "x", titre: "X", duree: 5, note: "" }] };
+  dire(empreinteSeance(m) !== empreinteSeance({ ...m, blocs: [{ ...m.blocs[0], etapes: [1] }] }), "Changer les étapes d'une séance type, c'est la retoucher");
+
+  if (!Store.exercices.exact(ex.id)) return void dire(null, "Bibliothèque absente de ce navigateur", "suite non jouée : ouvrir l'appli une fois installe le catalogue");
+  const b = { id: "b", exerciceId: ex.id, titre: ex.nom, duree: 6, note: "Doucement" };
+  dire(etapesDuBloc(b, ex) === null && etapesDuBloc({ ...b, etapes: [1, 9] }, ex).join() === "1" && etapesDuBloc({ ...b, etapes: [9] }, ex) === null, "Sans choix, ou avec un numéro qui n'existe plus, rien ne se perd");
+  choisirEtapes(b, ex, [4, 2]);
+  const dit = b.etapes.join();
+  choisirEtapes(b, ex, [1, 2, 3, 4]);
+  dire(dit === "2,4" && !("etapes" in b), "Tout recocher efface le choix");
+  if (!Store.exercices.exact("cat_grand_huit_echauffement")) {
+    const [vers, n] = CORRESPONDANCE.cat_grand_huit_echauffement;
+    const vieux = exerciceDuBloc({ id: "v", exerciceId: "cat_grand_huit_echauffement" });
+    dire(vieux.ex.id === vers && (n ? vieux.etapes.join() === String(n) : vieux.etapes === null), "Un bloc d'avant la refonte joue l'étape que sa fiche est devenue", n ? `étape ${n}` : "étape non désignée : tout l'exercice");
+  }
+  const f = feuille({ titre: "A", duree_glace: 60, blocs: [{ ...b, etapes: [2, 4] }] });
+  dire(f.plan.lignes[0].note === "Étapes 2 et 4 sur 4 — Doucement" && phasesDe(f.fiches[0].schema).length === 2 && !/Réagir/.test(f.fiches[0].description), "La feuille imprimée ne porte que les étapes jouées");
+
+  // la proposition donnait 4 minutes à des exercices de 18 : sept blocs
+  // sur dix recevaient moins des trois quarts de leur temps
+  let vus = 0;
+  let courts = 0;
+  let faux = 0;
+  for (let i = 0; i < 60; i++) {
+    const r = proposerDeroule({ id: "se_verif_etapes", date: "2026-12-30", duree_glace: 60, groupeId: null, blocs: [] });
+    if (r.blocs.reduce((t, x) => t + x.duree, 0) !== 60) faux++;
+    for (const x of r.blocs) {
+      const { ex: e, etapes } = exerciceDuBloc(x);
+      if (!e || !etapesDe(e).length) continue;
+      vus++;
+      if (x.duree < minutesDesEtapes(e, etapes) * 0.75) courts++;
+    }
+  }
+  dire(vus > 100 && courts / vus < 0.1 && !faux, "« Proposer » choisit des étapes qui tiennent dans le temps du bloc", `60 tirages : ${courts} bloc${courts > 1 ? "s" : ""} trop court${courts > 1 ? "s" : ""} sur ${vus}`);
+}
+
 /* ── Ce qui mérite qu'on dérange le coach ─────────────────────
 
    La file dit « j'ai quelque chose à pousser », pas « le contenu
@@ -989,6 +1055,7 @@ export async function lancer(conteneur, resume) {
   verifierAssainissement();
   verifierConflits();
   verifierCadenas();
+  verifierEtapes();
   verifierNavigation();
   verifierBibliotheque();
   verifierDatesCourtes();
