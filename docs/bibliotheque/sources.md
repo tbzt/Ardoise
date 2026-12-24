@@ -199,7 +199,7 @@ Droits : aucune mention trouvée : droits incertains. Fiches : `cat_marquer_a_l_
 
 **Small Area Competitive Games, Handbook** · USA Hockey · en  
 <https://cdn2.sportngin.com/attachments/document/38c0-3079160/USA_Hockey_Small_Area_Competitive_Games.pdf>  
-Droits : aucune mention dans le texte extrait. Hôte refusant les robots ; copie déposée par le mainteneur. Proche de [USB](#usb), déjà exploité. Consulté, rien de repris.
+Droits : aucune mention dans le texte extrait. Hôte refusant les robots ; copie déposée par le mainteneur. Proche de [USB](#usb), déjà exploité. Rien repris au second passage ; quatorze fiches au troisième.
 
 ### HQS
 
@@ -226,3 +226,31 @@ Droits : aucune licence trouvée. Copie déposée par le mainteneur. Objectifs p
 Droits : aucune licence trouvée. Copie déposée par le mainteneur. Vocabulaire repris : chasseur et surveillant (`cat_marquer_a_l_ombre`).
 
 Non lus : *Small Games* de la Fédération suisse (adresse introuvable).
+
+## Troisième passage : 83 fiches intermédiaires (24 décembre 2026)
+
+Les documents du second passage ont été relus en entier : [HCT](#hct) (24 fiches), [IIT](#iit) (16), [USG](#usg) (14), [UPM](#upm) (10), [HQC](#hqc) (7). Quatre documents s'y ajoutent. Tous ont été récupérés directement : leurs hôtes n'excluent pas les robots d'IA dans leur `robots.txt`. La liste fiche par fiche est dans [candidats.md](candidats.md#troisième-passage--83-fiches-intermédiaires-24-décembre-2026).
+
+### UPW
+
+**12 & Under (Pee Wee) Practice Plans** · USA Hockey (2010) · en  
+<https://usahockey.cachefly.net/Coaching/Manuals/12UPracticePlan.pdf>  
+Droits : « Copyright © 2010, USA Hockey, Inc. All rights reserved ». Idées reprises dans 10 fiches : feinte de la tête et de l'épaule, feinte de tir, passe en retrait, Double J et Double J II, Double H, Montreal four pass, Wisconsin Z, séquence de quatre tirs, mohawk et départs hanches ouvertes.
+
+### HN9
+
+**Novice Program, Practice Plan, lesson 29** · Hockey Canada · en  
+<https://cdn.hockeycanada.ca/hockey-canada/Hockey-Programs/Drill-Hub/Downloads/Practice-Plans/hc-novice-practice-plan-29-e.pdf>  
+Droits : aucune licence trouvée : droits incertains. Idées reprises dans 3 fiches : l'écart en reculant, les couloirs de maniement, le deux contre deux avec remise ou passe devant.
+
+### SKR
+
+**Spela spelet : Skridskoåkning** · Svenska Ishockeyförbundet (swehockey.se), hébergé par Hockeyakademin · sv  
+<https://api.hockeyakademin.se/wp-content/uploads/2025/08/Skridskoakning.pdf>  
+Droits : aucune licence trouvée : droits incertains. Idées reprises dans 2 fiches : le jugement de l'écart (*avståndsbedömning*), la feinte par transfert du poids.
+
+### PNH
+
+**Trénink mimo led** · Pavel Neuman, pnhockey.cz · cs  
+<https://www.pnhockey.cz/upload/files/trenink-mimo-led.pdf>  
+Droits : aucune licence trouvée : droits incertains. Repris dans les 5 fiches hors glace : les dosages (vitesse de 5 à 10 s, repos de 1 pour 8 à 10 ; gainage de 10 à 15 s, repos de 1 pour 3 ; échauffement dynamique de 10 à 15 minutes ; haies de 20 cm) et l'image du sol brûlant. Ces dosages sont donnés pour des joueurs en formation ; ils n'ont pas été vérifiés auprès d'une autre source.

@@ -1,6 +1,6 @@
 # Candidats examinés
 
-89 exercices examinés jusqu'à la notation : **67 retenus**, **22 écartés**. Les fiches parcourues sans être ouvertes à la notation n'ont pas été comptées.
+89 exercices examinés jusqu'à la notation : **67 retenus**, **22 écartés**.  Le [troisième passage](#troisième-passage--83-fiches-intermédiaires-24-décembre-2026) a sa propre section, en bas. Les fiches parcourues sans être ouvertes à la notation n'ont pas été comptées.
 
 ## Lecture
 
@@ -123,3 +123,117 @@ Le catalogue couvrait le duel (angle, côté défensif, crosse) mais pas ce qui 
 Variantes ajoutées à des fiches d'origine : le miroir (« Le côté défensif »), le défenseur sans crosse (« Un contre un depuis la bleue »), avec ou sans écart (« Un contre un dans le coin »), le défenseur face au second attaquant (« Deux contre un depuis la ligne bleue »), la crosse d'une main (« Couverture défensive : la boîte basse »). Une installation existante garde ses fiches telles qu'elle les a reçues : ces variantes n'y apparaissent pas.
 
 Écartés : les exercices de charge (King Pin, Forcing, côté faible et fort neutre, Bull in the Ring, Gauntlet) pour la même raison qu'au premier passage ; les systèmes complets (1-2-2 en zone neutre et en échec avant) qui sont des plans de jeu ; « Sweep the Porch » et le triangle défensif à deux contre un, déjà couverts par « Garder la maison » et « Deux contre un depuis le coin » ; « L'Entonnoir », proche de « Couper la sortie » et « Barrer le milieu » ; « Le singe au centre », proche de la première manche de `cat_marquer_a_l_ombre`.
+
+## Troisième passage : 83 fiches intermédiaires (24 décembre 2026)
+
+Le catalogue comptait 268 fiches, dont 86 de niveau intermédiaire. Ce passage en ajoute 83, toutes intermédiaires ou tous niveaux, dans `js/data/complements2.js`. Les sources sont les neuf documents du second passage relus en entier, et quatre nouveaux (voir [sources.md](sources.md#troisième-passage--83-fiches-intermédiaires-24-décembre-2026)). La lecture d'observé et de déduit est la même qu'au-dessus.
+
+Les notes sur cent sont, comme au premier passage, l'avis d'un modèle de langage à la lecture, sans essai sur la glace. Elles vont de 74 à 90, pour une moyenne de 84. Sept fiches sont sous 80 : les cinq hors glace et les deux de retour au calme. Elles ont été gardées parce qu'elles remplissent les catégories les plus minces ; leur point faible est la situation de jeu, faible par nature.
+
+| Fiche | Source | Exercice d'origine | Observé | Notes | /100 |
+|---|---|---|---|---|---|
+| Sortie de zone : le partenaire annonce, le porteur exécute<br>`cat_sortie_annoncee` | [HCT](sources.md#hct) | Breakout, partner call | le partenaire annonce, le porteur exécute | 23·17·17·13·9·9 | **88** |
+| Sortie de zone : le centre vient chercher le palet en bas<br>`cat_soutien_bas_du_centre` | [HCT](sources.md#hct) | Center low support | le centre vient bas sous le palet | 22·17·16·13·8·9 | **85** |
+| Sortir sous pression, vague après vague<br>`cat_sortie_sous_pression_continue` | [HCT](sources.md#hct) | Continuous breakout under pressure | sorties enchaînées face à un échec avant | 22·18·17·12·8·9 | **86** |
+| Sortir, puis deux trois contre deux de suite<br>`cat_sortie_puis_deux_trois_contre_deux` | [HCT](sources.md#hct) | Breakout to 3 on 2 | sortie suivie d'un surnombre | 21·18·16·12·8·9 | **84** |
+| Entrer large, freiner, servir celui qui arrive<br>`cat_entree_large_et_retard` | [HCT](sources.md#hct) | Wide drive and delay | entrer large, freiner, servir le retardataire | 23·18·18·13·9·9 | **90** |
+| Le croisement à la ligne bleue<br>`cat_croisement_ligne_bleue` | [HCT](sources.md#hct) | Cross at the blue line | croisement des attaquants à l'entrée | 21·17·17·12·8·9 | **84** |
+| Déposer derrière le défenseur, et aller le reprendre<br>`cat_deposer_et_reprendre` | [HCT](sources.md#hct) | Drop and chip | déposer derrière le défenseur et reprendre | 22·17·18·12·8·9 | **86** |
+| Cinq contre deux : choisir son entrée<br>`cat_cinq_contre_deux_entree` | [HCT](sources.md#hct) | 5 on 2 entries | choix de l'entrée selon les défenseurs | 21·17·16·12·9·8 | **83** |
+| Le cycle bas : protéger, remonter, laisser derrière soi<br>`cat_cycle_bas` | [HCT](sources.md#hct) | Low cycle | protéger le long de la bande, laisser le palet derrière soi | 22·17·18·13·8·9 | **87** |
+| Le défenseur descend, l'attaquant monte à la pointe<br>`cat_cycle_par_la_pointe` | [HCT](sources.md#hct) | D down, F up | rotation défenseur-attaquant par la pointe | 21·17·18·12·8·9 | **85** |
+| Changer le côté de l'attaque<br>`cat_changer_cote_attaque` | [HCT](sources.md#hct) | Switch sides | renverser le jeu d'une bande à l'autre | 21·17·17·12·8·9 | **84** |
+| Glisser le long de la bleue avant de tirer<br>`cat_glisser_sur_la_bleue` | [HCT](sources.md#hct) | Walk the line | glisser le long de la bleue avant de tirer | 22·17·17·13·9·9 | **87** |
+| Avantage numérique : relâcher la pression le long de la bande<br>`cat_avantage_relacher_pression` | [HCT](sources.md#hct) | Release pressure | relâcher la pression par la bande | 21·17·19·12·8·9 | **86** |
+| Avantage numérique : deux palets, une seconde<br>`cat_avantage_deux_palets` | [HCT](sources.md#hct) | Power play passing | circulation rapide, tir en une touche | 21·16·18·13·9·8 | **85** |
+| Avantage numérique : s'étirer ou soutenir<br>`cat_avantage_remonter_la_glace` | [HCT](sources.md#hct) | Power play breakout | s'étirer ou soutenir à la relance | 21·17·19·12·8·9 | **86** |
+| Infériorité numérique : ne pas laisser glisser la pointe<br>`cat_inferiorite_fermer_la_pointe` | [HCT](sources.md#hct) | Penalty kill, point | ne pas laisser glisser la pointe | 21·17·19·12·8·9 | **86** |
+| Le chaos : tout le monde dans un espace qui rétrécit<br>`cat_chaos_tete_haute` | [IIT](sources.md#iit) | Chaos Drill | tous dans un espace qui rétrécit | 22·15·16·13·10·8 | **84** |
+| La feinte de la tête et de l'épaule<br>`cat_feinte_tete_epaule` | [UPW](sources.md#upw) | Head and shoulder deke | feinte du haut du corps | 22·17·17·13·9·8 | **86** |
+| Changer de rythme : ralentir pour faire venir, accélérer pour passer<br>`cat_changer_de_rythme` | [HCT](sources.md#hct), [IIT](sources.md#iit) | Change of pace | ralentir pour faire venir, accélérer | 22·17·17·13·9·8 | **86** |
+| Lire la crosse du défenseur, passer de l'autre côté<br>`cat_lire_la_crosse` | [IIT](sources.md#iit) | Read the stick | passer du côté opposé à la crosse | 22·17·17·12·9·8 | **85** |
+| Recevoir dos au jeu et se retourner du bon côté<br>`cat_recevoir_dos_au_jeu` | [UPM](sources.md#upm) | Receive and turn | se retourner du côté de la bande | 21·16·17·13·9·8 | **84** |
+| Armer le tir, puis contourner le gardien<br>`cat_feinte_de_tir` | [UPW](sources.md#upw) | Fake shot | armer puis contourner le gardien | 22·17·16·13·9·8 | **85** |
+| Le palet laissé en retrait, et le tir de celui qui arrive<br>`cat_passe_en_retrait_et_tir` | [UPW](sources.md#upw) | Drop pass | palet laissé au partenaire qui arrive | 21·17·17·12·8·9 | **84** |
+| Le double J : tourner autour du point, recevoir du défenseur<br>`cat_double_j` | [UPW](sources.md#upw) | Double J | tour du point, réception du défenseur | 21·16·16·13·9·9 | **84** |
+| Sortir du coin face au but et tirer<br>`cat_sortir_du_coin_et_tirer` | [IIT](sources.md#iit) | Walkouts | sortie du coin face au but | 22·17·17·13·9·9 | **87** |
+| Le gardien : le harponnage<br>`cat_gardien_harponnage` | [IIT](sources.md#iit), [HQC](sources.md#hqc) | Poke check | harponnage, retour en position | 22·17·18·13·8·9 | **87** |
+| Le gardien : glisser en papillon d'un poteau à l'autre<br>`cat_gardien_glissade_papillon` | [IIT](sources.md#iit), [HQC](sources.md#hqc) | Butterfly slide | glissade poteau à poteau | 22·17·17·13·8·9 | **86** |
+| Le gardien : le joueur qui sort du coin<br>`cat_gardien_joueur_sort_du_coin` | [IIT](sources.md#iit), [HQC](sources.md#hqc) | Walkout | joueur qui sort du coin | 22·17·17·13·8·9 | **86** |
+| Le gardien : de loin, de l'enclave, puis devant la cage<br>`cat_gardien_trois_menaces` | [IIT](sources.md#iit) | Shot, Shot, Pass | trois tirs de distances différentes | 21·17·17·13·8·9 | **85** |
+| Le gardien : le tour du cercle, un geste par station<br>`cat_gardien_cercle_des_gestes` | [IIT](sources.md#iit) | Goalkeeping circuit | un geste par station | 21·15·17·13·9·8 | **83** |
+| Le gardien parle à ses défenseurs<br>`cat_gardien_parle_a_ses_defenseurs` | [HQC](sources.md#hqc) | Communication | le gardien annonce à ses défenseurs | 21·17·19·12·8·8 | **85** |
+| Le gardien : tire-t-il ou passe-t-il ?<br>`cat_gardien_tir_ou_passe` | [IIT](sources.md#iit) | Shot or pass | lire tir ou passe | 22·17·17·13·8·9 | **86** |
+| Le gardien : après l'arrêt, se relever ou glisser<br>`cat_gardien_rebond_selon_le_temps` | [HQC](sources.md#hqc) | Rebounds | se relever ou glisser selon le temps | 21·16·18·13·8·8 | **84** |
+| Marquer contre la bande<br>`cat_marquer_contre_la_bande` | [USG](sources.md#usg) | Cross-ice board scrimmage | on marque en touchant la bande | 20·17·17·13·9·8 | **84** |
+| Seule la déviation compte<br>`cat_seule_la_deviation_compte` | [USG](sources.md#usg) | High/Low tip-ins | seule la déviation compte | 21·17·18·13·9·8 | **86** |
+| Un contre un : passer par le plot avant de marquer<br>`cat_un_contre_un_par_le_plot` | [USG](sources.md#usg) | 1-on-1 empty net | contourner un plot avant de marquer | 20·17·16·13·9·8 | **83** |
+| Le relais qui grossit : un, puis deux, puis trois<br>`cat_relais_qui_grossit` | [USG](sources.md#usg) | Breakaway build-up relay | relais à un, deux, trois | 20·16·17·13·9·8 | **83** |
+| Trois contre trois : un reste toujours derrière<br>`cat_un_reste_derriere` | [USG](sources.md#usg) | 3-on-3 support | un joueur toujours en soutien | 22·18·17·13·9·8 | **87** |
+| Deux contre deux, et le troisième qui entre quand on le sert<br>`cat_joueur_a_activer` | [USG](sources.md#usg) | 3-on-2 activate | le troisième entre quand on le sert | 22·18·18·13·9·8 | **88** |
+| Récupérer, réussir une passe, puis attaquer à trois<br>`cat_recuperer_passer_attaquer` | [USG](sources.md#usg) | Breakout forecheck 3-on-2 | récupérer, passer, attaquer | 21·18·17·12·9·8 | **85** |
+| Le gardien : la ruche<br>`cat_gardien_la_ruche` | [USG](sources.md#usg) | Beehive | tirs en ruche, cage de tous côtés | 20·16·17·13·9·8 | **83** |
+| Le gardien : se retourner au signal et faire face<br>`cat_gardien_se_retourner` | [USG](sources.md#usg) | Stick tap and spin | se retourner au signal | 20·16·17·13·9·8 | **83** |
+| Le gardien : le tennis des gardiens<br>`cat_gardien_tennis` | [USG](sources.md#usg) | Goaltender tennis | jeu entre gardiens | 19·14·18·13·9·8 | **81** |
+| Le défenseur monte, pivote, reçoit et relance<br>`cat_defenseur_pivote_et_relance` | [UPW](sources.md#upw) | Double J II | le défenseur pivote et relance | 21·17·17·13·8·9 | **85** |
+| Un contre un sur toute la longueur, à reculons jusqu'à la rouge<br>`cat_un_contre_un_toute_la_longueur` | [IIT](sources.md#iit) | Competitive #2 | duel sur toute la longueur | 21·18·15·13·8·9 | **84** |
+| Pas chassés en sens contraires, puis le duel<br>`cat_pas_chasses_puis_duel` | [IIT](sources.md#iit) | Competitive #4 | pas chassés puis duel | 21·17·16·13·8·8 | **83** |
+| Le défenseur relance, puis défend celui qu'il a servi<br>`cat_relancer_puis_defendre` | [UPM](sources.md#upm) | 1 on 1 with breakout pass | le défenseur relance puis défend | 22·18·17·13·8·9 | **87** |
+| Le palet par la bande, le duel autour du plot<br>`cat_palet_par_la_bande_duel` | [UPM](sources.md#upm) | Puck wars | palet par la bande, duel | 21·18·16·12·8·8 | **83** |
+| Le défenseur se joint à l'attaque<br>`cat_defenseur_se_joint` | [HCT](sources.md#hct) | Breakout with D join | le défenseur rejoint l'attaque | 22·17·18·13·8·9 | **87** |
+| Garder l'écart en reculant<br>`cat_garder_l_ecart` | [SKR](sources.md#skr), [HN9](sources.md#hn9) | Avståndsbedömning ; gap control | garder l'écart en reculant | 22·17·17·13·9·8 | **86** |
+| Fermer à la ligne bleue : avancer au bon moment<br>`cat_fermer_a_la_bleue` | [UPM](sources.md#upm) | D pressure at blue line | fermer au bon moment | 22·17·18·13·8·9 | **87** |
+| Mise au jeu en zone offensive : gagner vers l'arrière, tirer à travers<br>`cat_mise_au_jeu_offensive` | [UPM](sources.md#upm) | Offensive zone faceoff | gagner vers l'arrière, tirer | 21·17·19·12·8·9 | **86** |
+| Hors glace : l'échauffement dynamique en quatre temps<br>`cat_hors_glace_echauffement_dynamique` | [PNH](sources.md#pnh) | Dynamická rozcvička | échauffement dynamique de 10 à 15 min | 20·12·17·13·10·6 | **78** |
+| Hors glace : la navette avant-arrière<br>`cat_hors_glace_navette` | [PNH](sources.md#pnh) | Rychlost | efforts de 5 à 10 s, repos 1:8 à 1:10 | 20·12·17·13·10·6 | **78** |
+| Hors glace : le sol brûlant, des sauts courts et vifs<br>`cat_hors_glace_sol_brulant` | [PNH](sources.md#pnh) | Plyometrie | sauts courts, haies de 20 cm | 20·12·17·13·9·6 | **77** |
+| Hors glace : le gainage du patineur<br>`cat_hors_glace_gainage` | [PNH](sources.md#pnh) | Core | 10 à 15 s, repos 1:3 | 19·12·16·13·10·6 | **76** |
+| Hors glace : la corde à sauter<br>`cat_hors_glace_corde_a_sauter` | [PNH](sources.md#pnh) | Švihadlo | corde à sauter | 18·11·16·13·10·6 | **74** |
+| Le double huit autour des points, puis le tir<br>`cat_double_h` | [UPW](sources.md#upw) | Double H | huit autour des points puis tir | 20·16·15·13·9·8 | **81** |
+| Quatre passes en traversant, puis le tir<br>`cat_montreal_quatre_passes` | [UPW](sources.md#upw) | Montreal four pass | quatre passes en traversant | 20·16·16·13·9·8 | **82** |
+| Montrer un côté avec les patins, partir de l'autre<br>`cat_feinte_de_poids` | [SKR](sources.md#skr) | Viktöverföring | feinte par le transfert du poids | 21·16·17·13·9·7 | **83** |
+| Du coin à la pointe, d'une pointe à l'autre, et retour en bas<br>`cat_du_coin_a_la_pointe_et_retour` | [UPW](sources.md#upw) | Wisconsin Z | coin, pointe, pointe, retour en bas | 21·17·16·13·9·9 | **85** |
+| La passe et le remplacement : à qui je vais, il part<br>`cat_passe_et_remplace` | [UPM](sources.md#upm) | React drill | celui qui reçoit part | 21·16·17·13·9·8 | **84** |
+| Le défenseur emmène, son partenaire passe dessous<br>`cat_defenseurs_echange_dessous` | [HCT](sources.md#hct) | D exchange / Reverse | un défenseur emmène, l'autre passe dessous | 21·17·18·12·8·9 | **85** |
+| Regrouper à cinq, vague après vague<br>`cat_regrouper_vague_apres_vague` | [HCT](sources.md#hct) | Regroup relay | regroupement à cinq en vagues | 21·17·17·12·8·9 | **84** |
+| Courses au palet : virages serrés, croisés, puis le tir<br>`cat_courses_au_palet` | [IIT](sources.md#iit) | Tight turn / crossover puck races | courses au palet, virages et croisés | 20·15·16·13·9·8 | **81** |
+| Les couloirs de maniement : une habileté par couloir<br>`cat_couloirs_de_maniement` | [HN9](sources.md#hn9) | Skate the lanes | une habileté par couloir | 19·14·16·13·10·8 | **80** |
+| Deux contre deux : redoubler ou lancer devant<br>`cat_deux_contre_deux_redoubler_ou_lancer` | [HN9](sources.md#hn9) | 2 on 2 give and go or headman | remettre ou lancer devant | 21·17·17·12·9·8 | **84** |
+| Déborder, puis tourner court vers l'arrière pour créer de l'espace<br>`cat_deborder_puis_tourner_court` | [UPM](sources.md#upm), [IIT](sources.md#iit) | Gretzky Create ; Create space | virage serré vers la bande pour se donner du temps | 22·17·17·13·9·8 | **86** |
+| Le palet fait le tour pendant que le passeur file<br>`cat_passe_tcheque` | [UPM](sources.md#upm) | Czech passing drill | passes en chaîne pendant que le passeur file | 20·16·17·13·9·8 | **83** |
+| Fermer le couloir de tir sans se jeter<br>`cat_fermer_le_couloir_de_tir` | [UPM](sources.md#upm), [IIT](sources.md#iit) | Block shots ; Shot, Shot, Pass | se placer dans la ligne de tir | 21·17·19·13·8·8 | **86** |
+| Retour au calme : chacun s'évalue et se fixe un objectif<br>`cat_retour_auto_evaluation` | [HQC](sources.md#hqc) | Objectifs psychologiques | s'évaluer, se fixer un objectif à court terme | 19·13·19·13·10·5 | **79** |
+| Retour au calme : la phrase pour la prochaine erreur<br>`cat_retour_phrase_prochaine_erreur` | [HQC](sources.md#hqc) | Langage interne, contrôle émotif | se parler après une erreur | 19·13·19·13·9·5 | **78** |
+| Avantage numérique : se placer dans les intervalles<br>`cat_avantage_dans_les_intervalles` | [HCT](sources.md#hct) | Attack seams | se placer dans les intervalles | 22·17·19·13·8·8 | **87** |
+| Avantage numérique : trois contre deux du côté fort<br>`cat_avantage_trois_contre_deux_cote_fort` | [HCT](sources.md#hct) | Strong side support | triangle du côté fort | 21·17·18·13·9·8 | **86** |
+| Infériorité numérique : un seul presse et oriente, trois attendent<br>`cat_inferiorite_un_seul_oriente` | [HCT](sources.md#hct) | Penalty kill, neutral zone | un presse, les autres glissent | 21·17·19·12·8·8 | **85** |
+| La couleur du palet décide de la cage<br>`cat_couleur_du_palet` | [USG](sources.md#usg) | Multi-Puck Game | la couleur annoncée change la cage | 21·17·17·13·10·8 | **86** |
+| Le gardien : regarder derrière la cage, puis choisir son tireur<br>`cat_gardien_regarder_derriere_puis_choisir` | [USG](sources.md#usg) | Three Pass to Slot Shot | regarder derrière, choisir son tireur | 22·17·17·13·8·8 | **85** |
+| Le gardien : deux cages, deux tirs<br>`cat_gardien_deux_cages` | [USG](sources.md#usg) | Two Nets - Two Shots | arrêt, déplacement, arrêt | 20·16·17·13·9·8 | **83** |
+| Le gardien : les tirs qui ricochent sur la bande<br>`cat_gardien_tirs_par_la_bande` | [USG](sources.md#usg) | Board Bank Shots | tirs qui ricochent sur la bande | 20·15·18·13·8·8 | **82** |
+| Un large, un au second poteau<br>`cat_un_large_un_au_second_poteau` | [HCT](sources.md#hct) | Net Drive | un large, l'autre au second poteau | 22·18·16·13·9·9 | **87** |
+| Trois cages, trois tirs différents<br>`cat_trois_cages_trois_tirs` | [IIT](sources.md#iit) | Three Nets, Three Shots | trois tirs différents sur trois cages | 21·16·17·13·9·8 | **84** |
+| Quatre tirs à deux : la pointe, l'enclave, la pointe, le tour de cage<br>`cat_quatre_tirs_a_deux` | [UPW](sources.md#upw) | Four shot sequence | séquence attaquant-défenseur de quatre tirs | 21·17·17·13·9·8 | **85** |
+| Patiner hanches ouvertes, le palet protégé<br>`cat_hanches_ouvertes_avec_palet` | [UPW](sources.md#upw), [UPM](sources.md#upm) | Mohawking ; open hip starts | glisser de côté, talons face à face | 21·16·17·13·9·8 | **84** |
+
+### Écartés au contrôle des doublons
+
+Ces exercices ont été écartés avant la note, parce qu'une fiche existante fait déjà le même travail.
+
+| Exercice | Source | Fiche existante |
+|---|---|---|
+| Decision Maker | [USG](sources.md#usg) | « La règle qui change » |
+| Odd/Even ; Progressive 4-on-4 | [USG](sources.md#usg) | « L'équipe qui grandit » |
+| Red Baron | [USG](sources.md#usg) | « Le joueur libre » |
+| Sideline game | [USG](sources.md#usg) | « Trois contre trois avec appuis sur les côtés » |
+| Rover behind the net | [USG](sources.md#usg) | « L'appui derrière la cage » |
+| Rebound Goal Game | [USG](sources.md#usg) | la règle « renvoyer dans la cage d'à côté », déjà dans le catalogue |
+| Russian circles | [UPW](sources.md#upw) | « La toupie », « Virage à 360° autour du plot » |
+| Transition track | [HCT](sources.md#hct) | « Revenir par le milieu après le tir » |
+| Jeu en pleine glace par zones | [USG](sources.md#usg) | « Le jeu des trois zones » |
+| Monkey drill | [IIT](sources.md#iit), [UPW](sources.md#upw) | « Le chat au milieu » |
+| Contre-relance et un contre un, des deux côtés à la fois (rédigée) | [UPW](sources.md#upw) | « Le défenseur relance, puis défend celui qu'il a servi » : le vérificateur les a trouvées trop proches, la fiche est devenue une variante |
+
+Écartés pour une autre raison : les stations de charge du manuel [UPM](sources.md#upm), pour la même raison qu'aux passages précédents.
+
+Relevés dans [USG](sources.md#usg) mais pas rédigés, faute de place dans ce passage, et sans contrôle des doublons : Safehouse, Coach's Quarterback, On the Dot 3-on-2, Center Line Boundary Scrimmage, Behind the Net Puck Stop.

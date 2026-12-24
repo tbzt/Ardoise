@@ -32,3 +32,9 @@ Pour ces documents, aucun texte de licence n'a été trouvé. Leurs textes, sch�
 ## Non accessibles
 
 IIHF Learn to Play (erreur 502), is.muni.cz (réponse vide), finhockey.fi (403). Les ressources finlandaises, tchèques et de l'IIHF n'ont donc **pas** été étudiées.
+
+## Troisième passage (24 décembre 2026)
+
+Rien de nouveau n'est mis en quarantaine : aucun site restreint n'a été consulté, et les quatre documents ajoutés ont été récupérés sur des hôtes qui n'excluent pas les robots d'IA. [HN9](sources.md#hn9), [SKR](sources.md#skr) et [PNH](sources.md#pnh) n'ont pas de licence trouvée : leurs idées sont reprises sous la levée de réserve du 23 décembre, avec des textes et des dessins originaux.
+
+**À arbitrer par le mainteneur.** Huit fiches de `js/data/complements2.js` suivent d'assez près la *structure* d'un jeu du recueil [USG](sources.md#usg), dont la copie a été déposée par le mainteneur et dont l'hôte refuse les robots : `cat_couleur_du_palet` (Multi-Puck Game), `cat_gardien_regarder_derriere_puis_choisir`, `cat_gardien_deux_cages`, `cat_gardien_tirs_par_la_bande`, `cat_gardien_la_ruche`, `cat_gardien_se_retourner`, `cat_gardien_tennis`, `cat_seule_la_deviation_compte`. De même, `cat_trois_cages_trois_tirs` suit l'exercice « Three Nets, Three Shots » d'[IIT](sources.md#iit), et `cat_quatre_tirs_a_deux` la « Four shot sequence » d'[UPW](sources.md#upw). En cas de doute, les retirer de `js/data/complements2.js` avant toute diffusion plus large.

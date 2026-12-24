@@ -1463,7 +1463,7 @@ export function exercicesComplementaires2({ ex, J, P, K, T, CG, L, objet }) {
       corrections: ["Le défenseur reste derrière sa cage après la passe → il monte tout de suite", "Il arrive à la bleue en avant et ne pivote pas → il pivote avant que l'attaquant soit sur lui", "L'attaquant ralentit autour du plot → virage serré, puis accélérer"],
       techniques: ["TS.P 19"],
       materiel: "15 palets\n1 plot",
-      variantes: "Plus simple : l'attaquant ne contourne pas le plot et tire tout de suite. Plus dur : un second attaquant se joint au retour, deux contre un.",
+      variantes: "Plus simple : l'attaquant ne contourne pas le plot et tire tout de suite. Plus dur : un second attaquant se joint au retour, deux contre un ; ou les deux bouts de la glace en même temps, chaque défenseur servant un attaquant qui ira défier le défenseur d'en face.",
       schema: {
         vue: "moitie",
         nomPhase: "Relancer",
@@ -1827,33 +1827,6 @@ export function exercicesComplementaires2({ ex, J, P, K, T, CG, L, objet }) {
     /* ── Relances, passes en mouvement, échauffement ────────────── */
 
     ex({
-      id: "cat_contre_relance_des_deux_cotes",
-      forme: "vagues",
-      nom: "Contre-relance et un contre un, des deux côtés à la fois",
-      categorie: "jeu",
-      niveau: "intermediaire",
-      duree: 10,
-      objectif: "Relancer vite après une récupération, puis défendre aussitôt l'attaquant qui arrive de l'autre bout.",
-      description:
-        "À chaque bout de la glace, un défenseur avec un palet derrière sa cage et un attaquant à la bande, à hauteur des points de mise au jeu. Au signal, les deux défenseurs relancent en même temps : chacun sert l'attaquant de son côté le long de la bande. Chaque attaquant remonte toute la glace pour un un contre un face au défenseur de l'autre bout.\n\nAprès sa passe, le défenseur monte vers sa ligne bleue, pivote et prend son écart sur l'attaquant qui arrive en face. Les deux duels se jouent en même temps, puis les suivants partent.",
-      points_cles: ["La passe arrive dans la course de l'attaquant, à la bande", "Après la passe, le défenseur monte avant de pivoter", "L'attaquant traverse la glace à pleine vitesse"],
-      corrections: ["Le défenseur regarde son attaquant partir → il monte tout de suite", "Il pivote trop tôt, au fond de sa zone → près de sa ligne bleue", "L'attaquant ralentit en zone neutre → vitesse jusqu'à la ligne bleue"],
-      techniques: ["TS.P 19"],
-      materiel: "15 palets\n2 cages",
-      variantes: "Plus simple : le défenseur part de sa ligne bleue, sans relance. Plus dur : un second attaquant suit, deux contre un.",
-      schema: {
-        vue: "entiere",
-        objets: [
-          G1(), G2(), J(26, 150, "D"), P(32, 156), J(110, 280), J(574, 150, "D"), P(568, 144), J(490, 20),
-          L("passe", [[32, 160], [104, 276]], "rouge"), L("conduite", [[116, 280], [300, 270], [470, 240]]),
-          L("passe", [[568, 140], [496, 24]], "rouge"), L("conduite", [[484, 20], [300, 30], [130, 60]]),
-          L("patin", [[30, 168], [60, 196], [150, 176], [200, 162]]), L("patin", [[570, 132], [540, 104], [450, 124], [400, 138]]),
-          T(200, 290, "Relancer, puis défendre celui d'en face", "noir", "petit"),
-        ],
-      },
-    }),
-
-    ex({
       id: "cat_du_coin_a_la_pointe_et_retour",
       forme: "groupes3",
       nom: "Du coin à la pointe, d'une pointe à l'autre, et retour en bas",
@@ -2029,6 +2002,412 @@ export function exercicesComplementaires2({ ex, J, P, K, T, CG, L, objet }) {
           L("passe", [[250, 222], [290, 276]], "rouge"),
           L("conduite", [[250, 216], [320, 200]]), L("passe", [[324, 204], [400, 272]], "rouge"),
           T(80, 40, "Remettre tout de suite au passeur,\nou conduire et le lancer devant", "noir", "petit"),
+        ],
+      },
+    }),
+
+    /* ── Compléments : maniement, passes, unités spéciales, gardiens,
+       retour au calme ─────────────────────────────────────────── */
+
+    ex({
+      id: "cat_deborder_puis_tourner_court",
+      forme: "vagues",
+      nom: "Déborder, puis tourner court vers l'arrière pour créer de l'espace",
+      categorie: "maniement",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Se donner du temps face à un défenseur qui ferme : feinter l'extérieur, tourner court en protégeant le palet, et revenir vers le jeu pour passer ou repartir.",
+      description:
+        "Une rangée de plots à la ligne bleue, qui figure le défenseur. Le joueur arrive avec le palet, accélère vers l'extérieur du plot comme pour déborder, puis fait un virage très serré vers l'arrière, palet protégé côté bande, et remonte la glace quelques mètres. Il se retourne et repart vers la zone, ou sert le coach qui attend au milieu.\n\nPuis face à un défenseur qui recule : le porteur feinte le débordement, tourne court quand le défenseur s'engage, et cherche le partenaire qui arrive en retard au milieu.",
+      points_cles: ["Feinter vraiment l'extérieur avant de tourner", "Le virage se fait le palet loin du défenseur, le corps entre les deux", "Après le virage, lever la tête : c'est là qu'on a du temps"],
+      corrections: ["Le joueur tourne loin du plot → il doit d'abord attirer le défenseur", "Le palet sort du virage côté défenseur → il le garde côté bande", "Il repart tête baissée → il regarde le jeu en sortant du virage"],
+      techniques: ["TS.P 7"],
+      materiel: "4 plots\n15 palets",
+      variantes: "Plus simple : face aux plots seulement, sans défenseur. Plus dur : le défenseur peut suivre dans le virage, et un second attaquant offre une passe.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), K(229, 220), J(300, 240), P(292, 244), J(150, 150, "C"),
+          L("conduite", [[292, 246], [250, 254], [226, 262], [212, 254], [220, 238], [250, 228]]),
+          L("passe", [[250, 222], [158, 156]], "rouge"),
+          T(60, 40, "Feinter l'extérieur, tourner\ncourt, lever la tête, servir", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_passe_tcheque",
+      forme: "groupes3",
+      nom: "Le palet fait le tour pendant que le passeur file",
+      categorie: "passe",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Enchaîner trois passes rapides entre partenaires fixes pendant que le premier passeur traverse la glace, puis le servir à son entrée dans la zone.",
+      description:
+        "Quatre joueurs : trois passeurs placés en zone neutre, le long d'une bande et au milieu, et un joueur au coin avec le palet. Le joueur du coin passe au premier passeur, puis file le long de la bande opposée. Le palet passe du premier au deuxième, du deuxième au troisième, sans arrêt.\n\nLe troisième cherche le joueur au moment où il entre dans la zone et le sert dans sa course ; il tire. Il prend ensuite la place du premier passeur, et chacun avance d'un rang. Les passes doivent aller plus vite que le patineur.",
+      points_cles: ["Chaque passe part en une ou deux touches", "Le dernier passeur regarde le patineur avant de recevoir", "La passe finale arrive devant le patineur, à la ligne bleue"],
+      corrections: ["Les passeurs contrôlent longuement → une touche pour amortir, une pour passer", "Le patineur ralentit pour attendre le palet → il garde sa vitesse, la passe s'ajuste", "La dernière passe est trop tardive → elle part avant la ligne bleue"],
+      materiel: "15 palets",
+      variantes: "Plus simple : deux passeurs seulement. Plus dur : un défenseur attend le patineur à la ligne bleue.",
+      schema: {
+        vue: "entiere",
+        objets: [
+          G2(), J(60, 270), P(68, 266), J(230, 270, "X", "1"), J(300, 150, "X", "2"), J(370, 40, "X", "3"),
+          L("passe", [[70, 266], [222, 270]], "rouge"), L("passe", [[234, 262], [294, 156]], "rouge"), L("passe", [[306, 144], [364, 48]], "rouge"),
+          L("patin", [[64, 262], [120, 120], [250, 40], [430, 40]]), L("passe", [[376, 42], [436, 52]], "rouge"),
+          L("tir", [[450, 60], [548, 146]], "rouge"),
+          T(80, 160, "Trois passes pendant\nque le passeur file", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_fermer_le_couloir_de_tir",
+      forme: "duo",
+      nom: "Fermer le couloir de tir sans se jeter",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Gêner un tireur en restant debout : se placer dans la ligne entre le palet et la cage, crosse basse, pour que le gardien voie le palet ou que le tir soit dévié.",
+      description:
+        "Un tireur à la pointe avec des palets, un défenseur devant lui à quelques mètres, le gardien. Le tireur déplace le palet le long de la ligne bleue ; le défenseur se déplace en même temps pour rester dans la ligne palet-cage, de face, la crosse basse dans le couloir. Le tireur ne tire qu'au signal du coach, d'abord des palets lents, au ras de la glace.\n\nLe défenseur ne se couche pas et ne se jette pas : il reste sur ses patins, présente la palette et les jambières de face. S'il n'est pas dans la ligne, il s'écarte pour laisser le gardien voir le palet. Les tirs restent bas et sans force tant que le placement n'est pas sûr.",
+      points_cles: ["Être dans la ligne, ou complètement hors de la ligne du gardien", "De face, la crosse basse, sans se jeter", "Se déplacer avec le palet, pas après lui"],
+      corrections: ["Le défenseur se met de côté → il présente le devant du corps", "Il se jette au sol → il reste debout, sur ses patins", "Il masque son gardien sans couvrir le tir → il choisit : dans la ligne, ou dehors"],
+      materiel: "15 palets",
+      variantes: "Plus simple : palets poussés à la main par le coach. Plus dur : un second tireur ; le palet circule entre les deux pointes.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), J(205, 200), P(198, 204), J(150, 186, "O", "", "bleu"), J(205, 90),
+          L("libre", [[196, 204], [56, 154]], "orange"), L("glisse", [[150, 186], [150, 160]], "bleu"),
+          T(60, 40, "Dans la ligne palet-cage,\ndebout, la crosse basse", "bleu", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_retour_auto_evaluation",
+      forme: "",
+      nom: "Retour au calme : chacun s'évalue et se fixe un objectif",
+      categorie: "retour",
+      niveau: "tous",
+      duree: 5,
+      objectif: "Finir la séance en faisant réfléchir chaque joueur à ce qu'il a travaillé, et repartir avec un objectif simple pour la prochaine fois.",
+      description:
+        "Après un tour de glace lent, les joueurs se regroupent autour du coach au milieu de la glace, genou à terre. Le coach rappelle l'objectif de la séance en une phrase. Chacun montre de un à trois doigts : un, je n'y arrive pas encore ; deux, ça vient ; trois, je le fais en jeu.\n\nPuis trois ou quatre joueurs disent à voix haute une chose qu'ils ont réussie, et chacun se choisit en silence un objectif pour la prochaine séance, concret et petit : « regarder avant de recevoir », « freiner des deux côtés ». Le coach note les doigts levés pour adapter la séance suivante.",
+      points_cles: ["Un objectif de séance, pas plus", "Commencer par ce qui est réussi", "L'objectif du joueur est petit et vérifiable"],
+      corrections: ["Tout le monde montre trois doigts → le coach demande un exemple vécu dans la séance", "Les objectifs sont vagues, « mieux patiner » → un geste précis", "Le coach parle longtemps → deux minutes, pas plus"],
+      materiel: "Aucun",
+      variantes: "Plus simple : seulement les doigts levés. Plus dur : chaque joueur dit à un partenaire ce qu'il a vu de bien chez lui.",
+      schema: {
+        vue: "entiere",
+        objets: [
+          J(300, 150, "C"), J(260, 120), J(340, 120), J(250, 170), J(350, 170), J(300, 200), J(280, 100), J(320, 100),
+          T(220, 40, "Un, deux ou trois doigts,\npuis un petit objectif", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_retour_phrase_prochaine_erreur",
+      forme: "duo",
+      nom: "Retour au calme : la phrase pour la prochaine erreur",
+      categorie: "retour",
+      niveau: "intermediaire",
+      duree: 5,
+      objectif: "Apprendre à se parler après une erreur : remplacer la phrase négative par une consigne courte qui ramène au jeu.",
+      description:
+        "En patinant lentement par deux sur le tour de la glace. Chacun raconte à son partenaire une erreur de la séance et ce qu'il s'est dit à ce moment-là. Ensemble, ils transforment cette phrase en consigne courte et positive, tournée vers l'action suivante : « je suis nul en revers » devient « palette fermée, je pousse » ; « encore raté » devient « prochain palet ».\n\nAu dernier tour, chacun répète sa phrase à voix basse. Le coach invite les joueurs à la redire au prochain match, juste après une erreur.",
+      points_cles: ["Une phrase courte, à la première personne, tournée vers l'action", "On parle du geste, pas de soi", "On la redit au bon moment : juste après l'erreur"],
+      corrections: ["La phrase reste négative → on cherche ce qu'il faut faire, pas ce qu'il ne faut pas faire", "Elle est trop longue → quatre mots au plus", "Le joueur ne trouve pas d'erreur → il en choisit une du dernier match"],
+      materiel: "Aucun",
+      variantes: "Plus simple : le coach propose trois phrases et chacun choisit. Plus dur : on la met en pratique dans un jeu court où chaque erreur se suit de la phrase dite tout haut.",
+      schema: {
+        vue: "entiere",
+        objets: [
+          J(150, 40), J(170, 40), J(450, 260), J(430, 260),
+          L("patin", [[190, 36], [420, 30], [540, 80], [560, 150], [530, 240], [470, 266]]),
+          L("patin", [[410, 264], [180, 270], [60, 220], [40, 150], [70, 70], [140, 44]]),
+          T(200, 150, "Par deux, au ralenti :\nune erreur, une phrase", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_avantage_dans_les_intervalles",
+      forme: "",
+      nom: "Avantage numérique : se placer dans les intervalles",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "En supériorité, se placer entre deux défenseurs, là où une passe peut arriver et d'où l'on peut tirer tout de suite.",
+      description:
+        "Quatre attaquants en haut de la zone, au-dessus des cercles, contre deux défenseurs, le gardien. Les attaquants font circuler le palet ; ceux qui ne l'ont pas se déplacent pour être dans un intervalle : entre deux défenseurs, hors de portée de leurs crosses, la crosse prête à tirer.\n\nAu coup de sifflet, celui qui a le palet tire, même s'il n'est pas bien placé ; le coach compte combien de tirs partent sans être contrés. Puis un troisième défenseur, et quatre contre trois.",
+      points_cles: ["Le corps orienté vers la cage avant de recevoir", "Entre deux défenseurs, jamais derrière l'un d'eux", "Bouger d'un pas à chaque passe : un intervalle se referme vite"],
+      corrections: ["Le joueur attend derrière un défenseur → il glisse d'un pas dans l'espace", "Il reçoit dos à la cage → il s'oriente avant la passe", "Les passes sont lentes et téléphonées → une touche quand c'est possible"],
+      materiel: "15 palets\nChasubles",
+      variantes: "Plus simple : quatre contre un. Plus dur : quatre contre trois, les défenseurs peuvent sortir sur le porteur.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), J(205, 80), P(212, 84), J(205, 220), J(130, 40), J(130, 260), J(160, 120, "O", "", "bleu"), J(160, 190, "O", "", "bleu"),
+          L("patin", [[200, 220], [190, 160]]), L("passe", [[204, 90], [192, 154]], "rouge"),
+          T(60, 140, "Entre deux\ndéfenseurs", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_avantage_trois_contre_deux_cote_fort",
+      forme: "",
+      nom: "Avantage numérique : trois contre deux du côté fort",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Travailler le triangle du côté où est le palet : la pointe, la bande et le bas, contre deux défenseurs qui ferment les solutions.",
+      description:
+        "D'un côté de la zone, trois attaquants : un à la pointe, un à la bande au bas du cercle, un sous la ligne de but ou devant la cage. Deux défenseurs. Les attaquants font circuler le palet dans le triangle et cherchent un tir ou une passe vers la cage ; les défenseurs ferment, ils ne peuvent pas tout fermer.\n\nAprès trente secondes, le coach ajoute un quatrième attaquant en bas : quatre contre deux, le palet peut aller derrière la cage. Le coach demande aux attaquants de nommer à voix haute ce que les défenseurs ont laissé ouvert.",
+      points_cles: ["Un triangle, jamais une ligne", "Celui qui reçoit regarde d'abord la cage", "Quand un défenseur sort, la passe va derrière lui"],
+      corrections: ["Les trois attaquants s'alignent le long de la bande → l'un descend sous la ligne de but", "Le porteur force le tir contré → il passe là où le défenseur n'est pas", "Personne ne parle → le joueur sans palet annonce « ouvert »"],
+      materiel: "15 palets\nChasubles",
+      variantes: "Plus simple : trois contre un. Plus dur : le défenseur qui récupère peut dégager et marquer un point.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), J(205, 240), J(130, 280), P(124, 276), J(64, 230), J(150, 240, "O", "", "bleu"), J(96, 230, "O", "", "bleu"),
+          L("libre", [[205, 240], [130, 280], [64, 230], [205, 240]], "orange"),
+          L("passe", [[122, 272], [70, 234]], "rouge"),
+          T(80, 60, "La pointe, la bande, le bas :\nun triangle", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_inferiorite_un_seul_oriente",
+      forme: "",
+      nom: "Infériorité numérique : un seul presse et oriente, trois attendent",
+      categorie: "jeu",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "En infériorité, ralentir la remontée adverse : un attaquant oriente le porteur vers une bande, les trois autres ferment la zone neutre de ce côté.",
+      description:
+        "Quatre joueurs en infériorité contre cinq qui remontent depuis leur zone. Un seul des quatre presse le porteur, en arrivant par l'intérieur pour le pousser vers une bande. Les trois autres attendent en ligne à hauteur de la ligne bleue adverse, puis glissent du côté où le palet est orienté.\n\nDès que le porteur a passé le palet, celui qui pressait revient vite au milieu pour soutenir. Le coach arrête le jeu à chaque entrée de zone et regarde : le palet est-il entré par la bande, ou par le milieu ?",
+      points_cles: ["Arriver par l'intérieur, pour laisser la bande au porteur", "Les trois autres glissent ensemble du côté du palet", "Après la passe, celui qui pressait revient au milieu"],
+      corrections: ["Le presseur arrive droit et le porteur passe au milieu → il arrive par l'intérieur", "Les trois restent au milieu → ils glissent vers le palet", "Le presseur continue après la passe → il revient soutenir"],
+      materiel: "15 palets\nChasubles",
+      variantes: "Plus simple : trois contre quatre, sans presseur ; on ne travaille que le glissement. Plus dur : cinq contre quatre en continu, avec entrée de zone et sortie.",
+      schema: {
+        vue: "entiere",
+        objets: [
+          J(120, 160), P(126, 164), J(70, 230, "D"), J(140, 50), J(140, 260), J(180, 150),
+          J(180, 120, "O", "", "bleu"), J(330, 70, "O", "", "bleu"), J(330, 150, "O", "", "bleu"), J(330, 230, "O", "", "bleu"),
+          L("patin", [[184, 124], [150, 150], [138, 166]], "bleu"),
+          L("glisse", [[330, 80], [330, 110]], "bleu"), L("glisse", [[330, 160], [330, 190]], "bleu"), L("glisse", [[330, 240], [330, 260]], "bleu"),
+          T(380, 40, "Un presse par l'intérieur,\ntrois glissent vers le palet", "bleu", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_couleur_du_palet",
+      forme: "",
+      nom: "La couleur du palet décide de la cage",
+      categorie: "jeu",
+      niveau: "tous",
+      duree: 10,
+      objectif: "Jouer en écoutant : à chaque palet, la règle change selon ce qu'annonce le coach, et il faut l'appliquer tout de suite.",
+      description:
+        "Deux cages dans la zone, deux équipes de deux ou trois. Le coach, au milieu de la bande, lance un palet en annonçant une couleur convenue avant. « Noir » : chaque équipe marque dans la cage adverse. « Rouge » : on peut marquer dans n'importe laquelle des deux cages. « Bleu » : une seule cage compte, désignée avant le jeu.\n\nUn palet après l'autre, sans arrêter le jeu : quand un but est marqué ou que le palet sort, le coach en relance un avec une nouvelle couleur. Présences de trente secondes.",
+      points_cles: ["Écouter la couleur avant de toucher le palet", "Lever la tête pour voir quelle cage est libre", "En défense, se placer selon la règle du moment"],
+      corrections: ["Les joueurs jouent toujours vers la même cage → le coach multiplie les « rouge »", "Ils n'ont pas entendu → l'équipe qui se trompe perd le palet", "Tout le monde va au palet → un joueur reste devant la cage qui compte"],
+      materiel: "2 cages\n15 palets\nChasubles",
+      variantes: "Plus simple : deux couleurs seulement. Plus dur : la couleur change pendant le jeu, au coup de sifflet.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          CG(100, 60, "bas"), CG(100, 240, "haut"), J(220, 150, "C"), P(160, 150),
+          J(130, 120), J(150, 190), J(100, 150, "O", "", "bleu"), J(170, 110, "O", "", "bleu"),
+          L("passe", [[214, 150], [166, 150]], "rouge"),
+          T(150, 270, "« Noir », « rouge » ou « bleu »", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_gardien_regarder_derriere_puis_choisir",
+      forme: "",
+      nom: "Le gardien : regarder derrière la cage, puis choisir son tireur",
+      categorie: "gardien",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Suivre le palet derrière sa cage, puis se placer très vite face au joueur qui reçoit la passe dans l'enclave.",
+      description:
+        "Un passeur derrière la cage avec des palets, trois tireurs dans l'enclave : un devant, un à chaque poteau éloigné. Le gardien tourne la tête pour voir le palet derrière lui, du côté où il est. Le passeur sert l'un des trois tireurs ; le gardien se retourne, trouve le palet, se place et arrête.\n\nLe tireur attend que le gardien soit en position avant de tirer : on ne travaille pas le tir rapide, mais la lecture. Le passeur change de côté derrière la cage tous les trois palets.",
+      points_cles: ["La tête tourne du côté où est le palet, pas de l'autre", "Se placer d'abord, puis se fixer en position", "Lire la crosse du passeur pour anticiper"],
+      corrections: ["Le gardien regarde du mauvais côté de la cage → il suit le palet par-dessus l'épaule du bon côté", "Il se retourne et reste au poteau → il se recentre sur le tireur", "Il plonge avant la passe → il attend que le palet parte"],
+      materiel: "15 palets",
+      variantes: "Plus simple : deux tireurs. Plus dur : le tireur tire sans attendre.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), J(20, 150), P(26, 156), J(110, 150), J(90, 100), J(90, 200),
+          L("passe", [[26, 160], [40, 186], [84, 198]], "rouge"), L("tir", [[86, 196], [56, 156]], "rouge"),
+          T(120, 40, "Voir le palet derrière,\nse retourner, se placer", "bleu", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_gardien_deux_cages",
+      forme: "",
+      nom: "Le gardien : deux cages, deux tirs",
+      categorie: "gardien",
+      niveau: "intermediaire",
+      duree: 6,
+      objectif: "Enchaîner un arrêt, un déplacement en patinant et un second arrêt dans une autre cage, en arrivant prêt.",
+      description:
+        "Deux cages côte à côte, à quelques mètres l'une de l'autre, un tireur devant chacune. Le gardien arrête le tir du premier, puis patine jusqu'à la seconde cage, se place et arrête le tir du second. Il revient ensuite vers la première.\n\nLes tireurs attendent que le gardien soit en position. Six allers-retours, puis changement de gardien. Avec plusieurs gardiens, on installe quatre cages.",
+      points_cles: ["Après l'arrêt, se relever et partir tout de suite", "Patiner en regardant le second tireur", "Arriver arrêté, en position, avant le tir"],
+      corrections: ["Le gardien arrive en glissant devant la cage → il freine avant", "Il tourne le dos au tireur en patinant → il patine de côté, le regard vers lui", "Il se relève lentement → les jambes sous lui d'abord"],
+      materiel: "2 cages\n15 palets",
+      variantes: "Plus simple : le gardien marche, sans tir sur la seconde cage. Plus dur : le second tireur tire dès que le gardien arrive.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          CG(80, 100, "droite"), CG(80, 200, "droite"), J(92, 100, "G", "", "bleu"), J(170, 100), J(170, 200),
+          L("tir", [[164, 100], [98, 100]], "rouge"), L("patin", [[92, 110], [100, 150], [92, 190]], "bleu"),
+          L("tir", [[164, 200], [98, 200]], "rouge"),
+          T(140, 40, "Arrêter, patiner,\nse placer, arrêter", "bleu", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_gardien_tirs_par_la_bande",
+      forme: "",
+      nom: "Le gardien : les tirs qui ricochent sur la bande",
+      categorie: "gardien",
+      niveau: "intermediaire",
+      duree: 6,
+      objectif: "S'habituer aux palets déviés et aux trajectoires qui changent : une cage dans le coin, les tirs ricochent sur la bande avant d'y arriver.",
+      description:
+        "Une cage posée en biais dans un coin, ouverte vers la glace, à deux mètres de la bande. Un tireur, plus haut, tire contre la bande de façon que le palet ricoche vers la cage. Le gardien suit le palet depuis la crosse du tireur jusqu'au rebond sur la bande, et s'ajuste.\n\nAprès plusieurs tirs, on tourne la cage dans l'autre sens. Le tireur attend que le gardien soit prêt ; ce n'est pas un exercice de rafale.",
+      points_cles: ["Suivre le palet jusqu'au rebond, pas la crosse du tireur", "Rester en position de base pendant le ricochet", "Ajuster en petits pas, pas en grand déplacement"],
+      corrections: ["Le gardien se place face au tireur et ignore le rebond → il se place face au point de rebond", "Il se crispe → genoux souples, mains devant", "Le tireur enchaîne trop vite → un tir, le gardien prêt, puis le suivant"],
+      materiel: "1 cage\n15 palets",
+      variantes: "Plus simple : palets poussés doucement contre la bande. Plus dur : le tireur choisit entre tir direct et ricochet.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          CG(80, 262, "droite"), J(92, 260, "G", "", "bleu"), J(180, 200), P(174, 204),
+          L("tir", [[172, 208], [140, 296]], "rouge"), L("tir", [[138, 296], [100, 264]], "rouge"),
+          T(140, 60, "Le palet ricoche sur la bande\navant d'arriver à la cage", "bleu", "petit"),
+        ],
+      },
+    }),
+
+    /* ── Finition à deux, variété de tirs, hanches ouvertes ─────── */
+
+    ex({
+      id: "cat_un_large_un_au_second_poteau",
+      forme: "duo",
+      nom: "Un large, un au second poteau",
+      categorie: "tir",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Attaquer la cage à deux en étirant la défense : le porteur déborde par la bande, son partenaire file au second poteau par le milieu.",
+      description:
+        "Deux joueurs partent au coup de sifflet d'un coin de la zone neutre. Le premier prend un palet, contourne un plot et remonte le long de la bande ; le second coupe vers les points de mise au jeu, sprinte pour venir le soutenir et reçoit sa passe. Le porteur de départ coupe alors au milieu et file droit vers le second poteau, les pieds toujours en action.\n\nLe nouveau porteur entre large et tire, ou sert celui qui arrive au second poteau. Après la passe, il va lui aussi au but. Les deux bouts de la glace peuvent travailler en même temps.",
+      points_cles: ["Le joueur sans palet va jusqu'au poteau, pas au milieu de l'enclave", "Les pieds ne s'arrêtent pas avant le but", "Après la passe, aller au but pour le rebond"],
+      corrections: ["Le second joueur s'arrête au haut de l'enclave → il va jusqu'au poteau", "Les deux attaquants arrivent du même côté → l'un large, l'autre par le milieu", "Le porteur tire de loin sans regarder → il lève la tête vers le second poteau"],
+      materiel: "2 plots\n15 palets",
+      variantes: "Plus simple : le coach sert le premier à la bande, sans plot. Plus dur : un défenseur recule entre les deux et doit choisir.",
+      schema: {
+        vue: "entiere",
+        objets: [
+          G2(), K(330, 270), J(270, 280), P(278, 276), J(270, 250),
+          L("conduite", [[280, 276], [330, 288], [360, 270]]), L("patin", [[276, 248], [350, 220], [380, 250]]),
+          L("passe", [[362, 268], [380, 256]], "rouge"),
+          L("patin", [[366, 266], [420, 200], [470, 160], [534, 138]]), L("conduite", [[386, 254], [460, 250], [490, 220]]),
+          L("passe", [[492, 216], [530, 142]], "rouge"),
+          T(80, 40, "Le porteur large,\nle partenaire au second poteau", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_trois_cages_trois_tirs",
+      forme: "vagues",
+      nom: "Trois cages, trois tirs différents",
+      categorie: "tir",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Enchaîner trois façons de tirer sur trois cages, sans pause : un tir de l'angle, un revers, un tir du poignet.",
+      description:
+        "Trois cages dans une zone : la cage de la zone, et deux cages mobiles posées dans le haut de la zone, tournées vers le milieu, un gardien dans chacune si possible. Le joueur reçoit une passe du coin et tire de l'angle sur la première cage. Il ramasse un palet libre et va tirer du revers sur la deuxième, puis un troisième palet et un tir du poignet sur la troisième.\n\nIl finit en reprenant un rebond ou un palet libre pour lancer le joueur suivant. Les gardiens changent de cage de temps en temps.",
+      points_cles: ["Un geste par cage : l'angle, le revers, le poignet", "Ramasser le palet en patinant, sans s'arrêter", "Viser avant de tirer, même en enchaînant"],
+      corrections: ["Le joueur tire les trois fois en coup droit → le revers est obligatoire sur la deuxième", "Il s'arrête pour ramasser → il ramasse dans sa course", "Il tire sans regarder la cage → un coup d'œil avant chaque tir"],
+      materiel: "3 cages\n20 palets",
+      variantes: "Plus simple : deux cages. Plus dur : le joueur choisit l'ordre des tirs et le coach annonce le geste au dernier moment.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), CG(170, 60, "gauche"), CG(170, 240, "gauche"), J(50, 285), P(56, 280), J(120, 220),
+          L("passe", [[58, 278], [114, 226]], "rouge"), L("tir", [[116, 218], [56, 160]], "rouge"),
+          L("patin", [[124, 212], [130, 260], [150, 250]]), L("tir", [[150, 250], [164, 244]], "rouge"),
+          L("patin", [[150, 240], [120, 120], [140, 70]]), L("tir", [[142, 68], [164, 62]], "rouge"),
+          T(190, 140, "1. angle\n2. revers\n3. poignet", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_quatre_tirs_a_deux",
+      forme: "duo",
+      nom: "Quatre tirs à deux : la pointe, l'enclave, la pointe, le tour de cage",
+      categorie: "tir",
+      niveau: "intermediaire",
+      duree: 10,
+      objectif: "Associer un attaquant et un défenseur sur une séquence de tirs variés, chacun allant au but quand l'autre tire.",
+      description:
+        "Un attaquant et un défenseur, le gardien. 1. L'attaquant passe au défenseur, à la pointe ; le défenseur glisse le long de la ligne bleue et tire, l'attaquant va devant la cage dévier ou reprendre. 2. L'attaquant ramasse un palet dans un cercle, tourne autour et tire du haut de l'enclave. 3. Il ressort un autre palet vers le défenseur, qui tire à nouveau. 4. L'attaquant ramasse un dernier palet et finit par un tour de cage ou une sortie du coin face au but.\n\nPuis l'autre paire. On change de côté à chaque série.",
+      points_cles: ["Le défenseur tire bas, l'attaquant est devant la cage à ce moment-là", "Chaque tir de l'attaquant se fait en mouvement", "Le tour de cage se fait au ras du poteau"],
+      corrections: ["L'attaquant regarde le tir de la pointe au lieu d'aller au but → il y est avant le tir", "Le défenseur tire arrêté → il glisse d'abord", "L'attaquant s'éloigne de la cage pour faire le tour → au ras du poteau"],
+      materiel: "20 palets",
+      variantes: "Plus simple : deux tirs seulement, un chacun. Plus dur : un défenseur adverse devant la cage gêne l'attaquant.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), J(205, 230, "D"), J(120, 260), P(114, 256),
+          L("passe", [[124, 254], [198, 232]], "rouge"), L("conduite", [[205, 226], [200, 190]]), L("tir", [[198, 186], [56, 156]], "rouge"),
+          L("patin", [[118, 252], [74, 180]]), L("patin", [[100, 220], [130, 190], [140, 150]]), L("tir", [[136, 148], [56, 150]], "rouge"),
+          L("patin", [[70, 250], [30, 200], [26, 150], [44, 130]]),
+          T(60, 40, "Pointe, enclave, pointe,\npuis le tour de cage", "noir", "petit"),
+        ],
+      },
+    }),
+
+    ex({
+      id: "cat_hanches_ouvertes_avec_palet",
+      forme: "vagues",
+      nom: "Patiner hanches ouvertes, le palet protégé",
+      categorie: "maniement",
+      niveau: "intermediaire",
+      duree: 8,
+      objectif: "Se déplacer de côté, les pointes des patins vers l'extérieur, pour protéger le palet et garder des passes possibles des deux côtés.",
+      description:
+        "D'abord sans palet, le long de la ligne bleue : le joueur glisse de côté, talons face à face, pointes vers l'extérieur, le buste tourné vers la cage. Puis avec un palet : il remonte la ligne bleue de la bande vers le milieu, hanches ouvertes, palet devant lui, en regardant la cage et ses partenaires.\n\nAvec un défenseur qui le suit d'un côté, il garde le palet du côté opposé, et peut passer vers l'un ou l'autre de ses partenaires, à la bande ou devant la cage. On change de sens pour ouvrir les deux côtés.",
+      points_cles: ["Talons face à face, genoux fléchis, le poids au milieu", "Le buste tourné vers le jeu, pas vers la direction du déplacement", "Le palet devant soi, prêt à partir des deux côtés"],
+      corrections: ["Le joueur se redresse et perd l'équilibre → genoux plus fléchis, ouverture moins grande", "Il tourne le dos au jeu → il regarde la cage pendant la glisse", "Le palet traîne derrière → il reste devant le corps"],
+      techniques: ["TS.P 6"],
+      materiel: "15 palets",
+      variantes: "Plus simple : sans palet, sur la ligne. Plus dur : en tirant à la fin de la glisse, sans repositionner les patins.",
+      schema: {
+        vue: "moitie",
+        objets: [
+          G1(), J(220, 270), P(212, 270), J(130, 280), J(70, 170), J(200, 230, "O", "", "bleu"),
+          L("glisse", [[220, 262], [220, 160]]), L("passe", [[214, 160], [76, 168]], "rouge"), L("passe", [[214, 170], [136, 274]], "rouge"),
+          T(60, 40, "De côté, hanches ouvertes,\nle palet devant soi", "noir", "petit"),
         ],
       },
     }),
