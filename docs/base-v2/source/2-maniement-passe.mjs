@@ -28,7 +28,7 @@ export default [
     ["Voir le palet dans le bas du regard, sans pencher la tête", "Ralentir plutôt que baisser les yeux", "Garder les mains loin du ventre"],
     [["Le joueur répond en retard", "le signal arrive trop vite : une consigne toutes les trois secondes"], ["Il lève la tête et s'arrête", "deux poussées obligatoires entre deux annonces"]],
     "Avec une balle ou à l'arrêt.", "Deux signaux en même temps, un nombre et une couleur.",
-    { rempl: ["conduite_tete_haute", "carre_signal", "huit_palet_tete_haute"], tech: ["TS.M 1", "TS.P 7"], src: ["HPU:Creativity, Agility"] }),
+    { rempl: ["conduite_tete_haute", "carre_signal", "huit_palet_tete_haute", "chaos_tete_haute"], tech: ["TS.M 1", "TS.P 7"], src: ["HPU:Creativity, Agility"] }),
 
   fiche("evo_feinter", "Feinter pour de vrai", ["maniement", "feinte"], [2, 3], "4-16~8", "zone", "plot:3/file; palet:1/joueur",
     "Faire bouger un défenseur avec une seule feinte, puis partir de l'autre côté.",
@@ -42,7 +42,7 @@ export default [
     ["Montrer longtemps, partir vite", "Une feinte sert à déplacer l'autre : s'il ne bouge pas, on garde le côté montré", "Changer de vitesse à la sortie, sinon il revient"],
     [["La feinte se fait trop près", "la commencer à deux longueurs de crosse"], ["Trois feintes à la suite", "une seule, puis on part"], ["Le joueur regarde le palet", "fixer les patins puis la poitrine du défenseur"]],
     "Rester aux étapes 1 et 2, en marchant.", "Deux défenseurs l'un derrière l'autre, à cinq mètres.",
-    { rempl: ["feintes_cone"], tech: ["TS.M 2", "TS.M 4"], src: ["U12:Puck Control, Deception (exaggerated moves)", "OMH:Novice, evasive moves on coach"] }),
+    { rempl: ["feintes_cone", "feinte_tete_epaule", "lire_la_crosse"], tech: ["TS.M 2", "TS.M 4"], src: ["U12:Puck Control, Deception (exaggerated moves)", "OMH:Novice, evasive moves on coach"] }),
 
   fiche("evo_proteger", "Protéger son palet", ["maniement", "protection"], [2, 3], "4-16~8", "bande", "palet:1/duo; plot:4/atelier",
     "Mettre son corps entre l'adversaire et le palet, puis repartir au lieu de seulement résister.",
@@ -96,7 +96,7 @@ export default [
     ["Regarder derrière soi avant que le palet arrive", "Le corps contre la bande, pas à un mètre", "L'échange se fait de main à main, pas en passe"],
     [["Le palet passe derrière la palette", "coller aussi un patin à la bande"], ["Les deux joueurs se rentrent dedans", "le porteur passe côté bande, l'autre côté jeu : le dire avant"]],
     "Palet glissé lentement à la main par le coach.", "Un défenseur part du devant de la cage à l'arrêt du palet.",
-    { tech: ["TS.M 3.1", "TS.M 4"], secu: "Le défenseur ajouté s'arrête à une crosse : aucun contact sur un joueur face à la bande.", src: ["U14:Wrap/Puck Protection Progression", "U14:High Roll Shooting"] }),
+    { rempl: ["sortir_du_coin_et_tirer"], tech: ["TS.M 3.1", "TS.M 4"], secu: "Le défenseur ajouté s'arrête à une crosse : aucun contact sur un joueur face à la bande.", src: ["U14:Wrap/Puck Protection Progression", "U14:High Roll Shooting"] }),
 
   /* ── Passe ─────────────────────────────────────────────────── */
   fiche("evo_passer_recevoir", "Passer juste, recevoir en silence", ["passe", "technique"], [1, 2], "2-24~12", "largeur", "palet:1/duo",
@@ -152,7 +152,7 @@ export default [
     ["La première poussée part en même temps que la passe", "Palette au sol dès qu'on a donné", "Demander la passe là où l'on arrive"],
     [["Le passeur regarde sa passe", "au départ du palet, le pied est déjà levé"], ["Le relais attend trop", "il rend en deux touches au plus"]],
     "Relais tenu par le coach.", "Le relais choisit : il rend, ou il garde et tire.",
-    { rempl: ["passe_et_suit", "donne_et_va", "un_contre_un_passeur"], tech: ["TS.P 11"], src: ["OMH:Atom, give & go x 2", "U12:Agility, Stickhandling, Passing"] }),
+    { rempl: ["passe_et_suit", "donne_et_va", "un_contre_un_passeur", "passe_tcheque"], tech: ["TS.P 11"], src: ["OMH:Atom, give & go x 2", "U12:Agility, Stickhandling, Passing"] }),
 
   fiche("evo_conserver", "Garder le palet à plusieurs", ["passe", "conservation"], [1, 3], "4-16~8", "cercle", "palet:4/atelier; plot:4/atelier; chasuble:4",
     "Trouver la ligne libre : bouger après avoir donné, et passer avant d'être pris.",
@@ -193,7 +193,7 @@ export default [
     ["Un regard avant, un regard pendant", "Le premier contact pousse déjà le palet vers la sortie", "Hanches ouvertes, palette au sol"],
     [["Le palet est arrêté puis déplacé", "viser une touche entre la réception et la passe"], ["Le relais se tourne vers le défenseur", "le défenseur dit « là » les premières fois"]],
     "Étape 1 avec un passeur à cinq mètres.", "Étape 3 en une touche.",
-    { rempl: ["recevoir_en_ouvrant", "controle_oriente"], tech: ["TS.M 4", "TS.P 19", "TF.A 2"], src: ["HSH:Shooting off a pass, find open areas", "U14:Tika Taka Passing"] }),
+    { rempl: ["recevoir_en_ouvrant", "controle_oriente", "recevoir_dos_au_jeu"], tech: ["TS.M 4", "TS.P 19", "TF.A 2"], src: ["HSH:Shooting off a pass, find open areas", "U14:Tika Taka Passing"] }),
 
   fiche("evo_longue_passe", "La longue passe", ["passe", "longue"], [2, 3], "6-16~8 g1", "glace_entiere", "palet:20",
     "Traverser la zone neutre d'une seule passe, avec un receveur qui arrive lancé.",
@@ -201,12 +201,13 @@ export default [
     [
       ["Trouver le moment", 5, "Le passeur est derrière sa cage. L'attaquant tourne à la bleue et ne montre sa palette que lorsque le passeur lève la tête.", "Recevoir entre la bleue et la rouge, en vitesse.", E(G(548, 150), J(575, 200), P(565, 205), J(330, 60), pat([336, 70], [385, 100], [385, 190], [320, 220], [260, 218]), pas([556, 206], [420, 236], [282, 222]), T(396, 62, "Tourner, puis montrer\nsa palette", "noir", "moyen"))],
       ["Changer de côté d'abord", 6, "Deux défenseurs. Le premier donne au second, à plat, d'un bord à l'autre, et recule pour assurer. Le second cherche la longue passe.", "Deux passes propres avant la bleue.", E(G(548, 150), J(520, 80, "D", "1"), P(508, 84), J(520, 225, "D", "2"), J(330, 90), J(330, 210), pas([514, 92], [518, 212]), arr([526, 90], [545, 110], [560, 128]), pat([322, 96], [300, 150], [250, 180]), pas([508, 224], [390, 214], [262, 186]), pat([320, 214], [250, 236], [180, 220]), T(420, 52, "1 donne, puis recule", "noir", "moyen"))],
-      ["Finir à deux contre le gardien", 6, "Même départ, les deux attaquants jouent la suite contre le gardien. Les défenseurs montent jusqu'à la rouge.", null, E(G(), G(548, 150), J(520, 225, "D", "2"), P(508, 222), J(520, 90, "D", "1"), J(270, 95), J(270, 205), pas([500, 222], [390, 214], [284, 208]), pas([262, 202], [190, 110]), pat([262, 96], [200, 98], [140, 112]), pat([262, 210], [190, 214], [90, 180]), tir([130, 116], [70, 144]), pat([510, 90], [420, 90], [320, 110]), T(360, 62, "Les défenseurs suivent\njusqu'à la rouge", "noir", "moyen"))],
+      ["Finir à deux contre le gardien", 6, "Même départ, les deux attaquants jouent la suite contre le gardien. Les défenseurs montent jusqu'à la rouge.", "Un tir cadré deux fois sur trois.", E(G(), G(548, 150), J(520, 225, "D", "2"), P(508, 222), J(520, 90, "D", "1"), J(270, 95), J(270, 205), pas([500, 222], [390, 214], [284, 208]), pas([262, 202], [190, 110]), pat([262, 96], [200, 98], [140, 112]), pat([262, 210], [190, 214], [90, 180]), tir([130, 116], [70, 144]), pat([510, 90], [420, 90], [320, 110]), T(360, 62, "Les défenseurs suivent\njusqu'à la rouge", "noir", "moyen"))],
+      ["Rendre ou lancer", 6, "Deux contre deux. L'attaquant au milieu reçoit du coin et choisit : rendre tout de suite au passeur lancé, si un défenseur ferme ; ou conduire, puis lancer le palet loin devant lui, si le couloir est libre.", null, S("deux_contre_deux_redoubler_ou_lancer")],
     ],
     ["La passe est forte, à plat, devant le receveur", "L'attaquant arrive au lieu d'attendre", "Si la ligne est fermée, on redonne derrière, on ne force pas"],
     [["L'attaquant attend à la rouge", "il doit rester en mouvement en arc"], ["La passe part trop tard", "le passeur lève la tête avant de prendre le palet"], ["Passe au milieu dans la crosse d'un défenseur", "chercher le bord, jamais le plein centre en premier"]],
     "Passe jusqu'à la bleue seulement.", "Un adversaire gêne la passe entre les deux défenseurs.",
-    { tech: ["TS.P 2"], src: ["OMH:Team Sweden U18, 2 on 0 Stretch Drill", "U12:Stretch Pass Short Version"] }),
+    { rempl: ["deux_contre_deux_redoubler_ou_lancer"], tech: ["TS.P 2"], src: ["OMH:Team Sweden U18, 2 on 0 Stretch Drill", "U12:Stretch Pass Short Version", "HN9:2 on 2 give and go or headman"] }),
 
   fiche("evo_passer_prendre_place", "Donner un nom, prendre une place", ["passe", "mouvement"], [2, 3], "8-20~12", "zone", "palet:3; plot:4",
     "S'échauffer en passes en gardant la trace de plusieurs palets et de ses partenaires.",
@@ -219,5 +220,5 @@ export default [
     ["Le nom avant la passe", "Regarder ailleurs que vers son palet", "Prendre la place vite : elle est attendue"],
     [["Tout le monde appelle en même temps", "c'est le passeur qui choisit et qui parle"], ["Collisions au milieu", "on contourne toujours par la droite"]],
     "À l'arrêt, sans changer de place.", "Interdire de rendre à celui qui vient de donner.",
-    { src: ["OMH:U17, Pass and Replace"] }),
+    { rempl: ["passe_et_remplace"], src: ["OMH:U17, Pass and Replace"] }),
 ];

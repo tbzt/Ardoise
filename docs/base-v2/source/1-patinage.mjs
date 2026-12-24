@@ -94,7 +94,7 @@ export default [
     ["Le patin intérieur ouvre le virage, un demi-pied devant l'autre", "Fléchir à l'entrée, pousser dès la moitié", "La crosse et le regard montrent la sortie avant les patins"],
     [["Le virage s'élargit", "le joueur est droit : plus de flexion et le poids sur l'intérieur"], ["Le palet reste dans le plot", "écarter les mains du corps avant d'entrer"], ["Arrêt à la sortie", "deux poussées croisées obligatoires en sortant"]],
     "Plots plus écartés, étapes 1 et 2.", "Étape 4 avec un tour complet autour du plot avant le sprint.",
-    { rempl: ["virages_serres", "educ_virage_360", "scooter_cercles"], tech: ["TS.P 5", "TS.P 7", "TF.M 2"], src: ["OMH:Tight Turn Competition", "HSK:Turning, dive into turn"] }),
+    { rempl: ["virages_serres", "educ_virage_360", "scooter_cercles", "courses_au_palet"], tech: ["TS.P 5", "TS.P 7", "TF.M 2"], src: ["OMH:Tight Turn Competition", "HSK:Turning, dive into turn"] }),
 
   fiche("evo_croises", "Croiser en avant", ["patinage", "croise"], [2, 3], "4-20~10", "cercle", "crosse_au_sol:1/duo",
     "Accélérer dans la courbe : les deux patins poussent, celui du dehors et celui du dedans.",
@@ -121,7 +121,7 @@ export default [
     ["Préparer la courbe suivante avant d'avoir fini celle-ci", "Croiser régulièrement plutôt que vite", "Distance de deux longueurs avec celui de devant"],
     [["On va droit puis on tourne d'un coup", "poser un plot au milieu de la courbe et passer dehors"], ["Le côté faible se fait en glissant", "ralentir jusqu'à pouvoir croiser, puis garder cette vitesse"]],
     "Trois cercles au lieu de cinq, sans palet.", "Un cercle en marche arrière sur les cinq.",
-    { rempl: ["cinq_cercles", "croises_cinq_cercles", "banane"], tech: ["TS.P 7", "TS.P 9", "TF.M 2"] }),
+    { rempl: ["cinq_cercles", "croises_cinq_cercles", "banane", "double_h"], tech: ["TS.P 7", "TS.P 9", "TF.M 2"] }),
 
   fiche("evo_marche_arriere", "Reculer : du C à la vitesse", ["patinage", "arriere"], [1, 2], "4-20~10", "largeur", "plot:5/file",
     "Reculer assis, régulier, sans regarder ses patins, puis en changeant de direction.",
@@ -183,10 +183,11 @@ export default [
     [
       ["Reculer avec le palet", 4, "Sur la largeur, palet devant soi. On recule en le ramenant par petites touches. Retour en avant.", "Une largeur sans perdre le palet.", S("conduite_marche_arriere")],
       ["Pivoter au point", 5, "On va au point de mise au jeu, on pivote en gardant le palet loin du plot imaginaire, on recule jusqu'à la bande, on repart en avant vers le point suivant.", "Le palet reste du côté opposé au point.", M(J(245, 40), P(236, 46), K(100, 80), con([232, 48], [170, 74], [112, 80]), arr([104, 70], [102, 40], [100, 16]), con([92, 24], [70, 60], [66, 100]), T(120, 58, "Pivot au point"), T(118, 24, "On recule vers la bande"))],
-      ["Choisir sa sortie", 5, "Le coach se tient à deux mètres du point et avance d'un côté. On pivote de l'autre et on attaque la cage.", null, M(G(), J(245, 40), P(236, 46), C(122, 104), K(100, 80), con([232, 48], [170, 74], [112, 78]), con([96, 70], [78, 92], [76, 125]), L("tir", [[76, 130], [60, 142]], "rouge"), T(140, 116, "Le coach ferme\nun côté"))],
+      ["Choisir sa sortie", 5, "Le coach se tient à deux mètres du point et avance d'un côté. On pivote de l'autre et on attaque la cage.", "Sortir du côté libre quatre fois sur cinq.", M(G(), J(245, 40), P(236, 46), C(122, 104), K(100, 80), con([232, 48], [170, 74], [112, 78]), con([96, 70], [78, 92], [76, 125]), L("tir", [[76, 130], [60, 142]], "rouge"), T(140, 116, "Le coach ferme\nun côté"))],
+      ["Hanches ouvertes", 5, "Le long de la bleue, on glisse de côté, talons face à face, buste tourné vers la cage, palet devant soi. Un défenseur suit d'un côté : on garde le palet de l'autre et on sert un partenaire.", null, S("hanches_ouvertes_avec_palet")],
     ],
     ["Le palet s'éloigne du corps avant que les patins tournent", "Les épaules finissent de tourner avant de repartir", "Fléchi pendant tout le pivot"],
     [["Le palet passe devant l'adversaire", "le corps passe entre lui et le palet, toujours"], ["Le joueur s'arrête au point", "réduire la vitesse d'entrée, garder la glisse"]],
     "Sans palet, étape 2.", "Un défenseur réel à la place du coach.",
-    { rempl: ["conduite_marche_arriere"], tech: ["TS.P 3", "TS.P 20", "TS.M 3.1"], src: ["OMH:Warm-Up, Basketball Pivots"] }),
+    { rempl: ["conduite_marche_arriere", "hanches_ouvertes_avec_palet"], tech: ["TS.P 3", "TS.P 20", "TS.M 3.1"], src: ["OMH:Warm-Up, Basketball Pivots", "UPW:Mohawking"] }),
 ];

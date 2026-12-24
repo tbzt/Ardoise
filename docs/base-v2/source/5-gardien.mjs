@@ -71,7 +71,7 @@ export default [
     ["La tête tourne la première", "Pousser avec la jambe du dehors, jambière à plat", "Si le palet est à portée de gant : on le couvre"],
     [["Le gardien reste au sol, face au premier tir", "le toucher à l'épaule : il doit déjà avoir tourné la tête"], ["Il plonge", "les deux genoux restent sous le corps"]],
     "Deuxième tir annoncé.", "Le deuxième tireur peut passer.",
-    { rempl: ["gardien_rebonds", "gardien_trois_palets", "gardien_tir_contre"], rythme: "10/30x8", src: ["BER:Simple Rebound Drill ; 3-Puck / 2-Shot", "KOH:Tight Recoveries off Block ; 3 Puck Battle", "U17:Scramble Tactics & Rebound"] }),
+    { rempl: ["gardien_rebonds", "gardien_trois_palets", "gardien_tir_contre", "gardien_tirs_par_la_bande"], rythme: "10/30x8", src: ["BER:Simple Rebound Drill ; 3-Puck / 2-Shot", "KOH:Tight Recoveries off Block ; 3 Puck Battle", "U17:Scramble Tactics & Rebound"] }),
 
   fiche("evo_gardien_lateral", "Gardien : suivre la passe", ["gardien", "deplacement"], [2, 3], "2-6~3 g1", "zone", "palet:20",
     "Traverser à temps, debout si l'on peut, au sol s'il le faut.",
@@ -85,7 +85,7 @@ export default [
     ["Tourner la hanche avant de pousser", "Petits pas quand le palet est lent, grande poussée quand il traverse", "Buste au-dessus des genoux"],
     [["Le gardien dépasse", "viser le palet, pas le poteau"], ["Il ouvre entre les jambes", "la crosse voyage devant, au milieu"]],
     "Tireur arrêté, passe annoncée.", "Trois tireurs, une seule touche.",
-    { rempl: ["gardien_passe_transversale"], src: ["U17:Lateral Feeds 1 et 2", "BER:Lateral Movement With Screen ; Tight Lateral Movement"] }),
+    { rempl: ["gardien_passe_transversale", "gardien_tir_ou_passe"], src: ["U17:Lateral Feeds 1 et 2", "BER:Lateral Movement With Screen ; Tight Lateral Movement"] }),
 
   fiche("evo_gardien_poteau", "Gardien : quand le palet est derrière", ["gardien", "poteau"], [2, 3], "1-6~3 g1", "enclave", "palet:15",
     "Tenir le poteau, regarder derrière, et savoir déjà qui attend devant.",
@@ -94,17 +94,18 @@ export default [
       ["Suivre", 5, "Un joueur se promène derrière la cage. Le gardien change de poteau quand le palet passe le milieu du filet.", "Ne jamais perdre le palet des yeux plus d'une seconde.", S("gardien_derriere_la_cage")],
       ["Arriver le premier", 5, "Le tireur fait le tour, le gardien traverse. Jambière contre le poteau, crosse devant l'ouverture.", "Poteau fermé quatre fois sur cinq.", S("gardien_course_au_poteau")],
       ["Regarder devant", 5, "Un passeur derrière, un tireur devant. Un coup d'œil par seconde vers l'enclave. À la passe, on quitte le poteau vers le tireur.", "Savoir dire où est le tireur avant la passe.", S("gardien_deux_menaces")],
-      ["Les deux dangers à la fois", 6, "Le porteur peut faire le tour, revenir ou passer devant. L'action va jusqu'au bout.", null, M(G(58, 128), J(22, 130), P(26, 142), J(130, 180), con([24, 150], [26, 176], [44, 192], [62, 184]), pas([34, 118], [80, 112], [122, 170]), T(150, 176, "Il attend la passe"), T(70, 214, "Tour de cage"))],
+      ["Les deux dangers à la fois", 6, "Le porteur peut faire le tour, revenir ou passer devant. Le gardien tient son poteau tant que le palet est sous la ligne de but, et le quitte quand il la passe. L'action va jusqu'au bout.", null, M(G(58, 128), J(22, 130), P(26, 142), J(130, 180), con([24, 150], [26, 176], [44, 192], [62, 184]), pas([34, 118], [80, 112], [122, 170]), T(150, 176, "Il attend la passe"), T(70, 214, "Tour de cage"))],
     ],
     ["Pas d'espace entre la jambière et le poteau", "La tête tourne, le corps reste", "Avancer vers la passe, ne pas rester collé au poteau"],
     [["Le gardien suit du corps chaque aller-retour", "il ne change de poteau qu'une fois le milieu franchi"], ["Il oublie l'enclave", "le tireur lève la main : il doit l'annoncer"]],
     "Porteur au pas.", "Deux joueurs devant la cage.",
-    { rempl: ["gardien_derriere_la_cage", "gardien_course_au_poteau", "gardien_deux_menaces"], src: ["U17:Pass out tactics", "BER:Breakaway / Wraparound ; Down Low Play 1 à 4", "KOH:Behind Net ; Visualize Head Checks"] }),
+    { rempl: ["gardien_derriere_la_cage", "gardien_course_au_poteau", "gardien_deux_menaces", "gardien_joueur_sort_du_coin", "gardien_regarder_derriere_puis_choisir"], src: ["U17:Pass out tactics", "BER:Breakaway / Wraparound ; Down Low Play 1 à 4", "KOH:Behind Net ; Visualize Head Checks", "IIT:Walkout"] }),
 
   fiche("evo_gardien_masque", "Gardien : trouver le palet dans le trafic", ["gardien", "vision"], [2, 3], "2-6~4 g1", "zone", "palet:20; obstacle:1",
     "Voir le palet partir malgré les joueurs, et rester grand quand on ne le voit pas.",
     "Tirs au sol depuis le haut des cercles ou la bleue, à demi-force.",
     [
+      ["Dos au jeu", 5, "Le gardien est face à son filet. Le tireur, jamais au même endroit, tape la glace. Le gardien se retourne, trouve le palet, se place, s'arrête. Le tireur attend qu'il soit prêt.", "Placé en deux secondes, sept fois sur dix.", S("gardien_se_retourner")],
       ["Regarder autour", 5, "Un écran immobile. Le gardien choisit un côté pour regarder, le plus court vers le palet, sans quitter son angle.", "Dire de quel côté il a vu partir le palet.", S("gardien_ecran")],
       ["L'écran bouge", 5, "Le joueur passe lentement d'un côté à l'autre. Le gardien change de fenêtre et se baisse plutôt que de se lever.", "Sept palets vus sur dix.", M(G(68, 150), J(106, 130, "O", "", "bleu"), J(215, 150), P(204, 152), L("patin", [[106, 142], [106, 162], [106, 178]], "bleu"), tir([198, 152], [78, 150]), T(130, 184, "Il traverse sans\ns'arrêter"), T(190, 116, "Tir au sol"))],
       ["Tir, puis second palet", 6, "Tir à travers l'écran ; aussitôt l'écran prend un palet posé à côté de lui et tire. Deux palets posés : le gardien ne sait pas lequel.", null, M(G(68, 150), J(108, 150, "O", "", "bleu"), P(112, 124), P(112, 178), J(215, 150), P(204, 152), tir([198, 154], [78, 156]), tir([108, 184], [66, 166]), tir([108, 118], [66, 136]), T(130, 106, "Gauche ou droite,\nl'écran choisit"))],
@@ -112,7 +113,7 @@ export default [
     ["Le tour le plus court vers le palet", "Descendre seulement après le départ du tir", "Mains devant, même sans voir"],
     [["Le gardien se redresse pour voir par-dessus", "regarder sous le bras ou sur le côté"], ["Il descend dès qu'il ne voit plus", "rester debout jusqu'au bruit du tir"]],
     "Écran qui s'écarte au moment du tir.", "Deux écrans, ou une déviation autorisée.",
-    { rempl: ["gardien_ecran"], src: ["BER:3-Puck / 2-Shot w/ Screen", "KOH:Screen and Rebound ; Finding Puck"] }),
+    { rempl: ["gardien_ecran", "gardien_se_retourner"], src: ["BER:3-Puck / 2-Shot w/ Screen", "KOH:Screen and Rebound ; Finding Puck", "USG:Stick tap and spin"] }),
 
   fiche("evo_gardien_relance", "Gardien : premier relanceur", ["gardien", "relance"], [2, 3], "2-6~4 g1", "zone", "palet:15",
     "Arrêter un palet qui longe la bande et le donner au bon endroit, sans risque.",
@@ -120,12 +121,13 @@ export default [
     [
       ["Arrêter derrière la cage", 5, "Le gardien part du bon côté, colle sa crosse à la planche et arrête le palet. Il le laisse à cinquante centimètres de la bande, puis revient.", "Cinq arrêts de suite, retour en cage en trois secondes.", M(G(66, 150), C(290, 30), P(278, 34), L("passe", [[272, 30], [160, 16], [60, 26], [22, 80], [18, 140]], "rouge"), pat([62, 138], [44, 112], [24, 124]), arr([30, 108], [50, 118], [62, 136]), T(110, 60, "Fort, contre la bande"))],
       ["Donner", 5, "Arrêt, puis passe courte à un partenaire posté. Le gardien dit « j'ai » ou « à toi ».", "La parole vient avant le contact.", S("gardien_premiere_relance")],
-      ["Choisir sous pression", 6, "Un adversaire part de la bleue. S'il vient vite, on laisse le palet et on rentre ; sinon on passe.", null, M(G(24, 142), P(18, 132), J(70, 60), J(70, 246), O(180, 110), patO([170, 112], [110, 100], [54, 92], [32, 112]), pas([22, 152], [34, 210], [60, 240]), pat([34, 146], [48, 160], [62, 156]), T(110, 180, "Il vient vite :\nlaisser et rentrer"))],
+      ["Choisir sous pression", 6, "Un adversaire part de la bleue. S'il vient vite, on laisse le palet et on rentre ; sinon on passe.", "Le bon choix quatre fois sur cinq.", M(G(24, 142), P(18, 132), J(70, 60), J(70, 246), O(180, 110), patO([170, 112], [110, 100], [54, 92], [32, 112]), pas([22, 152], [34, 210], [60, 240]), pat([34, 146], [48, 160], [62, 156]), T(110, 180, "Il vient vite :\nlaisser et rentrer"))],
+      ["Diriger son défenseur", 6, "Un défenseur revient sur le palet, un attaquant le suit. Avant qu'il arrive, le gardien dit un mot : « bande », « derrière » ou « laisse ». Le défenseur exécute sans se retourner.", null, S("gardien_parle_a_ses_defenseurs")],
     ],
     ["Regarder l'adversaire avant de sortir", "Deux mains sur la crosse pour passer", "Le retour en cage fait partie de l'exercice"],
     [["Le gardien sort trop tard", "partir quand le palet quitte la crosse du coach"], ["Passe devant la cage", "interdite : bande ou coin seulement"]],
     "Palet déjà arrêté.", "Le coach envoie de l'un ou l'autre côté sans prévenir.",
-    { rempl: ["gardien_premiere_relance"], src: ["USB:Rim stop", "AGO:Puck handling", "BER:Puck Handling Warm-Up"] }),
+    { rempl: ["gardien_premiere_relance", "gardien_parle_a_ses_defenseurs"], src: ["USB:Rim stop", "AGO:Puck handling", "BER:Puck Handling Warm-Up", "HQC:Communication"] }),
 
   fiche("evo_gardien_combine", "Gardien : quatre tirs, quatre problèmes", ["gardien", "jeu"], [3, 3], "3-8~5 g1", "zone", "palet:20",
     "Enchaîner des situations différentes sans perdre sa position entre deux.",
@@ -138,7 +140,7 @@ export default [
     ["Respirer et se replacer entre deux tirs", "Oublier le palet précédent, but ou arrêt", "Voir tout le monde avant chaque départ"],
     [["Le rythme s'emballe", "c'est le gardien qui dit « prêt »"], ["Position négligée au troisième tir", "couper la série à deux tirs"]],
     "Deux postes seulement.", "Deux gardiens qui changent à chaque but.",
-    { src: ["USB:Around the World", "BER:Mini-Breakaways", "KOH:compete games"] }),
+    { rempl: ["gardien_trois_menaces"], src: ["USB:Around the World", "BER:Mini-Breakaways", "KOH:compete games"] }),
 
   fiche("evo_gardien_jouer", "Gardien : se défier à deux", ["gardien", "jeu"], [1, 3], "0-4~2 g2", "zone", "palet:10; cage_mobile:2; balle:4",
     "Travailler les déplacements et les gants sans tireur, en jouant contre l'autre gardien.",
@@ -151,5 +153,5 @@ export default [
     ["Toujours face au jeu", "Le retour au milieu après chaque geste", "Compter à voix haute"],
     [["Les gardiens se redressent", "le point ne compte que genoux fléchis"], ["Un gardien attend", "les deux travaillent en même temps, toujours"]],
     "Étape 2 avec un ballon léger.", "Étape 3 avec deux palets.",
-    { rempl: ["gardien_chat"], src: ["USB:Goalie tennis ; two nets game", "KOH:Redirected Shot"] }),
+    { rempl: ["gardien_chat", "gardien_tennis"], src: ["USB:Goalie tennis ; two nets game", "KOH:Redirected Shot"] }),
 ];

@@ -6839,7 +6839,8 @@
    "remplace": [
     "cat_virages_serres",
     "cat_educ_virage_360",
-    "cat_scooter_cercles"
+    "cat_scooter_cercles",
+    "cat_courses_au_palet"
    ]
   },
   {
@@ -9307,7 +9308,7 @@
     "gardien_facultatif": false
    },
    "espace": "zone",
-   "duree": 14,
+   "duree": 19,
    "rythme": null,
    "materiel": [
     {
@@ -9575,7 +9576,7 @@
      "nom": "Choisir sa sortie",
      "minutes": 5,
      "consigne": "Le coach se tient à deux mètres du point et avance d'un côté. On pivote de l'autre et on attaque la cage.",
-     "passage": null,
+     "passage": "Sortir du côté libre quatre fois sur cinq.",
      "schema": {
       "vue": "moitie",
       "objets": [
@@ -9685,6 +9686,127 @@
        }
       ]
      }
+    },
+    {
+     "n": 4,
+     "nom": "Hanches ouvertes",
+     "minutes": 5,
+     "consigne": "Le long de la bleue, on glisse de côté, talons face à face, buste tourné vers la cage, palet devant soi. Un défenseur suit d'un côté : on garde le palet de l'autre et on sert un partenaire.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 220,
+        "y": 270,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 212,
+        "y": 270
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 130,
+        "y": 280,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 70,
+        "y": 170,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 200,
+        "y": 230,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 220,
+          "y": 262
+         },
+         {
+          "x": 220,
+          "y": 160
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 214,
+          "y": 160
+         },
+         {
+          "x": 76,
+          "y": 168
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 214,
+          "y": 170
+         },
+         {
+          "x": 136,
+          "y": 274
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o10",
+        "t": "texte",
+        "x": 60,
+        "y": 40,
+        "texte": "De côté, hanches ouvertes,\nle palet devant soi",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_hanches_ouvertes_avec_palet"
+     }
     }
    ],
    "points_cles": [
@@ -9717,11 +9839,16 @@
      {
       "code": "OMH",
       "reperes": "Warm-Up, Basketball Pivots"
+     },
+     {
+      "code": "UPW",
+      "reperes": "Mohawking"
      }
     ]
    },
    "remplace": [
-    "cat_conduite_marche_arriere"
+    "cat_conduite_marche_arriere",
+    "cat_hanches_ouvertes_avec_palet"
    ]
   },
   {
@@ -11253,7 +11380,8 @@
    "remplace": [
     "cat_cinq_cercles",
     "cat_croises_cinq_cercles",
-    "cat_banane"
+    "cat_banane",
+    "cat_double_h"
    ]
   },
   {
@@ -13003,7 +13131,8 @@
    "remplace": [
     "cat_conduite_tete_haute",
     "cat_carre_signal",
-    "cat_huit_palet_tete_haute"
+    "cat_huit_palet_tete_haute",
+    "cat_chaos_tete_haute"
    ]
   },
   {
@@ -13827,7 +13956,444 @@
     ]
    },
    "remplace": [
-    "cat_feintes_cone"
+    "cat_feintes_cone",
+    "cat_feinte_tete_epaule",
+    "cat_lire_la_crosse"
+   ]
+  },
+  {
+   "id": "evo_semer_avec_les_patins",
+   "nom": "Se défaire d'un défenseur avec ses patins",
+   "type": "evolutif",
+   "categorie": "maniement",
+   "theme": "feinte",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 4,
+    "ideal": 8,
+    "max": 16,
+    "gardiens": 1,
+    "gardien_facultatif": true
+   },
+   "espace": "moitie",
+   "duree": 17,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    },
+    {
+     "article": "plot",
+     "quantite": 4,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Tromper un défenseur par le poids, la vitesse ou un virage, sans compter sur les mains.",
+   "organisation": "Duos de niveau proche. Le défenseur joue à vitesse réduite les deux premiers passages. On change de rôle tous les cinq essais.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Montrer un côté",
+     "minutes": 5,
+     "consigne": "Face à face à trois mètres, d'abord sans palet. On charge franchement une jambe, épaules tournées, puis on pousse sur la carre intérieure de cette jambe et on part de l'autre côté, en croisant.",
+     "passage": "Le défenseur part du mauvais côté deux fois sur cinq.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "cone",
+        "x": 150,
+        "y": 100
+       },
+       {
+        "id": "o2",
+        "t": "cone",
+        "x": 150,
+        "y": 200
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 220,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 170,
+        "y": 150,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 216,
+          "y": 144
+         },
+         {
+          "x": 206,
+          "y": 120
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "acceleration",
+        "pts": [
+         {
+          "x": 210,
+          "y": 150
+         },
+         {
+          "x": 196,
+          "y": 176
+         },
+         {
+          "x": 150,
+          "y": 216
+         },
+         {
+          "x": 110,
+          "y": 220
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "arriere",
+        "pts": [
+         {
+          "x": 166,
+          "y": 150
+         },
+         {
+          "x": 150,
+          "y": 150
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 60,
+        "y": 40,
+        "texte": "Charger la jambe, montrer\nun côté, partir de l'autre",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_feinte_de_poids"
+     }
+    },
+    {
+     "n": 2,
+     "nom": "Ralentir, repartir",
+     "minutes": 6,
+     "consigne": "Avec le palet. À la bleue, on ralentit presque jusqu'à l'arrêt. Quand le défenseur s'arrête ou s'avance, trois poussées fortes à l'extérieur, puis la cage.",
+     "passage": "On voit nettement deux vitesses à chaque passage.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 290,
+        "y": 220,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 282,
+        "y": 224
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 200,
+        "y": 200,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 280,
+          "y": 224
+         },
+         {
+          "x": 236,
+          "y": 220
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "freinage",
+        "pts": [
+         {
+          "x": 236,
+          "y": 220
+         },
+         {
+          "x": 222,
+          "y": 218
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "acceleration",
+        "pts": [
+         {
+          "x": 220,
+          "y": 226
+         },
+         {
+          "x": 196,
+          "y": 254
+         },
+         {
+          "x": 150,
+          "y": 256
+         },
+         {
+          "x": 100,
+          "y": 210
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "arriere",
+        "pts": [
+         {
+          "x": 196,
+          "y": 200
+         },
+         {
+          "x": 180,
+          "y": 200
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o9",
+        "t": "texte",
+        "x": 90,
+        "y": 40,
+        "texte": "Ralentir à la bleue,\nrepartir à l'extérieur",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_changer_de_rythme"
+     }
+    },
+    {
+     "n": 3,
+     "nom": "Déborder, tourner court",
+     "minutes": 6,
+     "consigne": "On accélère vers l'extérieur comme pour déborder. Quand le défenseur s'engage, virage très serré vers l'arrière, palet côté bande. On lève la tête et on sert le partenaire au milieu.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "cone",
+        "x": 229,
+        "y": 220
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 300,
+        "y": 240,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 292,
+        "y": 244
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 150,
+        "y": 150,
+        "forme": "C",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 292,
+          "y": 246
+         },
+         {
+          "x": 250,
+          "y": 254
+         },
+         {
+          "x": 226,
+          "y": 262
+         },
+         {
+          "x": 212,
+          "y": 254
+         },
+         {
+          "x": 220,
+          "y": 238
+         },
+         {
+          "x": 250,
+          "y": 228
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 250,
+          "y": 222
+         },
+         {
+          "x": 158,
+          "y": 156
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 60,
+        "y": 40,
+        "texte": "Feinter l'extérieur, tourner\ncourt, lever la tête, servir",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_deborder_puis_tourner_court"
+     }
+    }
+   ],
+   "points_cles": [
+    "La feinte se voit : poids, épaules et regard ensemble",
+    "Palet loin du défenseur pendant le ralenti ou le virage",
+    "La première poussée est la plus forte"
+   ],
+   "erreurs": [
+    {
+     "constat": "Seule la tête feinte",
+     "correction": "le genou doit vraiment se charger"
+    },
+    {
+     "constat": "Le porteur ralentit à peine",
+     "correction": "presque s'arrêter, puis repartir"
+    },
+    {
+     "constat": "Il repart du virage tête baissée",
+     "correction": "nommer le partenaire avant de passer"
+    }
+   ],
+   "plus_simple": "Un plot à la place du défenseur.",
+   "plus_dur": "Deux feintes de suite, dans trois mètres de large.",
+   "securite": null,
+   "techniques": [
+    "TF.M 2",
+    "TS.P 12",
+    "TS.P 7"
+   ],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "SKR",
+      "reperes": "Viktöverföring"
+     },
+     {
+      "code": "HCT",
+      "reperes": "Change of pace"
+     },
+     {
+      "code": "UPM",
+      "reperes": "Create"
+     },
+     {
+      "code": "IIT",
+      "reperes": "Change of pace ; Create space"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_feinte_de_poids",
+    "cat_changer_de_rythme",
+    "cat_deborder_puis_tourner_court"
    ]
   },
   {
@@ -14917,7 +15483,9 @@
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_sortir_du_coin_et_tirer"
+   ]
   },
   {
    "id": "evo_lever_le_palet",
@@ -18776,7 +19344,8 @@
    },
    "remplace": [
     "cat_recevoir_en_ouvrant",
-    "cat_controle_oriente"
+    "cat_controle_oriente",
+    "cat_recevoir_dos_au_jeu"
    ]
   },
   {
@@ -20739,7 +21308,9 @@
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_passe_et_remplace"
+   ]
   },
   {
    "id": "cat_partir_au_bon_moment",
@@ -22262,7 +22833,8 @@
    "remplace": [
     "cat_passe_et_suit",
     "cat_donne_et_va",
-    "cat_un_contre_un_passeur"
+    "cat_un_contre_un_passeur",
+    "cat_passe_tcheque"
    ]
   },
   {
@@ -22596,6 +23168,7 @@
     ]
    },
    "remplace": [
+    "cat_montreal_quatre_passes",
     "cat_quatre_relais_un_tir"
    ]
   },
@@ -24885,7 +25458,7 @@
     "gardien_facultatif": false
    },
    "espace": "glace_entiere",
-   "duree": 17,
+   "duree": 23,
    "rythme": null,
    "materiel": [
     {
@@ -25172,7 +25745,7 @@
      "nom": "Finir à deux contre le gardien",
      "minutes": 6,
      "consigne": "Même départ, les deux attaquants jouent la suite contre le gardien. Les défenseurs montent jusqu'à la rouge.",
-     "passage": null,
+     "passage": "Un tir cadré deux fois sur trois.",
      "schema": {
       "vue": "entiere",
       "objets": [
@@ -25359,6 +25932,163 @@
        }
       ]
      }
+    },
+    {
+     "n": 4,
+     "nom": "Rendre ou lancer",
+     "minutes": 6,
+     "consigne": "Deux contre deux. L'attaquant au milieu reçoit du coin et choisit : rendre tout de suite au passeur lancé, si un défenseur ferme ; ou conduire, puis lancer le palet loin devant lui, si le couloir est libre.",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 546,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 80,
+        "y": 270,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 88,
+        "y": 266
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 244,
+        "y": 220,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 371,
+        "y": 110,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 371,
+        "y": 190,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 90,
+          "y": 264
+         },
+         {
+          "x": 238,
+          "y": 224
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 86,
+          "y": 274
+         },
+         {
+          "x": 200,
+          "y": 280
+         },
+         {
+          "x": 300,
+          "y": 280
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 250,
+          "y": 222
+         },
+         {
+          "x": 290,
+          "y": 276
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 250,
+          "y": 216
+         },
+         {
+          "x": 320,
+          "y": 200
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 324,
+          "y": 204
+         },
+         {
+          "x": 400,
+          "y": 272
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o12",
+        "t": "texte",
+        "x": 80,
+        "y": 40,
+        "texte": "Remettre tout de suite au passeur,\nou conduire et le lancer devant",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_deux_contre_deux_redoubler_ou_lancer"
+     }
     }
    ],
    "points_cles": [
@@ -25397,10 +26127,16 @@
      {
       "code": "U12",
       "reperes": "Stretch Pass Short Version"
+     },
+     {
+      "code": "HN9",
+      "reperes": "2 on 2 give and go or headman"
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_deux_contre_deux_redoubler_ou_lancer"
+   ]
   },
   {
    "id": "cat_passe_diagonale",
@@ -27666,7 +28402,7 @@
     "gardien_facultatif": true
    },
    "espace": "zone",
-   "duree": 15,
+   "duree": 20,
    "rythme": null,
    "materiel": [
     {
@@ -27913,7 +28649,7 @@
      "nom": "Lire, puis choisir",
      "minutes": 5,
      "consigne": "Un défenseur part devant l'obstacle et avance la crosse d'un côté. On tire de l'autre, à travers l'espace entre ses patins et sa crosse, jamais au-dessus.",
-     "passage": null,
+     "passage": "Tirer du côté ouvert deux fois sur trois.",
      "schema": {
       "vue": "moitie",
       "objets": [
@@ -28013,6 +28749,100 @@
        }
       ]
      }
+    },
+    {
+     "n": 4,
+     "nom": "Armer, déplacer, finir",
+     "minutes": 5,
+     "consigne": "En haut de l'enclave, on arme un tir du poignet sans lâcher le palet. Si le gardien descend, on tire le palet largement de côté et on finit. S'il ne bouge pas, on tire vraiment.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 170,
+        "y": 100,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 162,
+        "y": 104
+       },
+       {
+        "id": "o4",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 162,
+          "y": 106
+         },
+         {
+          "x": 120,
+          "y": 132
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 118,
+          "y": 136
+         },
+         {
+          "x": 100,
+          "y": 166
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 100,
+          "y": 168
+         },
+         {
+          "x": 52,
+          "y": 160
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o7",
+        "t": "texte",
+        "x": 150,
+        "y": 200,
+        "texte": "Armer, faire descendre\nle gardien, déplacer\nle palet, finir",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_feinte_de_tir"
+     }
     }
    ],
    "points_cles": [
@@ -28048,12 +28878,17 @@
      {
       "code": "HSH",
       "reperes": "Change of angle, shooting across the grain"
+     },
+     {
+      "code": "UPW",
+      "reperes": "Fake shot"
      }
     ]
    },
    "remplace": [
     "cat_tir_traversee_enclave",
-    "cat_cone_et_tir"
+    "cat_cone_et_tir",
+    "cat_feinte_de_tir"
    ]
   },
   {
@@ -29078,7 +29913,602 @@
     ]
    },
    "remplace": [
-    "cat_deux_files_croisees"
+    "cat_deux_files_croisees",
+    "cat_croisement_ligne_bleue"
+   ]
+  },
+  {
+   "id": "evo_tirer_avec_la_pointe",
+   "nom": "Tirer avec la pointe",
+   "type": "evolutif",
+   "categorie": "tir",
+   "theme": "en_mouvement",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 4,
+    "ideal": 8,
+    "max": 12,
+    "gardiens": 1,
+    "gardien_facultatif": false
+   },
+   "espace": "zone",
+   "duree": 25,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 20,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Relier le défenseur à la ligne bleue et l'attaquant devant la cage : l'un ouvre l'angle, l'autre gêne et reprend.",
+   "organisation": "Par deux, un défenseur et un attaquant. Un palet part quand le précédent est joué. On change de côté à chaque série, de rôle toutes les deux.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Glisser, puis tirer bas",
+     "minutes": 6,
+     "consigne": "Le défenseur reçoit du coin et glisse le long de la bleue vers le milieu, deux ou trois pas croisés, palet prêt. Il tire bas, sans s'arrêter. L'attaquant devant la cage dévie ou reprend.",
+     "passage": "Trois tirs cadrés sur cinq, en glissant.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 90,
+        "y": 286,
+        "forme": "C",
+        "label": "",
+        "couleur": "vert"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 205,
+        "y": 250,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 205,
+        "y": 60,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 70,
+        "y": 170,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 98,
+          "y": 282
+         },
+         {
+          "x": 196,
+          "y": 254
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 206,
+          "y": 238
+         },
+         {
+          "x": 203,
+          "y": 205
+         },
+         {
+          "x": 200,
+          "y": 172
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 194,
+          "y": 166
+         },
+         {
+          "x": 66,
+          "y": 154
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o9",
+        "t": "texte",
+        "x": 110,
+        "y": 42,
+        "texte": "Glisser vers le milieu, puis tirer bas",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "nom": "Rendre, puis aller devant",
+     "minutes": 6,
+     "consigne": "L'attaquant entre dans la zone, part vers la bande, se retourne et rend le palet au défenseur qui a suivi. Puis il file devant la cage : il doit y être avant le tir.",
+     "passage": "L'attaquant est devant la cage avant le tir quatre fois sur cinq.",
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 150,
+        "y": 260,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 144,
+        "y": 262
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 226,
+        "y": 200,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 70,
+        "y": 170,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 146,
+          "y": 256
+         },
+         {
+          "x": 220,
+          "y": 204
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 222,
+          "y": 196
+         },
+         {
+          "x": 52,
+          "y": 156
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 150,
+          "y": 252
+         },
+         {
+          "x": 110,
+          "y": 210
+         },
+         {
+          "x": 76,
+          "y": 176
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "texte",
+        "x": 320,
+        "y": 290,
+        "texte": "L'attaquant rend, puis va devant la cage",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_double_j"
+     }
+    },
+    {
+     "n": 3,
+     "nom": "Enchaîner à deux",
+     "minutes": 7,
+     "consigne": "Quatre palets de suite : tir de la pointe, tir de l'attaquant du haut de l'enclave, second tir de la pointe, puis tour de cage. Celui qui ne tire pas va au but.",
+     "passage": "Les quatre tirs sans temps mort.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 205,
+        "y": 230,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 120,
+        "y": 260,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 114,
+        "y": 256
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 124,
+          "y": 254
+         },
+         {
+          "x": 198,
+          "y": 232
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 205,
+          "y": 226
+         },
+         {
+          "x": 200,
+          "y": 190
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 198,
+          "y": 186
+         },
+         {
+          "x": 56,
+          "y": 156
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 118,
+          "y": 252
+         },
+         {
+          "x": 74,
+          "y": 180
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 100,
+          "y": 220
+         },
+         {
+          "x": 130,
+          "y": 190
+         },
+         {
+          "x": 140,
+          "y": 150
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 136,
+          "y": 148
+         },
+         {
+          "x": 56,
+          "y": 150
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 70,
+          "y": 250
+         },
+         {
+          "x": 30,
+          "y": 200
+         },
+         {
+          "x": 26,
+          "y": 150
+         },
+         {
+          "x": 44,
+          "y": 130
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o12",
+        "t": "texte",
+        "x": 60,
+        "y": 40,
+        "texte": "Pointe, enclave, pointe,\npuis le tour de cage",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_quatre_tirs_a_deux"
+     }
+    },
+    {
+     "n": 4,
+     "nom": "Échanger les places",
+     "minutes": 6,
+     "consigne": "L'attaquant remonte le long de la bande avec le palet, le défenseur descend à sa rencontre. Au croisement, le palet change de main. L'attaquant prend la pointe ; le défenseur va au but, sert devant ou rend en haut.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 90,
+        "y": 270,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 98,
+        "y": 274
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 205,
+        "y": 250,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 68,
+        "y": 168,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 100,
+          "y": 272
+         },
+         {
+          "x": 140,
+          "y": 280
+         },
+         {
+          "x": 168,
+          "y": 278
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 200,
+          "y": 256
+         },
+         {
+          "x": 170,
+          "y": 270
+         },
+         {
+          "x": 140,
+          "y": 282
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 120,
+        "y": 110,
+        "texte": "L'attaquant monte,\nle défenseur descend",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_cycle_par_la_pointe"
+     }
+    }
+   ],
+   "points_cles": [
+    "Les yeux sur la cage pendant la glisse, pas sur le palet",
+    "Tir à hauteur des jambières : c'est là qu'on dévie",
+    "Devant la cage avant le tir, crosse au sol"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le défenseur s'arrête pour tirer",
+     "correction": "le tir part pendant la glisse, poids sur le patin avant"
+    },
+    {
+     "constat": "L'attaquant regarde partir le tir",
+     "correction": "il part vers la cage dès sa passe"
+    },
+    {
+     "constat": "Personne ne prend la pointe après l'échange",
+     "correction": "l'attaquant monte jusqu'à la bleue avant que la suite commence"
+    }
+   ],
+   "plus_simple": "Le défenseur part arrêté, palet déjà sur la crosse.",
+   "plus_dur": "Un adversaire vient fermer le tir : feinter, puis repartir dans l'autre sens.",
+   "securite": "Tirs bas et sans élan. L'attaquant se place sur le côté de la ligne de tir, jamais dos au tireur.",
+   "techniques": [
+    "TS.P 7"
+   ],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "HCT",
+      "reperes": "Walk the line ; D down, F up"
+     },
+     {
+      "code": "UPW",
+      "reperes": "Double J ; Four shot sequence"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_glisser_sur_la_bleue",
+    "cat_double_j",
+    "cat_quatre_tirs_a_deux",
+    "cat_cycle_par_la_pointe"
    ]
   },
   {
@@ -29617,7 +31047,8 @@
    "remplace": [
     "cat_tir_deviation",
     "cat_tir_bleue_avec_ecran",
-    "cat_tire_et_va_masquer"
+    "cat_tire_et_va_masquer",
+    "cat_seule_la_deviation_compte"
    ]
   },
   {
@@ -33470,7 +34901,9 @@
     ]
    },
    "remplace": [
-    "cat_palet_partage"
+    "cat_palet_partage",
+    "cat_pas_chasses_puis_duel",
+    "cat_palet_par_la_bande_duel"
    ]
   },
   {
@@ -33491,7 +34924,7 @@
     "gardien_facultatif": false
    },
    "espace": "zone",
-   "duree": 17,
+   "duree": 22,
    "rythme": null,
    "materiel": [
     {
@@ -33819,7 +35252,7 @@
      "nom": "Avec un partenaire au milieu",
      "minutes": 7,
      "consigne": "Deux contre deux. Le partenaire fonce dans l'axe jusqu'au poteau : il emmène un défenseur. Le porteur coupe, tire ou laisse en arrière.",
-     "passage": null,
+     "passage": "Le partenaire est au poteau avant le porteur.",
      "schema": {
       "vue": "moitie",
       "objets": [
@@ -33969,6 +35402,105 @@
        }
       ]
      }
+    },
+    {
+     "n": 4,
+     "nom": "Par la bande",
+     "minutes": 5,
+     "consigne": "Quand le défenseur s'avance, on pousse le palet le long de la bande, derrière lui, et on le contourne par l'intérieur pour le reprendre. Puis la cage.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 290,
+        "y": 262,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 282,
+        "y": 266
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 222,
+        "y": 244,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 278,
+          "y": 270
+         },
+         {
+          "x": 230,
+          "y": 286
+         },
+         {
+          "x": 170,
+          "y": 284
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 286,
+          "y": 258
+         },
+         {
+          "x": 246,
+          "y": 226
+         },
+         {
+          "x": 196,
+          "y": 236
+         },
+         {
+          "x": 170,
+          "y": 272
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "texte",
+        "x": 120,
+        "y": 110,
+        "texte": "Le palet par la bande,\nle joueur par l'intérieur",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_deposer_et_reprendre"
+     }
     }
    ],
    "points_cles": [
@@ -34008,11 +35540,16 @@
      {
       "code": "OMH",
       "reperes": "Net drive around coach"
+     },
+     {
+      "code": "HCT",
+      "reperes": "Drop and chip"
      }
     ]
    },
    "remplace": [
-    "cat_percer_au_filet"
+    "cat_percer_au_filet",
+    "cat_deposer_et_reprendre"
    ]
   },
   {
@@ -34500,7 +36037,7 @@
     "gardien_facultatif": true
    },
    "espace": "zone",
-   "duree": 18,
+   "duree": 24,
    "rythme": null,
    "materiel": [
     {
@@ -34955,7 +36492,7 @@
      "nom": "Sur la longueur",
      "minutes": 7,
      "consigne": "L'attaquant prend de la vitesse derrière sa ligne rouge. Le défenseur vient à sa rencontre jusqu'à la rouge, puis cale son recul sur lui avant la bleue.",
-     "passage": null,
+     "passage": "Distance réglée avant la bleue deux fois sur trois.",
      "schema": {
       "vue": "entiere",
       "objets": [
@@ -35088,6 +36625,105 @@
        }
       ]
      }
+    },
+    {
+     "n": 4,
+     "nom": "Avancer à la bleue",
+     "minutes": 6,
+     "consigne": "Le défenseur avance si le porteur regarde son palet, s'il l'a loin de lui, ou s'il le reçoit dos à la bande. Sinon, il recule. Il ferme vers la bande, crosse d'abord, sans charge. Un partenaire couvre au milieu.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 300,
+        "y": 270,
+        "forme": "C",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 280,
+        "y": 250,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 228,
+        "y": 230,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 160,
+        "y": 150,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 296,
+          "y": 266
+         },
+         {
+          "x": 284,
+          "y": 256
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 230,
+          "y": 236
+         },
+         {
+          "x": 258,
+          "y": 256
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 80,
+        "y": 40,
+        "texte": "Avancer quand il regarde\nson palet, un partenaire couvre",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_fermer_a_la_bleue"
+     }
     }
    ],
    "points_cles": [
@@ -35124,12 +36760,19 @@
      {
       "code": "U14",
       "reperes": "gap control"
+     },
+     {
+      "code": "UPM",
+      "reperes": "D pressure at blue line"
      }
     ]
    },
    "remplace": [
     "cat_semer_son_ombre",
-    "cat_trois_vagues_ecart"
+    "cat_trois_vagues_ecart",
+    "cat_un_contre_un_toute_la_longueur",
+    "cat_garder_l_ecart",
+    "cat_fermer_a_la_bleue"
    ]
   },
   {
@@ -38420,7 +40063,7 @@
     }
    ],
    "plus_simple": "Défenseur sans crosse.",
-   "plus_dur": "Cinq secondes pour tirer après la bleue.",
+   "plus_dur": "Étape 4 : le défenseur annonce au replieur qui prendre, le porteur ou le second.",
    "securite": null,
    "techniques": [],
    "critere_reussite": null,
@@ -38438,12 +40081,17 @@
      {
       "code": "U14",
       "reperes": "2-on-1 Puck Pursuit"
+     },
+     {
+      "code": "UPM",
+      "reperes": "2 on 1 With Backchecker"
      }
     ]
    },
    "remplace": [
     "cat_deux_contre_un",
-    "cat_toujours_deux_contre_un"
+    "cat_toujours_deux_contre_un",
+    "cat_defenseur_dirige_le_repli"
    ]
   },
   {
@@ -39125,7 +40773,8 @@
    "remplace": [
     "cat_trois_roles_en_attaque",
     "cat_trois_contre_deux",
-    "cat_deux_contre_deux_continu"
+    "cat_deux_contre_deux_continu",
+    "cat_sortie_puis_deux_trois_contre_deux"
    ]
   },
   {
@@ -41348,7 +42997,1185 @@
     ]
    },
    "remplace": [
-    "cat_jouer_avec_la_pointe"
+    "cat_jouer_avec_la_pointe",
+    "cat_cycle_bas",
+    "cat_changer_cote_attaque",
+    "cat_du_coin_a_la_pointe_et_retour"
+   ]
+  },
+  {
+   "id": "evo_sortir_de_zone",
+   "nom": "Sortir de sa zone : les solutions",
+   "type": "evolutif",
+   "categorie": "collectif",
+   "theme": "relance",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 4,
+    "ideal": 8,
+    "max": 12,
+    "gardiens": 1,
+    "gardien_facultatif": true
+   },
+   "espace": "zone",
+   "duree": 24,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Donner au défenseur qui va au palet plusieurs sorties connues, et quelqu'un pour lui dire laquelle.",
+   "organisation": "Deux défenseurs, un ailier contre chaque bande à hauteur des points, un centre à partir de l'étape 3. Le coach envoie le palet dans un coin. On change de rôle toutes les quatre sorties.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "« Remonte » ou « autour »",
+     "minutes": 6,
+     "consigne": "Le premier défenseur va au palet. Avant qu'il le touche, son partenaire dit un mot. « Remonte » : passe à l'ailier du même côté. « Autour » : il fait le tour de la cage et sert l'autre ailier.",
+     "passage": "Le mot arrive avant le palet quatre fois sur cinq.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 62,
+        "y": 262,
+        "forme": "D",
+        "label": "1",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 70,
+        "y": 268
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 78,
+        "y": 150,
+        "forme": "D",
+        "label": "2",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 132,
+        "y": 284,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 132,
+        "y": 16,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 76,
+          "y": 270
+         },
+         {
+          "x": 122,
+          "y": 282
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 54,
+          "y": 254
+         },
+         {
+          "x": 26,
+          "y": 206
+         },
+         {
+          "x": 20,
+          "y": 150
+         },
+         {
+          "x": 26,
+          "y": 94
+         },
+         {
+          "x": 58,
+          "y": 40
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 66,
+          "y": 36
+         },
+         {
+          "x": 122,
+          "y": 20
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o10",
+        "t": "texte",
+        "x": 130,
+        "y": 110,
+        "texte": "2 dit le mot avant\nque 1 touche le palet",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ]
+     }
+    },
+    {
+     "n": 2,
+     "nom": "« À moi » ou « revers »",
+     "minutes": 6,
+     "consigne": "Deux mots de plus. « À moi » : le partenaire se décale derrière la ligne de but, reçoit et sert l'ailier opposé. « Revers » : le porteur part derrière la cage et renvoie le palet par la bande, à contresens, vers son partenaire.",
+     "passage": "Les quatre mots joués sans arrêter le palet.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 26,
+        "y": 206,
+        "forme": "D",
+        "label": "1",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 76,
+        "y": 262,
+        "forme": "D",
+        "label": "2",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 132,
+        "y": 284,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 132,
+        "y": 16,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "palet",
+        "x": 30,
+        "y": 214
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 64,
+          "y": 262
+         },
+         {
+          "x": 40,
+          "y": 240
+         },
+         {
+          "x": 28,
+          "y": 214
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 78,
+          "y": 150
+         },
+         {
+          "x": 80,
+          "y": 210
+         },
+         {
+          "x": 76,
+          "y": 252
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 30,
+          "y": 220
+         },
+         {
+          "x": 24,
+          "y": 266
+         },
+         {
+          "x": 66,
+          "y": 272
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o10",
+        "t": "texte",
+        "x": 120,
+        "y": 120,
+        "texte": "Revers : 1 part derrière la cage,\nrenvoie par la bande à contresens",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_sortie_annoncee"
+     }
+    },
+    {
+     "n": 3,
+     "nom": "Le centre sous le palet",
+     "minutes": 6,
+     "consigne": "Le centre descend en courbe vers le bas du cercle et remonte : il reçoit déjà lancé vers l'avant. D'abord servi directement, ensuite par l'ailier, qui remet en une touche.",
+     "passage": "Le centre reçoit en patinant vers l'avant trois fois sur quatre.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 62,
+        "y": 262,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 70,
+        "y": 268
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 132,
+        "y": 284,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 150,
+        "y": 130,
+        "forme": "X",
+        "label": "C",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 150,
+          "y": 132
+         },
+         {
+          "x": 118,
+          "y": 190
+         },
+         {
+          "x": 120,
+          "y": 228
+         },
+         {
+          "x": 150,
+          "y": 248
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 76,
+          "y": 268
+         },
+         {
+          "x": 124,
+          "y": 282
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 136,
+          "y": 280
+         },
+         {
+          "x": 148,
+          "y": 252
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 154,
+          "y": 244
+         },
+         {
+          "x": 220,
+          "y": 236
+         },
+         {
+          "x": 290,
+          "y": 220
+         }
+        ],
+        "couleur": "noir"
+       }
+      ],
+      "repris_de": "cat_soutien_bas_du_centre"
+     }
+    },
+    {
+     "n": 4,
+     "nom": "L'échange par-dessous",
+     "minutes": 6,
+     "consigne": "Le porteur sort de derrière la cage vers le milieu et attire l'adversaire. Son partenaire croise derrière lui, plus bas, reçoit la remise et relance de l'autre côté. L'adversaire suit d'abord au pas.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 30,
+        "y": 200,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 36,
+        "y": 206
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 70,
+        "y": 110,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 140,
+        "y": 284,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 140,
+        "y": 16,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 150,
+        "y": 170,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 36,
+          "y": 210
+         },
+         {
+          "x": 70,
+          "y": 230
+         },
+         {
+          "x": 110,
+          "y": 210
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 66,
+          "y": 114
+         },
+         {
+          "x": 40,
+          "y": 170
+         },
+         {
+          "x": 70,
+          "y": 250
+         },
+         {
+          "x": 100,
+          "y": 252
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 104,
+          "y": 214
+         },
+         {
+          "x": 96,
+          "y": 244
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 104,
+          "y": 252
+         },
+         {
+          "x": 140,
+          "y": 276
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o12",
+        "t": "trait",
+        "style": "arriere",
+        "pts": [
+         {
+          "x": 148,
+          "y": 176
+         },
+         {
+          "x": 120,
+          "y": 200
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o13",
+        "t": "texte",
+        "x": 120,
+        "y": 60,
+        "texte": "Le porteur attire,\nle partenaire passe dessous",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_defenseurs_echange_dessous"
+     }
+    }
+   ],
+   "points_cles": [
+    "Un seul mot, fort, avant que le palet soit touché",
+    "Arriver sur le palet en courbe, déjà tourné vers la sortie",
+    "Ailiers dos à la bande, crosse au sol"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le partenaire se tait",
+     "correction": "on arrête et on recommence : pas de mot, pas de sortie"
+    },
+    {
+     "constat": "Le centre attend arrêté au milieu",
+     "correction": "partir plus bas, quand le défenseur lève la tête"
+    },
+    {
+     "constat": "La remise part trop tôt",
+     "correction": "attendre que le partenaire soit juste derrière"
+    }
+   ],
+   "plus_simple": "Étape 1 seulement, le coach montre le mot au partenaire.",
+   "plus_dur": "Un adversaire presse pour de vrai dès l'étape 1.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "HCT",
+      "reperes": "Breakout, partner call ; Center low support ; D exchange / Reverse"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_sortie_annoncee",
+    "cat_soutien_bas_du_centre",
+    "cat_defenseurs_echange_dessous"
+   ]
+  },
+  {
+   "id": "evo_defenseur_relance_et_suit",
+   "nom": "Le défenseur relance, puis suit",
+   "type": "evolutif",
+   "categorie": "collectif",
+   "theme": "relance",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 4,
+    "ideal": 8,
+    "max": 12,
+    "gardiens": 1,
+    "gardien_facultatif": false
+   },
+   "espace": "glace_entiere",
+   "duree": 20,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    },
+    {
+     "article": "plot",
+     "quantite": 1,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Faire de la relance un début : le défenseur donne, puis défend ou accompagne.",
+   "organisation": "Un défenseur et un attaquant, puis trois attaquants à l'étape 3. Départ quand l'action précédente est finie. On change de côté à chaque passage.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Pivoter, recevoir, relancer",
+     "minutes": 6,
+     "consigne": "Le défenseur monte jusqu'à la rouge, pivote en s'ouvrant vers le passeur et reçoit en reculant. À sa bleue, il s'arrête d'un appui de côté et relance l'attaquant lancé, qui va tirer.",
+     "passage": "Quatre relances sur cinq devant l'attaquant.",
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 372,
+        "y": 252,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 372,
+        "y": 216,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 366,
+        "y": 220
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 366,
+          "y": 252
+         },
+         {
+          "x": 306,
+          "y": 252
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "pivot",
+        "pts": [
+         {
+          "x": 306,
+          "y": 252
+         },
+         {
+          "x": 312,
+          "y": 242
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 364,
+          "y": 222
+         },
+         {
+          "x": 316,
+          "y": 238
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "arriere",
+        "pts": [
+         {
+          "x": 316,
+          "y": 240
+         },
+         {
+          "x": 362,
+          "y": 240
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 364,
+          "y": 212
+         },
+         {
+          "x": 280,
+          "y": 200
+         },
+         {
+          "x": 250,
+          "y": 206
+         },
+         {
+          "x": 236,
+          "y": 232
+         },
+         {
+          "x": 222,
+          "y": 216
+         },
+         {
+          "x": 210,
+          "y": 190
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 362,
+          "y": 236
+         },
+         {
+          "x": 214,
+          "y": 184
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 204,
+          "y": 180
+         },
+         {
+          "x": 52,
+          "y": 152
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o12",
+        "t": "texte",
+        "x": 330,
+        "y": 40,
+        "texte": "Monter à la rouge, pivoter, recevoir,\nreculer à la bleue, relancer",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_defenseur_pivote_et_relance"
+     }
+    },
+    {
+     "n": 2,
+     "nom": "Défendre celui qu'on a servi",
+     "minutes": 7,
+     "consigne": "Le défenseur passe derrière sa cage et sert l'attaquant, qui contourne un plot à la bleue et revient. Pendant ce temps, le défenseur monte prendre sa distance, puis joue le un contre un.",
+     "passage": "Le défenseur est à la bleue avant l'attaquant.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "cone",
+        "x": 220,
+        "y": 240
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 224,
+        "y": 226,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 218,
+        "y": 230
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 200,
+        "y": 160,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 40,
+          "y": 160
+         },
+         {
+          "x": 150,
+          "y": 150
+         },
+         {
+          "x": 196,
+          "y": 156
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 218,
+          "y": 232
+         },
+         {
+          "x": 180,
+          "y": 220
+         },
+         {
+          "x": 120,
+          "y": 200
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 120,
+        "y": 40,
+        "texte": "Le défenseur monte à la bleue,\npuis un contre un",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_relancer_puis_defendre"
+     }
+    },
+    {
+     "n": 3,
+     "nom": "Se joindre",
+     "minutes": 7,
+     "consigne": "Le défenseur relance trois attaquants et suit au milieu, quelques longueurs derrière. En zone d'attaque, les trois vont au but ; le porteur cherche le défenseur qui arrive en haut de l'enclave.",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 546,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 70,
+        "y": 262,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 78,
+        "y": 266
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 140,
+        "y": 250,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 260,
+        "y": 60,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 260,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 80,
+          "y": 262
+         },
+         {
+          "x": 134,
+          "y": 252
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 144,
+          "y": 248
+         },
+         {
+          "x": 300,
+          "y": 240
+         },
+         {
+          "x": 420,
+          "y": 220
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 264,
+          "y": 60
+         },
+         {
+          "x": 450,
+          "y": 90
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 264,
+          "y": 150
+         },
+         {
+          "x": 480,
+          "y": 150
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 80,
+          "y": 258
+         },
+         {
+          "x": 200,
+          "y": 200
+         },
+         {
+          "x": 380,
+          "y": 170
+         },
+         {
+          "x": 430,
+          "y": 160
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o12",
+        "t": "texte",
+        "x": 260,
+        "y": 290,
+        "texte": "Le défenseur suit, en retard, au milieu",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_defenseur_se_joint"
+     }
+    }
+   ],
+   "points_cles": [
+    "S'ouvrir vers le passeur, sans lui tourner le dos",
+    "S'arrêter avant de passer : la passe est plus forte",
+    "Partir dès que la passe a quitté la crosse"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le défenseur admire sa passe",
+     "correction": "trois poussées avant de regarder"
+    },
+    {
+     "constat": "Il rattrape les attaquants et entre avec eux",
+     "correction": "garder son retard : c'est lui la solution d'après"
+    },
+    {
+     "constat": "Personne ne couvre quand il monte",
+     "correction": "le dernier attaquant reste à la bleue"
+    }
+   ],
+   "plus_simple": "Le défenseur reçoit à l'arrêt, et deux attaquants à l'étape 3.",
+   "plus_dur": "Un adversaire vient sur le défenseur dès qu'il reçoit.",
+   "securite": null,
+   "techniques": [
+    "TS.P 19",
+    "TS.P 3"
+   ],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "UPW",
+      "reperes": "Double J II"
+     },
+     {
+      "code": "UPM",
+      "reperes": "1 on 1 with breakout pass"
+     },
+     {
+      "code": "HCT",
+      "reperes": "Breakout with D join"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_defenseur_pivote_et_relance",
+    "cat_relancer_puis_defendre",
+    "cat_defenseur_se_joint"
    ]
   },
   {
@@ -41799,7 +44626,7 @@
      "n": 4,
      "nom": "Sous pression",
      "minutes": 8,
-     "consigne": "Deux adversaires entrent, d'abord pour gêner, puis pour prendre. Sortie réussie : un point ; ligne bleue franchie en contrôle : deux.",
+     "consigne": "Deux adversaires entrent, d'abord pour gêner, puis pour prendre. Ensuite, le coach annonce avant chaque palet combien pressent : un, deux ou trois. Sortie réussie : un point ; ligne bleue franchie en contrôle : deux.",
      "passage": null,
      "schema": {
       "vue": "moitie",
@@ -41971,7 +44798,7 @@
     }
    ],
    "plus_simple": "Solution annoncée par le coach.",
-   "plus_dur": "Un échec avant à trois joueurs.",
+   "plus_dur": "Palet sorti : le coach en envoie aussitôt un autre, sans pause.",
    "securite": null,
    "techniques": [],
    "critere_reussite": null,
@@ -41989,6 +44816,10 @@
      {
       "code": "ALT",
       "reperes": "Learn to Play, breakout"
+     },
+     {
+      "code": "HCT",
+      "reperes": "Continuous breakout under pressure"
      }
     ]
    },
@@ -41996,7 +44827,8 @@
     "cat_recuperer_et_choisir",
     "cat_relance_def_def",
     "cat_placement_sortie_zone",
-    "cat_sortie_de_zone_bande"
+    "cat_sortie_de_zone_bande",
+    "cat_sortie_sous_pression_continue"
    ]
   },
   {
@@ -42542,7 +45374,9 @@
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_regrouper_vague_apres_vague"
+   ]
   },
   {
    "id": "ex_activer_la_ligne",
@@ -43391,7 +46225,9 @@
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_un_large_un_au_second_poteau"
+   ]
   },
   {
    "id": "evo_entrer_en_zone",
@@ -43838,7 +46674,7 @@
      "n": 4,
      "nom": "Lire deux défenseurs",
      "minutes": 8,
-     "consigne": "Trois contre deux à partir de la rouge. S'ils attendent à la bleue, on joue vite et large ; s'ils reculent, on entre et on ralentit.",
+     "consigne": "Trois contre deux à partir de la rouge. S'ils attendent à la bleue, on joue vite et large ; s'ils reculent, on entre et on ralentit. Si l'un monte sur le porteur, on dépose le palet derrière lui ; si l'un reste haut, on croise devant lui.",
      "passage": null,
      "schema": {
       "vue": "entiere",
@@ -44024,11 +46860,18 @@
      {
       "code": "USC",
       "reperes": "entrées et triangulation"
+     },
+     {
+      "code": "HCT",
+      "reperes": "5 on 2 entries"
      }
     ]
    },
    "remplace": [
-    "cat_ralentir_et_servir"
+    "cat_ralentir_et_servir",
+    "cat_entree_large_et_retard",
+    "cat_cinq_contre_deux_entree",
+    "cat_passe_en_retrait_et_tir"
    ]
   },
   {
@@ -44580,7 +47423,9 @@
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_echec_avant_a_deux"
+   ]
   },
   {
    "id": "evo_se_replier",
@@ -45173,7 +48018,8 @@
    },
    "remplace": [
     "cat_repli_defensif",
-    "cat_attaque_repli_relance"
+    "cat_attaque_repli_relance",
+    "cat_revenir_par_le_milieu"
    ]
   },
   {
@@ -45435,6 +48281,481 @@
    "remplace": []
   },
   {
+   "id": "evo_defendre_loin_du_palet",
+   "nom": "Défendre loin du palet",
+   "type": "evolutif",
+   "categorie": "collectif",
+   "theme": "defense_zone",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 6,
+    "ideal": 8,
+    "max": 12,
+    "gardiens": 1,
+    "gardien_facultatif": true
+   },
+   "espace": "zone",
+   "duree": 15,
+   "rythme": {
+    "effort_s": 30,
+    "repos_s": 30,
+    "series": 8
+   },
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 10,
+     "par": "seance"
+    },
+    {
+     "article": "chasuble",
+     "quantite": 6,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Rester utile quand on n'a pas le porteur : suivre quelqu'un, couper une passe, aider sans quitter la cage.",
+   "organisation": "Trois contre trois, équipes en chasubles. Manches de vingt à trente secondes, puis on échange attaque et défense.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Comme son ombre",
+     "minutes": 7,
+     "consigne": "Chaque défenseur annonce son joueur et le suit, toujours entre lui et la cage, palette dans la ligne de passe. On n'a pas le droit de prendre le palet au porteur : on ne peut que couper une passe.",
+     "passage": "Deux passes touchées par manche.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 180,
+        "y": 70,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 200,
+        "y": 220,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 194,
+        "y": 160
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 110,
+        "y": 180,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 160,
+        "y": 82,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 192,
+        "y": 166,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 92,
+        "y": 172,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 186,
+          "y": 80
+         },
+         {
+          "x": 194,
+          "y": 156
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 178,
+          "y": 210
+         },
+         {
+          "x": 190,
+          "y": 172
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "texte",
+        "x": 56,
+        "y": 252,
+        "texte": "Passe touchée :\nun point",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_marquer_a_l_ombre"
+     }
+    },
+    {
+     "n": 2,
+     "nom": "À mi-chemin",
+     "minutes": 8,
+     "consigne": "Deux contre deux dans un coin. Un troisième attaquant se promène sans palet. Le troisième défenseur ne le colle pas : il se décale à mi-chemin, assez près pour couper la passe, assez près de la cage pour aider.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 66,
+        "y": 272,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 74,
+        "y": 278
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 132,
+        "y": 252,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 86,
+        "y": 256,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 84,
+        "y": 222,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 150,
+        "y": 110,
+        "forme": "X",
+        "label": "3",
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "joueur",
+        "x": 86,
+        "y": 136,
+        "forme": "O",
+        "label": "D",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 72,
+          "y": 152
+         },
+         {
+          "x": 86,
+          "y": 138
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "texte",
+        "x": 125,
+        "y": 158,
+        "texte": "D se décale à\nmi-chemin vers 3,\nsans quitter\nl'enclave",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_glisser_vers_le_troisieme"
+     }
+    }
+   ],
+   "points_cles": [
+    "Entre son joueur et la cage, jamais derrière lui",
+    "La tête tourne : le palet, son joueur, le palet",
+    "Palette au sol, du côté où la passe va arriver"
+   ],
+   "erreurs": [
+    {
+     "constat": "Les trois défenseurs regardent le palet",
+     "correction": "chacun redit à voix haute qui il suit"
+    },
+    {
+     "constat": "On se jette sur une passe et on lâche son joueur",
+     "correction": "couper seulement ce qui passe à portée de crosse"
+    },
+    {
+     "constat": "Le troisième défenseur colle son attaquant",
+     "correction": "revenir à mi-chemin : la cage d'abord"
+    }
+   ],
+   "plus_simple": "Le porteur n'a pas le droit de bouger.",
+   "plus_dur": "Le troisième attaquant peut entrer dans le coin ; son défenseur dit s'il le suit.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "IIT",
+      "reperes": "Team Shadowing Two-on-Two ; sagging"
+     },
+     {
+      "code": "HCT",
+      "reperes": "3 vs 3 Shade"
+     },
+     {
+      "code": "HQM",
+      "reperes": "marquage du non-porteur"
+     },
+     {
+      "code": "HQC",
+      "reperes": "surveillant"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_marquer_a_l_ombre",
+    "cat_glisser_vers_le_troisieme"
+   ]
+  },
+  {
+   "id": "cat_fermer_le_couloir_de_tir",
+   "nom": "Fermer la ligne de tir, debout",
+   "type": "exercice",
+   "categorie": "collectif",
+   "theme": "defense_zone",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 3,
+    "ideal": 6,
+    "max": 9,
+    "gardiens": 1,
+    "gardien_facultatif": false
+   },
+   "espace": "zone",
+   "duree": 7,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Gêner un tir de loin par son placement, sans se jeter ni cacher le palet au gardien.",
+   "organisation": "Un tireur à la bleue, un défenseur à quelques mètres devant lui. Quatre tirs, puis on tourne : tireur, défenseur, repos.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Déroulé",
+     "minutes": 7,
+     "consigne": "Le tireur déplace le palet le long de la bleue ; le défenseur bouge en même temps, de face, crosse basse, sur la ligne entre le palet et la cage. Tir au signal du coach : palet lent, au ras de la glace. Hors de la ligne, le défenseur s'écarte pour que le gardien voie.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 205,
+        "y": 200,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 198,
+        "y": 204
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 150,
+        "y": 186,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 205,
+        "y": 90,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 196,
+          "y": 204
+         },
+         {
+          "x": 56,
+          "y": 154
+         }
+        ],
+        "couleur": "orange"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 150,
+          "y": 186
+         },
+         {
+          "x": 150,
+          "y": 160
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 60,
+        "y": 40,
+        "texte": "Dans la ligne palet-cage,\ndebout, la crosse basse",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_fermer_le_couloir_de_tir"
+     }
+    }
+   ],
+   "points_cles": [
+    "Dans la ligne, ou franchement dehors",
+    "De face, jamais de côté ni de dos",
+    "Bouger avec le palet, pas après lui"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le défenseur se jette",
+     "correction": "exercice arrêté : on reste sur ses patins"
+    },
+    {
+     "constat": "Il se tourne au moment du tir",
+     "correction": "reprendre avec des palets poussés à la main"
+    }
+   ],
+   "plus_simple": "Le coach pousse les palets à la main.",
+   "plus_dur": "Deux tireurs : le palet circule entre eux avant le signal.",
+   "securite": "Tirs glissés et sans élan, au signal seulement. On ne se couche pas, on ne se retourne pas. Protections complètes pour le défenseur.",
+   "techniques": [],
+   "critere_reussite": "Sur la ligne au signal quatre fois sur cinq.",
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "UPM",
+      "reperes": "Block shots"
+     },
+     {
+      "code": "IIT",
+      "reperes": "Shot, Shot, Pass"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_fermer_le_couloir_de_tir"
+   ]
+  },
+  {
    "id": "evo_defendre_sa_zone",
    "nom": "Défendre sa zone",
    "type": "evolutif",
@@ -45676,7 +48997,7 @@
      "n": 2,
      "nom": "Deux en bas",
      "minutes": 6,
-     "consigne": "Deux contre deux, un palet dans le coin. L'un va au porteur, l'autre reste devant la cage. Quand le palet change de côté, ils échangent.",
+     "consigne": "Deux contre deux, un palet dans le coin. L'un presse le porteur, l'autre couvre une crosse derrière, côté cage. À chaque passe, ils échangent : celui qui couvrait sort, l'autre recule droit vers la cage.",
      "passage": "Il y a toujours un défenseur devant la cage.",
      "schema": {
       "vue": "moitie",
@@ -46088,12 +49409,518 @@
      {
       "code": "ALT",
       "reperes": "Defensive zone positioning"
+     },
+     {
+      "code": "HCT",
+      "reperes": "2 vs 2 Hinge Rotation"
      }
     ]
    },
    "remplace": [
     "cat_garder_la_maison",
-    "cat_placement_couverture_defensive"
+    "cat_placement_couverture_defensive",
+    "cat_presser_et_couvrir"
+   ]
+  },
+  {
+   "id": "evo_superiorite_garder",
+   "nom": "À un de plus : circuler, remonter, garder",
+   "type": "evolutif",
+   "categorie": "collectif",
+   "theme": "superiorite",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 5,
+    "ideal": 10,
+    "max": 12,
+    "gardiens": 1,
+    "gardien_facultatif": true
+   },
+   "espace": "glace_entiere",
+   "duree": 18,
+   "rythme": {
+    "effort_s": 60,
+    "repos_s": 60,
+    "series": 6
+   },
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    },
+    {
+     "article": "chasuble",
+     "quantite": 5,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Arriver installé en zone d'attaque avec un joueur de plus, et y rester quand l'adversaire presse.",
+   "organisation": "Groupes de cinq. Une minute de travail, une minute de repos pendant que l'autre groupe passe. Les étapes 1 et 3 se jouent dans une seule zone.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Deux palets",
+     "minutes": 5,
+     "consigne": "Cinq places d'attaque, pas d'adversaire : deux à la bleue, deux aux bandes, un devant la cage. Deux palets circulent, une seconde au plus sur chaque crosse. On appelle par le prénom.",
+     "passage": "Une minute sans que les deux palets arrivent au même joueur.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 205,
+        "y": 90,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 205,
+        "y": 210,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 118,
+        "y": 276,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 118,
+        "y": 24,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 72,
+        "y": 168,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "palet",
+        "x": 210,
+        "y": 96
+       },
+       {
+        "id": "o8",
+        "t": "palet",
+        "x": 124,
+        "y": 270
+       },
+       {
+        "id": "o9",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 200,
+          "y": 94
+         },
+         {
+          "x": 124,
+          "y": 30
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 118,
+          "y": 268
+         },
+         {
+          "x": 78,
+          "y": 176
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o11",
+        "t": "texte",
+        "x": 140,
+        "y": 130,
+        "texte": "Deux palets à la fois,\nune seconde chacun",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_avantage_deux_palets"
+     }
+    },
+    {
+     "n": 2,
+     "nom": "S'étirer ou soutenir",
+     "minutes": 7,
+     "consigne": "On remonte depuis sa cage contre deux adversaires. Celui vers qui vient le porteur s'étire vers l'avant ; celui dont il s'éloigne revient le soutenir. La passe part avant la rouge.",
+     "passage": "Trois entrées sur quatre en gardant le palet.",
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 70,
+        "y": 120,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 78,
+        "y": 126
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 80,
+        "y": 220,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 170,
+        "y": 40,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 200,
+        "y": 120,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 190,
+        "y": 200,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "joueur",
+        "x": 170,
+        "y": 270,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 340,
+        "y": 120,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "joueur",
+        "x": 340,
+        "y": 190,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 78,
+          "y": 118
+         },
+         {
+          "x": 110,
+          "y": 90
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o12",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 172,
+          "y": 36
+         },
+         {
+          "x": 300,
+          "y": 28
+         },
+         {
+          "x": 400,
+          "y": 36
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o13",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 168,
+          "y": 272
+         },
+         {
+          "x": 140,
+          "y": 250
+         },
+         {
+          "x": 130,
+          "y": 220
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o14",
+        "t": "texte",
+        "x": 200,
+        "y": 290,
+        "texte": "Vers qui il va : s'étirer. Qui il quitte : soutenir.",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_avantage_remonter_la_glace"
+     }
+    },
+    {
+     "n": 3,
+     "nom": "Garder sous pression",
+     "minutes": 6,
+     "consigne": "Cinq contre trois, trente secondes. Le palet ne passe que par la bande et derrière la cage. Pour souffler : la bande vers un partenaire, le dos au défenseur, ou le joueur libre. Après trente secondes, on peut tirer.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 110,
+        "y": 278,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 116,
+        "y": 282
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 205,
+        "y": 250,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 205,
+        "y": 60,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 70,
+        "y": 30,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 70,
+        "y": 160,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "joueur",
+        "x": 126,
+        "y": 256,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 170,
+        "y": 220,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "joueur",
+        "x": 90,
+        "y": 150,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 104,
+          "y": 282
+         },
+         {
+          "x": 40,
+          "y": 270
+         },
+         {
+          "x": 24,
+          "y": 150
+         },
+         {
+          "x": 40,
+          "y": 50
+         },
+         {
+          "x": 64,
+          "y": 34
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o12",
+        "t": "texte",
+        "x": 140,
+        "y": 110,
+        "texte": "Par la bande et derrière\nla cage, pas par l'enclave",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_avantage_relacher_pression"
+     }
+    }
+   ],
+   "points_cles": [
+    "Savoir à qui l'on donne avant de recevoir",
+    "Un joueur reste toujours large, loin de la bataille",
+    "Par la bande, seulement vers quelqu'un qui y est déjà"
+   ],
+   "erreurs": [
+    {
+     "constat": "Tout le monde s'étire et le porteur est seul",
+     "correction": "celui qu'il quitte revient sous lui"
+    },
+    {
+     "constat": "Trois attaquants du même côté",
+     "correction": "l'un d'eux repart au large"
+    },
+    {
+     "constat": "On passe sans regarder",
+     "correction": "protéger une seconde, lever la tête, puis donner"
+    }
+   ],
+   "plus_simple": "Un seul palet, et deux défenseurs au lieu de trois.",
+   "plus_dur": "Trois adversaires en zone neutre à l'étape 2.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "HCT",
+      "reperes": "Power play passing ; Power play breakout ; Release pressure"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_avantage_deux_palets",
+    "cat_avantage_remonter_la_glace",
+    "cat_avantage_relacher_pression"
    ]
   },
   {
@@ -46688,7 +50515,9 @@
     ]
    },
    "remplace": [
-    "cat_placement_avantage_numerique"
+    "cat_placement_avantage_numerique",
+    "cat_avantage_dans_les_intervalles",
+    "cat_avantage_trois_contre_deux_cote_fort"
    ]
   },
   {
@@ -46876,6 +50705,395 @@
     ]
    },
    "remplace": []
+  },
+  {
+   "id": "evo_inferiorite_orienter",
+   "nom": "À un de moins : orienter avant de subir",
+   "type": "evolutif",
+   "categorie": "collectif",
+   "theme": "inferiorite",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 9,
+    "ideal": 10,
+    "max": 15,
+    "gardiens": 1,
+    "gardien_facultatif": true
+   },
+   "espace": "glace_entiere",
+   "duree": 15,
+   "rythme": {
+    "effort_s": 30,
+    "repos_s": 60,
+    "series": 8
+   },
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    },
+    {
+     "article": "chasuble",
+     "quantite": 5,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Envoyer l'attaque adverse vers la bande, avant puis après l'entrée dans la zone.",
+   "organisation": "Quatre contre cinq. Trente secondes par séquence, puis les quatre changent. Le coach arrête le jeu et fait montrer les places.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "En zone neutre",
+     "minutes": 7,
+     "consigne": "Cinq adversaires remontent. Un seul défenseur presse, par l'intérieur, pour pousser le porteur vers une bande. Les trois autres attendent en ligne et glissent ensemble de ce côté. Après la passe, le presseur revient au milieu.",
+     "passage": "Trois entrées sur quatre le long de la bande.",
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 120,
+        "y": 160,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "palet",
+        "x": 126,
+        "y": 164
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 70,
+        "y": 230,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 140,
+        "y": 50,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 140,
+        "y": 260,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 180,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 180,
+        "y": 120,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "joueur",
+        "x": 330,
+        "y": 70,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 330,
+        "y": 150,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "joueur",
+        "x": 330,
+        "y": 230,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 184,
+          "y": 124
+         },
+         {
+          "x": 150,
+          "y": 150
+         },
+         {
+          "x": 138,
+          "y": 166
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o12",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 330,
+          "y": 80
+         },
+         {
+          "x": 330,
+          "y": 110
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o13",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 330,
+          "y": 160
+         },
+         {
+          "x": 330,
+          "y": 190
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o14",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 330,
+          "y": 240
+         },
+         {
+          "x": 330,
+          "y": 260
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o15",
+        "t": "texte",
+        "x": 380,
+        "y": 40,
+        "texte": "Un presse par l'intérieur,\ntrois glissent vers le palet",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_inferiorite_un_seul_oriente"
+     }
+    },
+    {
+     "n": 2,
+     "nom": "La pointe",
+     "minutes": 8,
+     "consigne": "Dans la zone, le palet part de la pointe. Le défenseur le plus haut arrive tout de suite, crosse vers le milieu, pour renvoyer le palet vers le bas de la bande. Celui qui garde la cage ne la quitte pas.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 205,
+        "y": 240,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 210,
+        "y": 246
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 205,
+        "y": 60,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 140,
+        "y": 280,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 70,
+        "y": 250,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 70,
+        "y": 160,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "joueur",
+        "x": 150,
+        "y": 200,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 150,
+        "y": 100,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "joueur",
+        "x": 100,
+        "y": 220,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o11",
+        "t": "joueur",
+        "x": 80,
+        "y": 140,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o12",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 154,
+          "y": 204
+         },
+         {
+          "x": 190,
+          "y": 232
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o13",
+        "t": "texte",
+        "x": 110,
+        "y": 32,
+        "texte": "Arriver sur la pointe avant\nqu'elle ne glisse au milieu",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_inferiorite_fermer_la_pointe"
+     }
+    }
+   ],
+   "points_cles": [
+    "Arriver par l'intérieur, laisser la bande",
+    "Un presse, les autres ferment",
+    "Crosse dans la ligne de passe, corps entre le palet et la cage"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le presseur arrive droit et le porteur passe au milieu",
+     "correction": "commencer sa course plus au centre"
+    },
+    {
+     "constat": "Deux défenseurs sortent sur le même joueur",
+     "correction": "le premier dit « j'y vais », l'autre ferme la passe"
+    },
+    {
+     "constat": "Le gardien de la cage suit le palet dans le coin",
+     "correction": "il reste devant, quoi qu'il arrive"
+    }
+   ],
+   "plus_simple": "Trois contre quatre sans presseur : on ne travaille que le glissement.",
+   "plus_dur": "Le jeu continue de l'entrée jusqu'au dégagement.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "HCT",
+      "reperes": "Penalty kill, neutral zone ; Penalty kill, point"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_inferiorite_un_seul_oriente",
+    "cat_inferiorite_fermer_la_pointe"
+   ]
   },
   {
    "id": "evo_inferiorite",
@@ -48191,6 +52409,242 @@
     "cat_mise_au_jeu",
     "cat_cinq_contre_cinq_regles",
     "cat_mise_au_jeu_points"
+   ]
+  },
+  {
+   "id": "cat_mise_au_jeu_offensive",
+   "nom": "Mise au jeu d'attaque : deux jeux",
+   "type": "exercice",
+   "categorie": "collectif",
+   "theme": "mise_au_jeu",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 6,
+    "ideal": 10,
+    "max": 15,
+    "gardiens": 1,
+    "gardien_facultatif": false
+   },
+   "espace": "zone",
+   "duree": 8,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    },
+    {
+     "article": "chasuble",
+     "quantite": 5,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Transformer une mise au jeu gagnée en tir, parce que chacun sait où va le palet.",
+   "organisation": "Cinq contre cinq, ou cinq contre trois si l'on est moins nombreux. Quatre mises au jeu, puis on change de côté et de rôle.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Déroulé",
+     "minutes": 8,
+     "consigne": "Le centre annonce le jeu avant de se placer. Jeu un : palet en arrière vers le défenseur en haut du cercle, tir bas immédiat, deux joueurs devant la cage. Jeu deux : si l'adversaire se tient près du coin, le centre pousse le palet devant lui, le contourne et va au but.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 114,
+        "y": 220,
+        "forme": "X",
+        "label": "C",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 98,
+        "y": 220,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 140,
+        "y": 196,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 196,
+        "y": 260,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 100,
+        "y": 270,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 100,
+        "y": 172,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "joueur",
+        "x": 70,
+        "y": 200,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 150,
+        "y": 260,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 110,
+          "y": 216
+         },
+         {
+          "x": 136,
+          "y": 200
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 142,
+          "y": 192
+         },
+         {
+          "x": 56,
+          "y": 154
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o12",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 100,
+          "y": 266
+         },
+         {
+          "x": 70,
+          "y": 180
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o13",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 100,
+          "y": 176
+         },
+         {
+          "x": 76,
+          "y": 160
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o14",
+        "t": "texte",
+        "x": 120,
+        "y": 40,
+        "texte": "Gagner en arrière,\ntirer bas, aller au but",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_mise_au_jeu_offensive"
+     }
+    }
+   ],
+   "points_cles": [
+    "Le jeu est annoncé avant de se placer",
+    "Tir du poignet, tout de suite et bas",
+    "Les ailiers partent quand le palet tombe"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le défenseur prend son élan et se fait contrer",
+     "correction": "tir du poignet, sans armer"
+    },
+    {
+     "constat": "Les ailiers regardent la mise au jeu",
+     "correction": "ils se placent déjà tournés vers la cage"
+    }
+   ],
+   "plus_simple": "Sans adversaires, contre le coach.",
+   "plus_dur": "Mise au jeu perdue : l'autre équipe joue sa sortie de zone.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": "Un tir cadré dans les cinq secondes, deux fois sur quatre.",
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "UPM",
+      "reperes": "Offensive zone faceoff"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_mise_au_jeu_offensive"
    ]
   },
   {
@@ -50036,6 +54490,7 @@
     ]
    },
    "remplace": [
+    "cat_couleur_du_palet",
     "cat_regle_qui_change"
    ]
   },
@@ -51241,7 +55696,9 @@
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_un_contre_un_par_le_plot"
+   ]
   },
   {
    "id": "evo_marquer_autrement",
@@ -51763,7 +56220,8 @@
    },
    "remplace": [
     "cat_jeu_des_portes",
-    "cat_palet_au_capitaine"
+    "cat_palet_au_capitaine",
+    "cat_marquer_contre_la_bande"
    ]
   },
   {
@@ -52051,6 +56509,7 @@
     ]
    },
    "remplace": [
+    "cat_recuperer_passer_attaquer",
     "cat_ressortir_avant_attaquer"
    ]
   },
@@ -52598,6 +57057,211 @@
    },
    "remplace": [
     "cat_cage_vers_la_bande"
+   ]
+  },
+  {
+   "id": "cat_un_reste_derriere",
+   "nom": "Un reste toujours derrière",
+   "type": "exercice",
+   "categorie": "jeu",
+   "theme": "jeu_reduit",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 6,
+    "ideal": 9,
+    "max": 15,
+    "gardiens": 2,
+    "gardien_facultatif": false
+   },
+   "espace": "glace_entiere",
+   "duree": 10,
+   "rythme": {
+    "effort_s": 40,
+    "repos_s": 80,
+    "series": 6
+   },
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    },
+    {
+     "article": "chasuble",
+     "quantite": 6,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Décider entre joueurs qui couvre, sans que le coach désigne personne.",
+   "organisation": "Trois contre trois, toute la glace. Présences de quarante secondes, les autres attendent au banc.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Déroulé",
+     "minutes": 10,
+     "consigne": "Chaque équipe garde toujours un joueur dans sa moitié. Lequel ? Aux joueurs de le dire et d'échanger selon le jeu. Attaque à trois : le but ne compte pas et le palet change de camp.",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 546,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 400,
+        "y": 120,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 406,
+        "y": 124
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 440,
+        "y": 200,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 290,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 470,
+        "y": 110,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "joueur",
+        "x": 470,
+        "y": 190,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 330,
+        "y": 220,
+        "forme": "O",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 406,
+          "y": 126
+         },
+         {
+          "x": 450,
+          "y": 140
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 300,
+          "y": 10
+         },
+         {
+          "x": 300,
+          "y": 290
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o12",
+        "t": "texte",
+        "x": 140,
+        "y": 32,
+        "texte": "Toujours un joueur de chaque\néquipe dans sa moitié de glace",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_un_reste_derriere"
+     }
+    }
+   ],
+   "points_cles": [
+    "Dire « je reste », à voix haute",
+    "Le plus proche de sa cage reste",
+    "Celui qui reste s'offre en appui, à la ligne rouge"
+   ],
+   "erreurs": [
+    {
+     "constat": "C'est toujours le même qui reste",
+     "correction": "changer dès qu'un partenaire revient plus bas"
+    },
+    {
+     "constat": "Celui qui reste regarde le jeu",
+     "correction": "il se place pour recevoir une passe en retrait"
+    }
+   ],
+   "plus_simple": "Celui qui reste porte une chasuble, on la change à chaque présence.",
+   "plus_dur": "Quatre contre quatre, deux restent.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": "Trois présences de suite sans attaquer à trois.",
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "USG",
+      "reperes": "3-on-3 support"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_un_reste_derriere"
    ]
   },
   {
@@ -53936,6 +58600,7 @@
     ]
    },
    "remplace": [
+    "cat_joueur_a_activer",
     "cat_equipe_qui_grandit"
    ]
   },
@@ -60330,7 +64995,350 @@
     ]
    },
    "remplace": [
-    "cat_gardien_passe_transversale"
+    "cat_gardien_passe_transversale",
+    "cat_gardien_tir_ou_passe"
+   ]
+  },
+  {
+   "id": "evo_gardien_relever_ou_glisser",
+   "nom": "Gardien : se relever ou glisser",
+   "type": "evolutif",
+   "categorie": "gardien",
+   "theme": "deplacement",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 1,
+    "ideal": 2,
+    "max": 4,
+    "gardiens": 1,
+    "gardien_facultatif": false
+   },
+   "espace": "enclave",
+   "duree": 17,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Traverser sa cage à genoux quand il le faut, et savoir quand on a le temps de se relever.",
+   "organisation": "Séries de six à dix répétitions, puis repos complet. Le groupe travaille ailleurs ; un ou deux tireurs suffisent.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Glisser sans tir",
+     "minutes": 5,
+     "consigne": "À genoux au poteau. La tête tourne d'abord, la jambière du côté où l'on va se lève, la carre pousse, l'autre jambière glisse. On s'arrête face au point visé. Cinq de chaque côté.",
+     "passage": "S'arrêter au poteau, buste droit, quatre fois sur cinq.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 52,
+        "y": 138,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 52,
+          "y": 142
+         },
+         {
+          "x": 52,
+          "y": 164
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o3",
+        "t": "texte",
+        "x": 90,
+        "y": 120,
+        "texte": "La tête tourne d'abord,\nla carre pousse,\nla jambière glisse",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_gardien_glissade_papillon"
+     }
+    },
+    {
+     "n": 2,
+     "nom": "Deux tireurs",
+     "minutes": 6,
+     "consigne": "Un tireur au bas de chaque cercle. Le premier tire bas. Le second reçoit un palet et tire : le gardien glisse vers lui sans se relever.",
+     "passage": "Arrêté et de face avant le second tir trois fois sur quatre.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 52,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 108,
+        "y": 236,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "palet",
+        "x": 102,
+        "y": 230
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 108,
+        "y": 64,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 100,
+          "y": 226
+         },
+         {
+          "x": 56,
+          "y": 158
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 110,
+          "y": 228
+         },
+         {
+          "x": 110,
+          "y": 72
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 52,
+          "y": 150
+         },
+         {
+          "x": 52,
+          "y": 140
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 106,
+          "y": 72
+         },
+         {
+          "x": 56,
+          "y": 144
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o9",
+        "t": "texte",
+        "x": 140,
+        "y": 150,
+        "texte": "Arrêter, glisser\nsans se relever,\narrêter",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_gardien_glissade_papillon"
+     }
+    },
+    {
+     "n": 3,
+     "nom": "Loin ou près",
+     "minutes": 6,
+     "consigne": "Après un premier arrêt, le second joueur conduit deux secondes, « loin », ou tire tout de suite, « près ». Loin : on se relève. Près : on glisse. Le coach l'annonce, puis ne dit plus rien.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 160,
+        "y": 150,
+        "forme": "C",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 110,
+        "y": 240,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 104,
+        "y": 234
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 154,
+          "y": 150
+         },
+         {
+          "x": 56,
+          "y": 150
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 110,
+          "y": 234
+         },
+         {
+          "x": 96,
+          "y": 206
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 94,
+          "y": 202
+         },
+         {
+          "x": 56,
+          "y": 156
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 120,
+        "y": 50,
+        "texte": "« Loin » : se relever\n« Près » : glisser à genoux",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_gardien_rebond_selon_le_temps"
+     }
+    }
+   ],
+   "points_cles": [
+    "Retrouver le palet des yeux avant de bouger",
+    "Épaules à niveau, mains devant",
+    "Arriver arrêté, pas en glissant encore"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le gardien glisse trop loin",
+     "correction": "reposer plus tôt la jambière qui a poussé"
+    },
+    {
+     "constat": "Il se relève alors que le tir part",
+     "correction": "tant que le tireur est prêt, on reste à genoux"
+    },
+    {
+     "constat": "Il reste à genoux alors qu'il a le temps",
+     "correction": "debout dès que le joueur conduit"
+    }
+   ],
+   "plus_simple": "Une demi-largeur de cage, sans tir.",
+   "plus_dur": "Le second tireur peut passer à un troisième.",
+   "securite": "Arrêter la série si les genoux ou les hanches tirent. Hanches et genoux échauffés avant la première glissade.",
+   "techniques": [],
+   "critere_reussite": null,
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "IIT",
+      "reperes": "Butterfly slide"
+     },
+     {
+      "code": "HQC",
+      "reperes": "Butterfly slide ; Rebounds"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_gardien_glissade_papillon",
+    "cat_gardien_rebond_selon_le_temps"
    ]
   },
   {
@@ -61014,6 +66022,177 @@
    },
    "remplace": [
     "cat_echauffement_gardien"
+   ]
+  },
+  {
+   "id": "cat_gardien_harponnage",
+   "nom": "Gardien : piquer le palet",
+   "type": "exercice",
+   "categorie": "gardien",
+   "theme": "arret",
+   "niveau": {
+    "de": 2,
+    "a": 3
+   },
+   "effectif": {
+    "min": 1,
+    "ideal": 2,
+    "max": 4,
+    "gardiens": 1,
+    "gardien_facultatif": false
+   },
+   "espace": "enclave",
+   "duree": 6,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 15,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Enlever le palet à un joueur trop proche d'un coup de crosse, puis être prêt pour le tir suivant.",
+   "organisation": "Un joueur au point de mise au jeu, le coach en haut de l'enclave avec des palets. Six répétitions, puis repos.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Déroulé",
+     "minutes": 6,
+     "consigne": "Le joueur conduit lentement vers la cage, palet trop loin devant lui. Le gardien attend qu'il soit à portée, tend le bras d'un coup, palette à plat, et ramène sa crosse. Le coach tire aussitôt après.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 150,
+        "y": 160,
+        "forme": "C",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 100,
+        "y": 80,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 84,
+        "y": 100
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 100,
+          "y": 86
+         },
+         {
+          "x": 86,
+          "y": 98
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 58,
+          "y": 146
+         },
+         {
+          "x": 80,
+          "y": 106
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 144,
+          "y": 160
+         },
+         {
+          "x": 56,
+          "y": 152
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 120,
+        "y": 230,
+        "texte": "Piquer le palet,\nrevenir, arrêter le tir",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_gardien_harponnage"
+     }
+    }
+   ],
+   "points_cles": [
+    "Seul le bras part, le corps reste",
+    "Viser le palet, pas la crosse ni les patins",
+    "Le geste n'est fini qu'une fois revenu en place"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le gardien part trop tôt et le joueur le contourne",
+     "correction": "attendre que le palet soit à portée de crosse"
+    },
+    {
+     "constat": "Il plonge de tout le corps",
+     "correction": "recommencer palet immobile, épaules fixes"
+    }
+   ],
+   "plus_simple": "Palet immobile, posé à portée.",
+   "plus_dur": "Le joueur peut tirer avant d'arriver : le gardien choisit.",
+   "securite": "Conduite lente. Le joueur s'écarte de la cage après l'action ; le gardien vise le palet, jamais les patins.",
+   "techniques": [],
+   "critere_reussite": "Palet touché trois fois sur cinq, et en place pour le tir du coach.",
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "IIT",
+      "reperes": "Poke check"
+     },
+     {
+      "code": "HQC",
+      "reperes": "Poke check"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_gardien_harponnage"
    ]
   },
   {
@@ -62003,7 +67182,7 @@
      "n": 4,
      "nom": "Les deux dangers à la fois",
      "minutes": 6,
-     "consigne": "Le porteur peut faire le tour, revenir ou passer devant. L'action va jusqu'au bout.",
+     "consigne": "Le porteur peut faire le tour, revenir ou passer devant. Le gardien tient son poteau tant que le palet est sous la ligne de but, et le quitte quand il la passe. L'action va jusqu'au bout.",
      "passage": null,
      "schema": {
       "vue": "moitie",
@@ -62141,13 +67320,19 @@
      {
       "code": "KOH",
       "reperes": "Behind Net ; Visualize Head Checks"
+     },
+     {
+      "code": "IIT",
+      "reperes": "Walkout"
      }
     ]
    },
    "remplace": [
     "cat_gardien_derriere_la_cage",
     "cat_gardien_course_au_poteau",
-    "cat_gardien_deux_menaces"
+    "cat_gardien_deux_menaces",
+    "cat_gardien_joueur_sort_du_coin",
+    "cat_gardien_regarder_derriere_puis_choisir"
    ]
   },
   {
@@ -62691,7 +67876,8 @@
    "remplace": [
     "cat_gardien_rebonds",
     "cat_gardien_trois_palets",
-    "cat_gardien_tir_contre"
+    "cat_gardien_tir_contre",
+    "cat_gardien_tirs_par_la_bande"
    ]
   },
   {
@@ -62712,7 +67898,7 @@
     "gardien_facultatif": false
    },
    "espace": "zone",
-   "duree": 16,
+   "duree": 21,
    "rythme": null,
    "materiel": [
     {
@@ -62731,6 +67917,102 @@
    "etapes": [
     {
      "n": 1,
+     "nom": "Dos au jeu",
+     "minutes": 5,
+     "consigne": "Le gardien est face à son filet. Le tireur, jamais au même endroit, tape la glace. Le gardien se retourne, trouve le palet, se place, s'arrête. Le tireur attend qu'il soit prêt.",
+     "passage": "Placé en deux secondes, sept fois sur dix.",
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 50,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "bleu"
+       },
+       {
+        "id": "o2",
+        "t": "trait",
+        "style": "pivot",
+        "pts": [
+         {
+          "x": 44,
+          "y": 140
+         },
+         {
+          "x": 60,
+          "y": 160
+         }
+        ],
+        "couleur": "bleu"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 150,
+        "y": 210,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 144,
+        "y": 206
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 120,
+        "y": 90,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 190,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 142,
+          "y": 204
+         },
+         {
+          "x": 56,
+          "y": 156
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 120,
+        "y": 40,
+        "texte": "Dos au jeu, se retourner\nau signal, se placer",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_gardien_se_retourner"
+     }
+    },
+    {
+     "n": 2,
      "nom": "Regarder autour",
      "minutes": 5,
      "consigne": "Un écran immobile. Le gardien choisit un côté pour regarder, le plus court vers le palet, sans quitter son angle.",
@@ -62807,7 +68089,7 @@
      }
     },
     {
-     "n": 2,
+     "n": 3,
      "nom": "L'écran bouge",
      "minutes": 5,
      "consigne": "Le joueur passe lentement d'un côté à l'autre. Le gardien change de fenêtre et se baisse plutôt que de se lever.",
@@ -62906,7 +68188,7 @@
      }
     },
     {
-     "n": 3,
+     "n": 4,
      "nom": "Tir, puis second palet",
      "minutes": 6,
      "consigne": "Tir à travers l'écran ; aussitôt l'écran prend un palet posé à côté de lui et tire. Deux palets posés : le gardien ne sait pas lequel.",
@@ -63050,11 +68332,16 @@
      {
       "code": "KOH",
       "reperes": "Screen and Rebound ; Finding Puck"
+     },
+     {
+      "code": "USG",
+      "reperes": "Stick tap and spin"
      }
     ]
    },
    "remplace": [
-    "cat_gardien_ecran"
+    "cat_gardien_ecran",
+    "cat_gardien_se_retourner"
    ]
   },
   {
@@ -63075,7 +68362,7 @@
     "gardien_facultatif": false
    },
    "espace": "zone",
-   "duree": 16,
+   "duree": 22,
    "rythme": null,
    "materiel": [
     {
@@ -63321,7 +68608,7 @@
      "nom": "Choisir sous pression",
      "minutes": 6,
      "consigne": "Un adversaire part de la bleue. S'il vient vite, on laisse le palet et on rentre ; sinon on passe.",
-     "passage": null,
+     "passage": "Le bon choix quatre fois sur cinq.",
      "schema": {
       "vue": "moitie",
       "objets": [
@@ -63442,6 +68729,124 @@
        }
       ]
      }
+    },
+    {
+     "n": 4,
+     "nom": "Diriger son défenseur",
+     "minutes": 6,
+     "consigne": "Un défenseur revient sur le palet, un attaquant le suit. Avant qu'il arrive, le gardien dit un mot : « bande », « derrière » ou « laisse ». Le défenseur exécute sans se retourner.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 240,
+        "y": 280,
+        "forme": "C",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 205,
+        "y": 230,
+        "forme": "D",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 220,
+        "y": 270,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "passe",
+        "pts": [
+         {
+          "x": 236,
+          "y": 284
+         },
+         {
+          "x": 120,
+          "y": 296
+         },
+         {
+          "x": 50,
+          "y": 282
+         },
+         {
+          "x": 26,
+          "y": 220
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 200,
+          "y": 230
+         },
+         {
+          "x": 100,
+          "y": 260
+         },
+         {
+          "x": 56,
+          "y": 260
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 216,
+          "y": 274
+         },
+         {
+          "x": 150,
+          "y": 290
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "texte",
+        "x": 80,
+        "y": 40,
+        "texte": "Le gardien annonce\nun seul mot",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_gardien_parle_a_ses_defenseurs"
+     }
     }
    ],
    "points_cles": [
@@ -63478,11 +68883,16 @@
      {
       "code": "BER",
       "reperes": "Puck Handling Warm-Up"
+     },
+     {
+      "code": "HQC",
+      "reperes": "Communication"
      }
     ]
    },
    "remplace": [
-    "cat_gardien_premiere_relance"
+    "cat_gardien_premiere_relance",
+    "cat_gardien_parle_a_ses_defenseurs"
    ]
   },
   {
@@ -63855,7 +69265,8 @@
     ]
    },
    "remplace": [
-    "cat_gardien_chat"
+    "cat_gardien_chat",
+    "cat_gardien_tennis"
    ]
   },
   {
@@ -64043,6 +69454,225 @@
    },
    "remplace": [
     "cat_gardien_depannage"
+   ]
+  },
+  {
+   "id": "cat_gardien_la_ruche",
+   "nom": "Gardien : la ruche",
+   "type": "exercice",
+   "categorie": "gardien",
+   "theme": "jeu",
+   "niveau": {
+    "de": 1,
+    "a": 3
+   },
+   "effectif": {
+    "min": 4,
+    "ideal": 5,
+    "max": 8,
+    "gardiens": 1,
+    "gardien_facultatif": false
+   },
+   "espace": "zone",
+   "duree": 7,
+   "rythme": null,
+   "materiel": [
+    {
+     "article": "palet",
+     "quantite": 1,
+     "par": "joueur"
+    },
+    {
+     "article": "palet",
+     "quantite": 10,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Préparer le gardien à un tireur qu'il ne connaît pas d'avance, pendant que les autres continuent à manier.",
+   "organisation": "Cinq joueurs dans un cercle, chacun son palet. Au-delà de huit, on ouvre un second cercle. Le coach attend que le gardien soit prêt.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Déroulé",
+     "minutes": 7,
+     "consigne": "Tout le monde conduit dans le cercle, tête levée. Le coach appelle un prénom : ce joueur sort, va au but, tire ou feinte. Il reprend un palet et retourne dans le cercle.",
+     "passage": null,
+     "schema": {
+      "vue": "moitie",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 54,
+        "y": 150,
+        "forme": "G",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 170,
+        "y": 285,
+        "forme": "C",
+        "label": "",
+        "couleur": "vert"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 78,
+        "y": 206,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "palet",
+        "x": 87,
+        "y": 211
+       },
+       {
+        "id": "o5",
+        "t": "joueur",
+        "x": 122,
+        "y": 206,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "palet",
+        "x": 131,
+        "y": 211
+       },
+       {
+        "id": "o7",
+        "t": "joueur",
+        "x": 74,
+        "y": 240,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "palet",
+        "x": 83,
+        "y": 245
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 126,
+        "y": 240,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o10",
+        "t": "palet",
+        "x": 135,
+        "y": 245
+       },
+       {
+        "id": "o11",
+        "t": "joueur",
+        "x": 100,
+        "y": 254,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o12",
+        "t": "palet",
+        "x": 109,
+        "y": 259
+       },
+       {
+        "id": "o13",
+        "t": "trait",
+        "style": "conduite",
+        "pts": [
+         {
+          "x": 76,
+          "y": 194
+         },
+         {
+          "x": 84,
+          "y": 180
+         },
+         {
+          "x": 94,
+          "y": 168
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o14",
+        "t": "trait",
+        "style": "tir",
+        "pts": [
+         {
+          "x": 90,
+          "y": 162
+         },
+         {
+          "x": 66,
+          "y": 152
+         }
+        ],
+        "couleur": "rouge"
+       },
+       {
+        "id": "o15",
+        "t": "texte",
+        "x": 150,
+        "y": 90,
+        "texte": "Le coach appelle un prénom :\nce joueur va au but",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ]
+     }
+    }
+   ],
+   "points_cles": [
+    "Le gardien attend le prénom au milieu de sa cage",
+    "Le joueur appelé part tout de suite",
+    "Dans le cercle, personne ne s'arrête"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le gardien choisit un côté avant l'appel",
+     "correction": "revenir au milieu entre deux tirs"
+    },
+    {
+     "constat": "Le coach appelle trop vite",
+     "correction": "attendre que le gardien soit debout et prêt"
+    }
+   ],
+   "plus_simple": "Appeler dans un ordre connu.",
+   "plus_dur": "Deux prénoms à la fois : les deux attaquent ensemble.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": "Le gardien est arrêté et de face avant chaque tir quatre fois sur cinq.",
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "USG",
+      "reperes": "Beehive"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_gardien_la_ruche"
    ]
   },
   {
@@ -64492,7 +70122,9 @@
      }
     ]
    },
-   "remplace": []
+   "remplace": [
+    "cat_gardien_trois_menaces"
+   ]
   },
   {
    "id": "evo_avant_la_glace",
@@ -64835,7 +70467,238 @@
     ]
    },
    "remplace": [
-    "cat_echauffement_hors_glace"
+    "cat_echauffement_hors_glace",
+    "cat_hors_glace_echauffement_dynamique"
+   ]
+  },
+  {
+   "id": "cat_hors_glace_gainage",
+   "nom": "Le tronc du patineur",
+   "type": "exercice",
+   "categorie": "physique",
+   "theme": "force",
+   "niveau": {
+    "de": 1,
+    "a": 3
+   },
+   "effectif": {
+    "min": 1,
+    "ideal": 10,
+    "max": 20,
+    "gardiens": 0,
+    "gardien_facultatif": false
+   },
+   "espace": "hors_glace",
+   "duree": 8,
+   "rythme": {
+    "effort_s": 15,
+    "repos_s": 45,
+    "series": 5
+   },
+   "materiel": [
+    {
+     "article": "chronometre",
+     "quantite": 1,
+     "par": "seance"
+    }
+   ],
+   "objectif": "Tenir le buste stable pour que la poussée des jambes passe dans la glace.",
+   "organisation": "Hors glace, sur un tapis ou un sol souple. Une ou deux séries. On s'arrête dès que la position se défait.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Déroulé",
+     "minutes": 8,
+     "consigne": "Quatre positions, dix à quinze secondes chacune : planche sur les avant-bras ; planche de côté, à gauche et à droite ; sur le dos, bassin levé ; à quatre pattes, un bras et la jambe opposée tendus.",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "texte",
+        "x": 60,
+        "y": 50,
+        "texte": "1. Planche",
+        "couleur": "bleu",
+        "taille": "moyen"
+       },
+       {
+        "id": "o2",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 70,
+          "y": 90
+         },
+         {
+          "x": 200,
+          "y": 80
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 205,
+        "y": 80,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "texte",
+        "x": 340,
+        "y": 50,
+        "texte": "2. Planche de côté",
+        "couleur": "bleu",
+        "taille": "moyen"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 350,
+          "y": 100
+         },
+         {
+          "x": 480,
+          "y": 70
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "joueur",
+        "x": 485,
+        "y": 68,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "texte",
+        "x": 60,
+        "y": 190,
+        "texte": "3. Bassin levé",
+        "couleur": "bleu",
+        "taille": "moyen"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 70,
+          "y": 240
+         },
+         {
+          "x": 130,
+          "y": 215
+         },
+         {
+          "x": 190,
+          "y": 240
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 195,
+        "y": 240,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o10",
+        "t": "texte",
+        "x": 340,
+        "y": 190,
+        "texte": "4. Bras et jambe opposés",
+        "couleur": "bleu",
+        "taille": "moyen"
+       },
+       {
+        "id": "o11",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 350,
+          "y": 235
+         },
+         {
+          "x": 420,
+          "y": 235
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o12",
+        "t": "joueur",
+        "x": 425,
+        "y": 235,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o13",
+        "t": "texte",
+        "x": 60,
+        "y": 290,
+        "texte": "10 à 15 s d'effort, 3 fois plus de repos",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_hors_glace_gainage"
+     }
+    }
+   ],
+   "points_cles": [
+    "La position juste compte plus que la durée",
+    "Respirer pendant qu'on tient",
+    "Épaules, hanches et chevilles alignées"
+   ],
+   "erreurs": [
+    {
+     "constat": "Le bassin s'affaisse",
+     "correction": "raccourcir l'effort"
+    },
+    {
+     "constat": "On bloque sa respiration",
+     "correction": "compter à voix haute"
+    }
+   ],
+   "plus_simple": "Planches sur les genoux.",
+   "plus_dur": "Lever un appui, un bras ou une jambe, pendant la planche.",
+   "securite": "Arrêter en cas de douleur dans le dos. Ni ballon ni plateau instable tant que la position n'est pas tenue facilement.",
+   "techniques": [],
+   "critere_reussite": "Chaque position tenue dix secondes sans que le dos bouge.",
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "PNH",
+      "reperes": "Core"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_hors_glace_gainage"
    ]
   },
   {
@@ -64856,7 +70719,7 @@
     "gardien_facultatif": false
    },
    "espace": "hors_glace",
-   "duree": 26,
+   "duree": 34,
    "rythme": {
     "effort_s": 20,
     "repos_s": 40,
@@ -65067,7 +70930,7 @@
      "nom": "Sauter de côté",
      "minutes": 9,
      "consigne": "D'un pied sur l'autre, réception tenue deux secondes. Puis un petit carré à pieds joints, et des sauts de côté par-dessus une crosse au sol. Vingt secondes, quarante de repos.",
-     "passage": null,
+     "passage": "Réceptions silencieuses, genou stable, deux séances de suite.",
      "schema": {
       "vue": "entiere",
       "objets": [
@@ -65297,6 +71160,171 @@
       ],
       "repris_de": "cat_sauts_du_patineur"
      }
+    },
+    {
+     "n": 4,
+     "nom": "Repartir aussitôt",
+     "minutes": 8,
+     "consigne": "Huit lignes tracées au sol. Pieds joints par-dessus chacune, comme si le sol brûlait ; puis de côté ; puis en bonds d'un pied sur l'autre, sans lignes. Six à dix sauts, une minute de repos, trois passages. On arrête dès que les appuis s'alourdissent.",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "cone",
+        "x": 120,
+        "y": 120
+       },
+       {
+        "id": "o2",
+        "t": "cone",
+        "x": 160,
+        "y": 120
+       },
+       {
+        "id": "o3",
+        "t": "cone",
+        "x": 200,
+        "y": 120
+       },
+       {
+        "id": "o4",
+        "t": "cone",
+        "x": 240,
+        "y": 120
+       },
+       {
+        "id": "o5",
+        "t": "cone",
+        "x": 280,
+        "y": 120
+       },
+       {
+        "id": "o6",
+        "t": "cone",
+        "x": 320,
+        "y": 120
+       },
+       {
+        "id": "o7",
+        "t": "cone",
+        "x": 360,
+        "y": 120
+       },
+       {
+        "id": "o8",
+        "t": "cone",
+        "x": 400,
+        "y": 120
+       },
+       {
+        "id": "o9",
+        "t": "joueur",
+        "x": 90,
+        "y": 120,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o10",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 100,
+          "y": 112
+         },
+         {
+          "x": 120,
+          "y": 100
+         },
+         {
+          "x": 140,
+          "y": 112
+         },
+         {
+          "x": 160,
+          "y": 100
+         },
+         {
+          "x": 180,
+          "y": 112
+         },
+         {
+          "x": 200,
+          "y": 100
+         },
+         {
+          "x": 220,
+          "y": 112
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o11",
+        "t": "texte",
+        "x": 120,
+        "y": 70,
+        "texte": "Pieds joints, contact bref",
+        "couleur": "noir",
+        "taille": "petit"
+       },
+       {
+        "id": "o12",
+        "t": "joueur",
+        "x": 90,
+        "y": 220,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o13",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 100,
+          "y": 220
+         },
+         {
+          "x": 140,
+          "y": 200
+         },
+         {
+          "x": 180,
+          "y": 230
+         },
+         {
+          "x": 220,
+          "y": 200
+         },
+         {
+          "x": 260,
+          "y": 230
+         },
+         {
+          "x": 300,
+          "y": 200
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o14",
+        "t": "texte",
+        "x": 120,
+        "y": 260,
+        "texte": "D'un pied sur l'autre, sans lignes",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_hors_glace_sol_brulant"
+     }
     }
    ],
    "points_cles": [
@@ -65333,12 +71361,17 @@
      {
       "code": "U14",
       "reperes": "squat, plank"
+     },
+     {
+      "code": "PNH",
+      "reperes": "Plyometrie"
      }
     ]
    },
    "remplace": [
     "cat_sauts_du_patineur",
-    "cat_relais_des_animaux"
+    "cat_relais_des_animaux",
+    "cat_hors_glace_sol_brulant"
    ]
   },
   {
@@ -65359,7 +71392,7 @@
     "gardien_facultatif": false
    },
    "espace": "hors_glace",
-   "duree": 12,
+   "duree": 18,
    "rythme": {
     "effort_s": 8,
     "repos_s": 25,
@@ -65845,7 +71878,7 @@
      "nom": "Sortir de l'échelle",
      "minutes": 4,
      "consigne": "Au bout, le coach montre un côté : dix mètres à fond vers ce plot.",
-     "passage": null,
+     "passage": "Partir du bon côté sans pas en trop.",
      "schema": {
       "vue": "moitie",
       "objets": [
@@ -66050,6 +72083,127 @@
        }
       ]
      }
+    },
+    {
+     "n": 4,
+     "nom": "La navette",
+     "minutes": 6,
+     "consigne": "Trois plots à cinq mètres d'écart. En avant jusqu'au deuxième, à reculons jusqu'au premier, en avant jusqu'au troisième, retour en pas chassés. Dix secondes au plus, puis une minute et demie en marchant. Quatre passages.",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "cone",
+        "x": 150,
+        "y": 150
+       },
+       {
+        "id": "o2",
+        "t": "cone",
+        "x": 250,
+        "y": 150
+       },
+       {
+        "id": "o3",
+        "t": "cone",
+        "x": 350,
+        "y": 150
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 125,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 138,
+          "y": 136
+         },
+         {
+          "x": 250,
+          "y": 136
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "arriere",
+        "pts": [
+         {
+          "x": 250,
+          "y": 164
+         },
+         {
+          "x": 150,
+          "y": 164
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 150,
+          "y": 120
+         },
+         {
+          "x": 350,
+          "y": 120
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o8",
+        "t": "trait",
+        "style": "glisse",
+        "pts": [
+         {
+          "x": 350,
+          "y": 180
+         },
+         {
+          "x": 150,
+          "y": 180
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o9",
+        "t": "texte",
+        "x": 150,
+        "y": 90,
+        "texte": "Avant, arrière, avant,\npuis retour en pas chassés",
+        "couleur": "noir",
+        "taille": "petit"
+       },
+       {
+        "id": "o10",
+        "t": "texte",
+        "x": 150,
+        "y": 215,
+        "texte": "Dix secondes d'effort au plus,\nune minute et demie de repos",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ]
+     }
     }
    ],
    "points_cles": [
@@ -66082,11 +72236,173 @@
      {
       "code": "U14",
       "reperes": "speed ladder"
+     },
+     {
+      "code": "PNH",
+      "reperes": "Rychlost"
      }
     ]
    },
    "remplace": [
-    "cat_echelle_au_sol"
+    "cat_echelle_au_sol",
+    "cat_hors_glace_navette"
+   ]
+  },
+  {
+   "id": "cat_hors_glace_corde_a_sauter",
+   "nom": "La corde à sauter",
+   "type": "exercice",
+   "categorie": "physique",
+   "theme": "appuis",
+   "niveau": {
+    "de": 1,
+    "a": 3
+   },
+   "effectif": {
+    "min": 1,
+    "ideal": 8,
+    "max": 20,
+    "gardiens": 0,
+    "gardien_facultatif": false
+   },
+   "espace": "hors_glace",
+   "duree": 6,
+   "rythme": {
+    "effort_s": 30,
+    "repos_s": 30,
+    "series": 6
+   },
+   "materiel": [
+    {
+     "article": "corde",
+     "quantite": 1,
+     "par": "joueur"
+    }
+   ],
+   "objectif": "Gagner en rythme et en rebond de cheville avec un outil simple.",
+   "organisation": "Hors glace, après l'échauffement, deux mètres autour de chacun. Le coach annonce les changements sans arrêter la série.",
+   "etapes": [
+    {
+     "n": 1,
+     "nom": "Déroulé",
+     "minutes": 6,
+     "consigne": "Trente secondes par consigne : pieds joints ; d'un pied sur l'autre ; en avançant sur dix mètres puis en reculant ; corde croisée un tour sur deux.",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 150,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "trait",
+        "style": "libre",
+        "pts": [
+         {
+          "x": 130,
+          "y": 170
+         },
+         {
+          "x": 140,
+          "y": 110
+         },
+         {
+          "x": 160,
+          "y": 110
+         },
+         {
+          "x": 170,
+          "y": 170
+         }
+        ],
+        "couleur": "orange"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 300,
+        "y": 150,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 310,
+          "y": 150
+         },
+         {
+          "x": 420,
+          "y": 150
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "texte",
+        "x": 120,
+        "y": 80,
+        "texte": "Sur place, puis en avançant",
+        "couleur": "noir",
+        "taille": "petit"
+       },
+       {
+        "id": "o6",
+        "t": "texte",
+        "x": 120,
+        "y": 230,
+        "texte": "Changer de saut sans casser le rythme",
+        "couleur": "bleu",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_hors_glace_corde_a_sauter"
+     }
+    }
+   ],
+   "points_cles": [
+    "Sauter bas, sur l'avant du pied",
+    "Les poignets tournent, pas les bras",
+    "Garder le rythme en changeant de saut"
+   ],
+   "erreurs": [
+    {
+     "constat": "On saute trop haut",
+     "correction": "quelques centimètres suffisent"
+    },
+    {
+     "constat": "On s'arrête longtemps à chaque erreur",
+     "correction": "repartir aussitôt, sans compter"
+    }
+   ],
+   "plus_simple": "Corde posée au sol, on saute d'un côté à l'autre.",
+   "plus_dur": "Deux tours de corde par saut.",
+   "securite": null,
+   "techniques": [],
+   "critere_reussite": "Trente secondes avec deux arrêts au plus.",
+   "provenance": {
+    "origine": "inspire",
+    "sources": [
+     {
+      "code": "PNH",
+      "reperes": "Švihadlo"
+     }
+    ]
+   },
+   "remplace": [
+    "cat_hors_glace_corde_a_sauter"
    ]
   },
   {
@@ -66665,7 +72981,7 @@
     "gardien_facultatif": false
    },
    "espace": "zone",
-   "duree": 9,
+   "duree": 12,
    "rythme": null,
    "materiel": [
     {
@@ -66868,8 +73184,8 @@
      "n": 3,
      "nom": "Dire un mot",
      "minutes": 2,
-     "consigne": "En cercle, deux palets qui circulent doucement. Celui qui reçoit dit une chose réussie, une chose à refaire.",
-     "passage": null,
+     "consigne": "En cercle, deux palets qui circulent doucement. Celui qui reçoit dit une chose réussie, une chose à refaire. Pour finir, chacun lève un à trois doigts : pas encore, ça vient, je le fais en jeu.",
+     "passage": "Chacun a dit une chose réussie.",
      "schema": {
       "vue": "entiere",
       "objets": [
@@ -67004,6 +73320,128 @@
       ],
       "repris_de": "cat_retour_ronde_calme"
      }
+    },
+    {
+     "n": 4,
+     "nom": "La phrase d'après l'erreur",
+     "minutes": 3,
+     "consigne": "Au choix avec l'étape 3. Par deux, en patinant lentement : chacun raconte une erreur, puis trouve à deux la consigne courte à se dire la prochaine fois. « Encore raté » devient « prochain palet ».",
+     "passage": null,
+     "schema": {
+      "vue": "entiere",
+      "objets": [
+       {
+        "id": "o1",
+        "t": "joueur",
+        "x": 150,
+        "y": 40,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o2",
+        "t": "joueur",
+        "x": 170,
+        "y": 40,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o3",
+        "t": "joueur",
+        "x": 450,
+        "y": 260,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o4",
+        "t": "joueur",
+        "x": 430,
+        "y": 260,
+        "forme": "X",
+        "label": "",
+        "couleur": "noir"
+       },
+       {
+        "id": "o5",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 190,
+          "y": 36
+         },
+         {
+          "x": 420,
+          "y": 30
+         },
+         {
+          "x": 540,
+          "y": 80
+         },
+         {
+          "x": 560,
+          "y": 150
+         },
+         {
+          "x": 530,
+          "y": 240
+         },
+         {
+          "x": 470,
+          "y": 266
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o6",
+        "t": "trait",
+        "style": "patin",
+        "pts": [
+         {
+          "x": 410,
+          "y": 264
+         },
+         {
+          "x": 180,
+          "y": 270
+         },
+         {
+          "x": 60,
+          "y": 220
+         },
+         {
+          "x": 40,
+          "y": 150
+         },
+         {
+          "x": 70,
+          "y": 70
+         },
+         {
+          "x": 140,
+          "y": 44
+         }
+        ],
+        "couleur": "noir"
+       },
+       {
+        "id": "o7",
+        "t": "texte",
+        "x": 200,
+        "y": 150,
+        "texte": "Par deux, au ralenti :\nune erreur, une phrase",
+        "couleur": "noir",
+        "taille": "petit"
+       }
+      ],
+      "repris_de": "cat_retour_phrase_prochaine_erreur"
+     }
     }
    ],
    "points_cles": [
@@ -67032,6 +73470,10 @@
      {
       "code": "U14",
       "reperes": "cool-down"
+     },
+     {
+      "code": "HQC",
+      "reperes": "Langage interne ; objectifs"
      }
     ]
    },
@@ -67039,7 +73481,9 @@
     "cat_retour_au_calme",
     "cat_etirements_dos_hanches",
     "cat_retour_ronde_calme",
-    "cat_retour_ralenti"
+    "cat_retour_ralenti",
+    "cat_retour_auto_evaluation",
+    "cat_retour_phrase_prochaine_erreur"
    ]
   },
   {

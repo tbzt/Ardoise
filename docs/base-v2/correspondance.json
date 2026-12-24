@@ -169,6 +169,11 @@
   "vers": "evo_virages",
   "motif": null
  },
+ "cat_courses_au_palet": {
+  "decision": "fusionnee",
+  "vers": "evo_virages",
+  "motif": null
+ },
  "cat_educ_croisement_crosse": {
   "decision": "fusionnee",
   "vers": "evo_croises",
@@ -254,6 +259,11 @@
   "vers": "evo_pivots_autour_point",
   "motif": null
  },
+ "cat_hanches_ouvertes_avec_palet": {
+  "decision": "fusionnee",
+  "vers": "evo_pivots_autour_point",
+  "motif": null
+ },
  "cat_parcours_agilite": {
   "decision": "fusionnee",
   "vers": "cat_test_patinage_chrono",
@@ -285,6 +295,11 @@
   "motif": null
  },
  "cat_banane": {
+  "decision": "fusionnee",
+  "vers": "evo_grandes_courbes",
+  "motif": null
+ },
+ "cat_double_h": {
   "decision": "fusionnee",
   "vers": "evo_grandes_courbes",
   "motif": null
@@ -339,9 +354,39 @@
   "vers": "evo_tete_haute",
   "motif": null
  },
+ "cat_chaos_tete_haute": {
+  "decision": "fusionnee",
+  "vers": "evo_tete_haute",
+  "motif": null
+ },
  "cat_feintes_cone": {
   "decision": "fusionnee",
   "vers": "evo_feinter",
+  "motif": null
+ },
+ "cat_feinte_tete_epaule": {
+  "decision": "fusionnee",
+  "vers": "evo_feinter",
+  "motif": null
+ },
+ "cat_lire_la_crosse": {
+  "decision": "fusionnee",
+  "vers": "evo_feinter",
+  "motif": null
+ },
+ "cat_feinte_de_poids": {
+  "decision": "fusionnee",
+  "vers": "evo_semer_avec_les_patins",
+  "motif": null
+ },
+ "cat_changer_de_rythme": {
+  "decision": "fusionnee",
+  "vers": "evo_semer_avec_les_patins",
+  "motif": null
+ },
+ "cat_deborder_puis_tourner_court": {
+  "decision": "fusionnee",
+  "vers": "evo_semer_avec_les_patins",
   "motif": null
  },
  "cat_conduite_a_une_main": {
@@ -362,6 +407,11 @@
  "cat_sortie_de_bande": {
   "decision": "fusionnee",
   "vers": "evo_proteger",
+  "motif": null
+ },
+ "cat_sortir_du_coin_et_tirer": {
+  "decision": "fusionnee",
+  "vers": "evo_decrocher_bande",
   "motif": null
  },
  "cat_educ_lever_rabattre": {
@@ -449,6 +499,11 @@
   "vers": "evo_controle_oriente",
   "motif": null
  },
+ "cat_recevoir_dos_au_jeu": {
+  "decision": "fusionnee",
+  "vers": "evo_controle_oriente",
+  "motif": null
+ },
  "cat_passe_autour_cercle": {
   "decision": "fusionnee",
   "vers": "cat_horloge_passes",
@@ -489,6 +544,11 @@
   "vers": "evo_passer_en_mouvement",
   "motif": null
  },
+ "cat_passe_et_remplace": {
+  "decision": "fusionnee",
+  "vers": "evo_passer_prendre_place",
+  "motif": null
+ },
  "cat_partir_au_bon_moment": {
   "decision": "refaite",
   "vers": "cat_partir_au_bon_moment",
@@ -512,6 +572,16 @@
  "cat_un_contre_un_passeur": {
   "decision": "fusionnee",
   "vers": "evo_donner_et_repartir",
+  "motif": null
+ },
+ "cat_passe_tcheque": {
+  "decision": "fusionnee",
+  "vers": "evo_donner_et_repartir",
+  "motif": null
+ },
+ "cat_montreal_quatre_passes": {
+  "decision": "fusionnee",
+  "vers": "cat_quatre_relais_un_tir",
   "motif": null
  },
  "cat_quatre_relais_un_tir": {
@@ -552,6 +622,11 @@
  "cat_bande_en_zone_neutre": {
   "decision": "refaite",
   "vers": "cat_bande_en_zone_neutre",
+  "motif": null
+ },
+ "cat_deux_contre_deux_redoubler_ou_lancer": {
+  "decision": "fusionnee",
+  "vers": "evo_longue_passe",
   "motif": null
  },
  "cat_passe_diagonale": {
@@ -619,9 +694,39 @@
   "vers": "evo_changer_angle",
   "motif": null
  },
+ "cat_feinte_de_tir": {
+  "decision": "fusionnee",
+  "vers": "evo_changer_angle",
+  "motif": null
+ },
  "cat_deux_files_croisees": {
   "decision": "fusionnee",
   "vers": "evo_deux_files",
+  "motif": null
+ },
+ "cat_croisement_ligne_bleue": {
+  "decision": "fusionnee",
+  "vers": "evo_deux_files",
+  "motif": null
+ },
+ "cat_glisser_sur_la_bleue": {
+  "decision": "fusionnee",
+  "vers": "evo_tirer_avec_la_pointe",
+  "motif": null
+ },
+ "cat_double_j": {
+  "decision": "fusionnee",
+  "vers": "evo_tirer_avec_la_pointe",
+  "motif": null
+ },
+ "cat_quatre_tirs_a_deux": {
+  "decision": "fusionnee",
+  "vers": "evo_tirer_avec_la_pointe",
+  "motif": null
+ },
+ "cat_cycle_par_la_pointe": {
+  "decision": "fusionnee",
+  "vers": "evo_tirer_avec_la_pointe",
   "motif": null
  },
  "cat_tir_deviation": {
@@ -635,6 +740,11 @@
   "motif": null
  },
  "cat_tire_et_va_masquer": {
+  "decision": "fusionnee",
+  "vers": "evo_trafic",
+  "motif": null
+ },
+ "cat_seule_la_deviation_compte": {
   "decision": "fusionnee",
   "vers": "evo_trafic",
   "motif": null
@@ -714,7 +824,22 @@
   "vers": "evo_palet_libre",
   "motif": null
  },
+ "cat_pas_chasses_puis_duel": {
+  "decision": "fusionnee",
+  "vers": "evo_palet_libre",
+  "motif": null
+ },
+ "cat_palet_par_la_bande_duel": {
+  "decision": "fusionnee",
+  "vers": "evo_palet_libre",
+  "motif": null
+ },
  "cat_percer_au_filet": {
+  "decision": "fusionnee",
+  "vers": "evo_passer_a_l_exterieur",
+  "motif": null
+ },
+ "cat_deposer_et_reprendre": {
   "decision": "fusionnee",
   "vers": "evo_passer_a_l_exterieur",
   "motif": null
@@ -725,6 +850,21 @@
   "motif": null
  },
  "cat_trois_vagues_ecart": {
+  "decision": "fusionnee",
+  "vers": "evo_regler_distance",
+  "motif": null
+ },
+ "cat_un_contre_un_toute_la_longueur": {
+  "decision": "fusionnee",
+  "vers": "evo_regler_distance",
+  "motif": null
+ },
+ "cat_garder_l_ecart": {
+  "decision": "fusionnee",
+  "vers": "evo_regler_distance",
+  "motif": null
+ },
+ "cat_fermer_a_la_bleue": {
   "decision": "fusionnee",
   "vers": "evo_regler_distance",
   "motif": null
@@ -774,6 +914,11 @@
   "vers": "evo_deux_contre_un",
   "motif": null
  },
+ "cat_defenseur_dirige_le_repli": {
+  "decision": "fusionnee",
+  "vers": "evo_deux_contre_un",
+  "motif": null
+ },
  "cat_trois_roles_en_attaque": {
   "decision": "fusionnee",
   "vers": "evo_trois_contre_deux",
@@ -785,6 +930,11 @@
   "motif": null
  },
  "cat_deux_contre_deux_continu": {
+  "decision": "fusionnee",
+  "vers": "evo_trois_contre_deux",
+  "motif": null
+ },
+ "cat_sortie_puis_deux_trois_contre_deux": {
   "decision": "fusionnee",
   "vers": "evo_trois_contre_deux",
   "motif": null
@@ -829,6 +979,51 @@
   "vers": "evo_tenir_la_zone_offensive",
   "motif": null
  },
+ "cat_cycle_bas": {
+  "decision": "fusionnee",
+  "vers": "evo_tenir_la_zone_offensive",
+  "motif": null
+ },
+ "cat_changer_cote_attaque": {
+  "decision": "fusionnee",
+  "vers": "evo_tenir_la_zone_offensive",
+  "motif": null
+ },
+ "cat_du_coin_a_la_pointe_et_retour": {
+  "decision": "fusionnee",
+  "vers": "evo_tenir_la_zone_offensive",
+  "motif": null
+ },
+ "cat_sortie_annoncee": {
+  "decision": "fusionnee",
+  "vers": "evo_sortir_de_zone",
+  "motif": null
+ },
+ "cat_soutien_bas_du_centre": {
+  "decision": "fusionnee",
+  "vers": "evo_sortir_de_zone",
+  "motif": null
+ },
+ "cat_defenseurs_echange_dessous": {
+  "decision": "fusionnee",
+  "vers": "evo_sortir_de_zone",
+  "motif": null
+ },
+ "cat_defenseur_pivote_et_relance": {
+  "decision": "fusionnee",
+  "vers": "evo_defenseur_relance_et_suit",
+  "motif": null
+ },
+ "cat_relancer_puis_defendre": {
+  "decision": "fusionnee",
+  "vers": "evo_defenseur_relance_et_suit",
+  "motif": null
+ },
+ "cat_defenseur_se_joint": {
+  "decision": "fusionnee",
+  "vers": "evo_defenseur_relance_et_suit",
+  "motif": null
+ },
  "cat_recuperer_et_choisir": {
   "decision": "fusionnee",
   "vers": "evo_relancer",
@@ -849,9 +1044,44 @@
   "vers": "evo_relancer",
   "motif": null
  },
+ "cat_sortie_sous_pression_continue": {
+  "decision": "fusionnee",
+  "vers": "evo_relancer",
+  "motif": null
+ },
+ "cat_regrouper_vague_apres_vague": {
+  "decision": "fusionnee",
+  "vers": "evo_regrouper",
+  "motif": null
+ },
+ "cat_un_large_un_au_second_poteau": {
+  "decision": "fusionnee",
+  "vers": "evo_construire_attaque",
+  "motif": null
+ },
  "cat_ralentir_et_servir": {
   "decision": "fusionnee",
   "vers": "evo_entrer_en_zone",
+  "motif": null
+ },
+ "cat_entree_large_et_retard": {
+  "decision": "fusionnee",
+  "vers": "evo_entrer_en_zone",
+  "motif": null
+ },
+ "cat_cinq_contre_deux_entree": {
+  "decision": "fusionnee",
+  "vers": "evo_entrer_en_zone",
+  "motif": null
+ },
+ "cat_passe_en_retrait_et_tir": {
+  "decision": "fusionnee",
+  "vers": "evo_entrer_en_zone",
+  "motif": null
+ },
+ "cat_echec_avant_a_deux": {
+  "decision": "fusionnee",
+  "vers": "evo_echec_avant",
   "motif": null
  },
  "cat_repli_defensif": {
@@ -864,6 +1094,26 @@
   "vers": "evo_se_replier",
   "motif": null
  },
+ "cat_revenir_par_le_milieu": {
+  "decision": "fusionnee",
+  "vers": "evo_se_replier",
+  "motif": null
+ },
+ "cat_marquer_a_l_ombre": {
+  "decision": "fusionnee",
+  "vers": "evo_defendre_loin_du_palet",
+  "motif": null
+ },
+ "cat_glisser_vers_le_troisieme": {
+  "decision": "fusionnee",
+  "vers": "evo_defendre_loin_du_palet",
+  "motif": null
+ },
+ "cat_fermer_le_couloir_de_tir": {
+  "decision": "refaite",
+  "vers": "cat_fermer_le_couloir_de_tir",
+  "motif": null
+ },
  "cat_garder_la_maison": {
   "decision": "fusionnee",
   "vers": "evo_defendre_sa_zone",
@@ -874,9 +1124,49 @@
   "vers": "evo_defendre_sa_zone",
   "motif": null
  },
+ "cat_presser_et_couvrir": {
+  "decision": "fusionnee",
+  "vers": "evo_defendre_sa_zone",
+  "motif": null
+ },
+ "cat_avantage_deux_palets": {
+  "decision": "fusionnee",
+  "vers": "evo_superiorite_garder",
+  "motif": null
+ },
+ "cat_avantage_remonter_la_glace": {
+  "decision": "fusionnee",
+  "vers": "evo_superiorite_garder",
+  "motif": null
+ },
+ "cat_avantage_relacher_pression": {
+  "decision": "fusionnee",
+  "vers": "evo_superiorite_garder",
+  "motif": null
+ },
  "cat_placement_avantage_numerique": {
   "decision": "fusionnee",
   "vers": "evo_superiorite",
+  "motif": null
+ },
+ "cat_avantage_dans_les_intervalles": {
+  "decision": "fusionnee",
+  "vers": "evo_superiorite",
+  "motif": null
+ },
+ "cat_avantage_trois_contre_deux_cote_fort": {
+  "decision": "fusionnee",
+  "vers": "evo_superiorite",
+  "motif": null
+ },
+ "cat_inferiorite_un_seul_oriente": {
+  "decision": "fusionnee",
+  "vers": "evo_inferiorite_orienter",
+  "motif": null
+ },
+ "cat_inferiorite_fermer_la_pointe": {
+  "decision": "fusionnee",
+  "vers": "evo_inferiorite_orienter",
   "motif": null
  },
  "cat_placement_inferiorite": {
@@ -904,6 +1194,11 @@
   "vers": "evo_mise_au_jeu",
   "motif": null
  },
+ "cat_mise_au_jeu_offensive": {
+  "decision": "refaite",
+  "vers": "cat_mise_au_jeu_offensive",
+  "motif": null
+ },
  "cat_trois_contre_trois": {
   "decision": "fusionnee",
   "vers": "evo_jeu_travers",
@@ -929,6 +1224,11 @@
   "vers": "cat_deux_cages_au_choix",
   "motif": null
  },
+ "cat_couleur_du_palet": {
+  "decision": "fusionnee",
+  "vers": "cat_regle_qui_change",
+  "motif": null
+ },
  "cat_regle_qui_change": {
   "decision": "refaite",
   "vers": "cat_regle_qui_change",
@@ -949,6 +1249,11 @@
   "vers": "evo_appuis",
   "motif": null
  },
+ "cat_un_contre_un_par_le_plot": {
+  "decision": "fusionnee",
+  "vers": "evo_survivre_a_un_contre_un",
+  "motif": null
+ },
  "cat_jeu_des_portes": {
   "decision": "fusionnee",
   "vers": "evo_marquer_autrement",
@@ -957,6 +1262,16 @@
  "cat_palet_au_capitaine": {
   "decision": "fusionnee",
   "vers": "evo_marquer_autrement",
+  "motif": null
+ },
+ "cat_marquer_contre_la_bande": {
+  "decision": "fusionnee",
+  "vers": "evo_marquer_autrement",
+  "motif": null
+ },
+ "cat_recuperer_passer_attaquer": {
+  "decision": "fusionnee",
+  "vers": "cat_ressortir_avant_attaquer",
   "motif": null
  },
  "cat_ressortir_avant_attaquer": {
@@ -974,6 +1289,11 @@
   "vers": "cat_cage_vers_la_bande",
   "motif": null
  },
+ "cat_un_reste_derriere": {
+  "decision": "refaite",
+  "vers": "cat_un_reste_derriere",
+  "motif": null
+ },
  "cat_traverser_l_axe": {
   "decision": "refaite",
   "vers": "cat_traverser_l_axe",
@@ -982,6 +1302,11 @@
  "cat_surnombre_alterne": {
   "decision": "fusionnee",
   "vers": "evo_effectifs_changeants",
+  "motif": null
+ },
+ "cat_joueur_a_activer": {
+  "decision": "fusionnee",
+  "vers": "cat_equipe_qui_grandit",
   "motif": null
  },
  "cat_equipe_qui_grandit": {
@@ -1109,6 +1434,21 @@
   "vers": "evo_gardien_lateral",
   "motif": null
  },
+ "cat_gardien_tir_ou_passe": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_lateral",
+  "motif": null
+ },
+ "cat_gardien_glissade_papillon": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_relever_ou_glisser",
+  "motif": null
+ },
+ "cat_gardien_rebond_selon_le_temps": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_relever_ou_glisser",
+  "motif": null
+ },
  "cat_gardien_balles_a_travers": {
   "decision": "fusionnee",
   "vers": "evo_gardien_mains",
@@ -1137,6 +1477,11 @@
  "cat_echauffement_gardien": {
   "decision": "refaite",
   "vers": "cat_echauffement_gardien",
+  "motif": null
+ },
+ "cat_gardien_harponnage": {
+  "decision": "refaite",
+  "vers": "cat_gardien_harponnage",
   "motif": null
  },
  "cat_gardien_angle_sortie": {
@@ -1169,6 +1514,16 @@
   "vers": "evo_gardien_poteau",
   "motif": null
  },
+ "cat_gardien_joueur_sort_du_coin": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_poteau",
+  "motif": null
+ },
+ "cat_gardien_regarder_derriere_puis_choisir": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_poteau",
+  "motif": null
+ },
  "cat_gardien_rebonds": {
   "decision": "fusionnee",
   "vers": "evo_gardien_rebonds",
@@ -1184,7 +1539,17 @@
   "vers": "evo_gardien_rebonds",
   "motif": null
  },
+ "cat_gardien_tirs_par_la_bande": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_rebonds",
+  "motif": null
+ },
  "cat_gardien_ecran": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_masque",
+  "motif": null
+ },
+ "cat_gardien_se_retourner": {
   "decision": "fusionnee",
   "vers": "evo_gardien_masque",
   "motif": null
@@ -1194,7 +1559,17 @@
   "vers": "evo_gardien_relance",
   "motif": null
  },
+ "cat_gardien_parle_a_ses_defenseurs": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_relance",
+  "motif": null
+ },
  "cat_gardien_chat": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_jouer",
+  "motif": null
+ },
+ "cat_gardien_tennis": {
   "decision": "fusionnee",
   "vers": "evo_gardien_jouer",
   "motif": null
@@ -1204,9 +1579,29 @@
   "vers": "cat_gardien_depannage",
   "motif": null
  },
+ "cat_gardien_la_ruche": {
+  "decision": "refaite",
+  "vers": "cat_gardien_la_ruche",
+  "motif": null
+ },
+ "cat_gardien_trois_menaces": {
+  "decision": "fusionnee",
+  "vers": "evo_gardien_combine",
+  "motif": null
+ },
  "cat_echauffement_hors_glace": {
   "decision": "fusionnee",
   "vers": "evo_avant_la_glace",
+  "motif": null
+ },
+ "cat_hors_glace_echauffement_dynamique": {
+  "decision": "fusionnee",
+  "vers": "evo_avant_la_glace",
+  "motif": null
+ },
+ "cat_hors_glace_gainage": {
+  "decision": "refaite",
+  "vers": "cat_hors_glace_gainage",
   "motif": null
  },
  "cat_sauts_du_patineur": {
@@ -1219,9 +1614,24 @@
   "vers": "evo_jambes_de_patineur",
   "motif": null
  },
+ "cat_hors_glace_sol_brulant": {
+  "decision": "fusionnee",
+  "vers": "evo_jambes_de_patineur",
+  "motif": null
+ },
  "cat_echelle_au_sol": {
   "decision": "fusionnee",
   "vers": "evo_pieds_rapides",
+  "motif": null
+ },
+ "cat_hors_glace_navette": {
+  "decision": "fusionnee",
+  "vers": "evo_pieds_rapides",
+  "motif": null
+ },
+ "cat_hors_glace_corde_a_sauter": {
+  "decision": "refaite",
+  "vers": "cat_hors_glace_corde_a_sauter",
   "motif": null
  },
  "cat_circuit_mains_hors_glace": {
@@ -1250,6 +1660,16 @@
   "motif": null
  },
  "cat_retour_ralenti": {
+  "decision": "fusionnee",
+  "vers": "evo_retour_au_calme",
+  "motif": null
+ },
+ "cat_retour_auto_evaluation": {
+  "decision": "fusionnee",
+  "vers": "evo_retour_au_calme",
+  "motif": null
+ },
+ "cat_retour_phrase_prochaine_erreur": {
   "decision": "fusionnee",
   "vers": "evo_retour_au_calme",
   "motif": null
@@ -1308,5 +1728,30 @@
   "decision": "retiree",
   "vers": "evo_ballon_sans_crosse",
   "motif": "Balle lancée sur des joueurs qui patinent, règles confuses."
+ },
+ "cat_gardien_cercle_des_gestes": {
+  "decision": "retiree",
+  "vers": "evo_gardien_combine",
+  "motif": "Empile des gestes déjà travaillés ailleurs, sans cage pour juger le placement."
+ },
+ "cat_relais_qui_grossit": {
+  "decision": "retiree",
+  "vers": "evo_relais",
+  "motif": "Un joueur tire jusqu'à marquer pendant que toute la file attend, et l'attente grandit avec l'effectif."
+ },
+ "cat_couloirs_de_maniement": {
+  "decision": "retiree",
+  "vers": "evo_conduire",
+  "motif": "Une organisation en quatre couloirs plutôt qu'un exercice ; chaque geste a déjà son étape."
+ },
+ "cat_gardien_deux_cages": {
+  "decision": "retiree",
+  "vers": "evo_gardien_lateral",
+  "motif": "Patiner d'une cage à une autre n'arrive pas en match ; se déplacer, s'arrêter, arrêter existe déjà."
+ },
+ "cat_trois_cages_trois_tirs": {
+  "decision": "retiree",
+  "vers": "evo_changer_angle",
+  "motif": "Trois cages et trois tirs empilés sans objectif propre ; chaque tir a son programme."
  }
 }

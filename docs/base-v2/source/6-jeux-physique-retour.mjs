@@ -57,7 +57,7 @@ export default [
     ["Changer de vitesse, pas seulement de direction", "Se placer entre le palet et l'autre dès qu'on l'a", "Repartir avec la même intensité qu'au premier duel"],
     [["Les duels durent", "nouveau palet à douze secondes, quoi qu'il arrive"], ["Écart de niveau", "le plus fort joue en revers, ou change de file"]],
     "Défenseur crosse retournée.", "Le gagnant garde un second de handicap.",
-    { rythme: "12/36x10", src: ["USB:Survivor 1v1 ; 1v1 empty net", "U14:Player's Choice 1-on-1", "U12:Gate game", "OMH:King of the hill"] }),
+    { rempl: ["un_contre_un_par_le_plot"], rythme: "12/36x10", src: ["USB:Survivor 1v1 ; 1v1 empty net", "U14:Player's Choice 1-on-1", "U12:Gate game", "OMH:King of the hill"] }),
 
   fiche("evo_voleurs_de_palets", "Les voleurs de palets", ["jeu", "jeu_traditionnel"], [1, 3], "8-24~16", "zone", "palet:20; cerceau:4",
     "Conduire, protéger, freiner et voler, sans file ni élimination.",
@@ -126,7 +126,7 @@ export default [
     ["Le côté libre est celui où il n'y a personne", "Fixer, puis renverser", "Se démarquer derrière le défenseur"],
     [["Tous jouent sur le même côté", "point double du côté opposé à la récupération"], ["Conduite sans fin", "cinq secondes par joueur"]],
     "Un joueur libre en plus.", "Deux palets en jeu.",
-    { rempl: ["jeu_des_portes", "palet_au_capitaine"], src: ["USB:Board scrimmage", "OMH:Hit the cone ; Pylon game", "USB:5-on-3 with gates"] }),
+    { rempl: ["jeu_des_portes", "palet_au_capitaine", "marquer_contre_la_bande"], src: ["USB:Board scrimmage", "OMH:Hit the cone ; Pylon game", "USB:5-on-3 with gates"] }),
 
   fiche("evo_ballon_sans_crosse", "Jouer sans crosse", ["jeu", "jeu_reduit"], [1, 2], "6-18~12", "zone", "ballon:2; plot:4; chasuble:6",
     "Comprendre le démarquage avant que la crosse complique tout.",
@@ -181,7 +181,7 @@ export default [
     ["De plus en plus grand, puis de plus en plus vite", "Genou aligné avec la pointe du pied", "Respirer pendant l'effort"],
     [["On commence par s'étirer", "garder les étirements tenus pour après"], ["Échauffement fini trop tôt", "chausser dans les dix minutes qui suivent"]],
     "Tout en marchant.", "Balle et crosse en main pour l'étape 1.",
-    { rempl: ["echauffement_hors_glace"], secu: "Sol sec. Pas de saut en cas de douleur au genou ou à la cheville.", src: ["U14:Dynamic warm-up", "DRY:warm-up phases", "HOF:off-ice warm-up"] }),
+    { rempl: ["echauffement_hors_glace", "hors_glace_echauffement_dynamique"], secu: "Sol sec. Pas de saut en cas de douleur au genou ou à la cheville.", src: ["U14:Dynamic warm-up", "DRY:warm-up phases", "HOF:off-ice warm-up"] }),
 
   fiche("evo_pieds_rapides", "Des pieds rapides", ["physique", "appuis"], [1, 3], "2-16~8", "hors_glace", "echelle:1; plot:4",
     "Poser les pieds vite et juste, puis s'en servir pour partir.",
@@ -189,12 +189,13 @@ export default [
     [
       ["Un pied, deux pieds", 4, "Un appui par case, puis deux. Retour en marchant. Six passages.", "Aucune case touchée.", S("echelle_au_sol")],
       ["De côté", 4, "Deux pieds dedans, deux dehors, en avançant de côté. Autant à gauche qu'à droite.", "Épaules face à la même direction.", M(L("libre", [[60, 130], [260, 130]]), L("libre", [[60, 165], [260, 165]]), ...[60, 100, 140, 180, 220, 260].map((x) => L("libre", [[x, 130], [x, 165]])), J(40, 185), pat([50, 182], [80, 150], [100, 184], [120, 150], [140, 184], [160, 150], [180, 184], [200, 150], [220, 184]), T(60, 104, "Dedans, dedans, dehors, dehors"))],
-      ["Sortir de l'échelle", 4, "Au bout, le coach montre un côté : dix mètres à fond vers ce plot.", null, M(L("libre", [[40, 130], [160, 130]]), L("libre", [[40, 165], [160, 165]]), ...[40, 70, 100, 130, 160].map((x) => L("libre", [[x, 130], [x, 165]])), J(24, 148), C(250, 148), K(250, 70), K(250, 230), pat([34, 148], [160, 148]), L("acceleration", [[168, 142], [240, 80]]), L("acceleration", [[168, 154], [240, 220]]), T(196, 186, "Bras levé :\npartir là"))],
+      ["Sortir de l'échelle", 4, "Au bout, le coach montre un côté : dix mètres à fond vers ce plot.", "Partir du bon côté sans pas en trop.", M(L("libre", [[40, 130], [160, 130]]), L("libre", [[40, 165], [160, 165]]), ...[40, 70, 100, 130, 160].map((x) => L("libre", [[x, 130], [x, 165]])), J(24, 148), C(250, 148), K(250, 70), K(250, 230), pat([34, 148], [160, 148]), L("acceleration", [[168, 142], [240, 80]]), L("acceleration", [[168, 154], [240, 220]]), T(196, 186, "Bras levé :\npartir là"))],
+      ["La navette", 6, "Trois plots à cinq mètres d'écart. En avant jusqu'au deuxième, à reculons jusqu'au premier, en avant jusqu'au troisième, retour en pas chassés. Dix secondes au plus, puis une minute et demie en marchant. Quatre passages.", null, E(K(150, 150), K(250, 150), K(350, 150), J(125, 150), pat([138, 136], [250, 136]), arr([250, 164], [150, 164]), pat([150, 120], [350, 120]), L("glisse", [[350, 180], [150, 180]]), T(150, 90, "Avant, arrière, avant,\npuis retour en pas chassés"), T(150, 215, "Dix secondes d'effort au plus,\nune minute et demie de repos"))],
     ],
     ["Appuis sur l'avant du pied", "Les bras donnent le rythme", "Regard deux cases devant"],
     [["Le joueur regarde ses pieds", "le coach montre des doigts au bout"], ["Il s'arrête à la sortie", "le départ compte autant que l'échelle"]],
     "En marchant.", "Balle maniée à côté de l'échelle.",
-    { rempl: ["echelle_au_sol"], rythme: "8/25x10", src: ["DRY:ladder patterns", "U14:speed ladder"] }),
+    { rempl: ["echelle_au_sol", "hors_glace_navette"], rythme: "8/25x10", src: ["DRY:ladder patterns", "U14:speed ladder", "PNH:Rychlost"] }),
 
   fiche("evo_jambes_de_patineur", "Des jambes de patineur", ["physique", "force"], [2, 3], "1-20~10", "hors_glace", "",
     "Renforcer la poussée latérale et la réception sur une jambe, sans matériel.",
@@ -202,12 +203,13 @@ export default [
     [
       ["Tenir", 8, "Chaise contre un mur, planche, équilibre sur un pied genou fléchi : vingt secondes chacun, trois tours.", "Trois tours sans trembler ni compenser, deux séances de suite.", M(J(60, 80), T(80, 84, "1. Assis contre un mur"), J(60, 150), T(80, 154, "2. Planche, dos plat"), J(60, 220), T(80, 224, "3. Un pied, genou plié"), L("libre", [[45, 40], [45, 100]]))],
       ["Bouger", 9, "Demi-flexions, fentes de côté, bassin relevé sur une jambe. Huit de chaque, trois tours, sans élan.", "Le genou reste au-dessus du pied sur toutes les répétitions.", M(J(80, 80), L("depose", [[80, 92], [80, 112]]), T(104, 90, "1. Fléchir, remonter"), J(80, 160), pat([90, 160], [150, 160]), T(160, 164, "2. Fente de côté"), J(80, 235), L("depose", [[80, 224], [80, 206]]), T(104, 232, "3. Bassin haut, une jambe"))],
-      ["Sauter de côté", 9, "D'un pied sur l'autre, réception tenue deux secondes. Puis un petit carré à pieds joints, et des sauts de côté par-dessus une crosse au sol. Vingt secondes, quarante de repos.", null, S("sauts_du_patineur")],
+      ["Sauter de côté", 9, "D'un pied sur l'autre, réception tenue deux secondes. Puis un petit carré à pieds joints, et des sauts de côté par-dessus une crosse au sol. Vingt secondes, quarante de repos.", "Réceptions silencieuses, genou stable, deux séances de suite.", S("sauts_du_patineur")],
+      ["Repartir aussitôt", 8, "Huit lignes tracées au sol. Pieds joints par-dessus chacune, comme si le sol brûlait ; puis de côté ; puis en bonds d'un pied sur l'autre, sans lignes. Six à dix sauts, une minute de repos, trois passages. On arrête dès que les appuis s'alourdissent.", null, S("hors_glace_sol_brulant")],
     ],
     ["Le genou suit la direction du pied", "Dos plat, ventre serré", "La réception est aussi importante que la poussée"],
     [["Le genou rentre", "réduire l'amplitude et ralentir"], ["On enchaîne trop vite", "deux secondes d'arrêt à chaque réception"]],
     "Une main sur un appui.", "Allonger le saut, pas le nombre.",
-    { rempl: ["sauts_du_patineur", "relais_des_animaux"], rythme: "20/40x9", secu: "Sans douleur. En cas d'antécédent au genou, à la hanche ou au dos, demander l'avis d'un professionnel de santé.", src: ["DRY:lateral bounds ; phases 1 à 3", "HOF:off-ice strength progressions", "U14:squat, plank"] }),
+    { rempl: ["sauts_du_patineur", "relais_des_animaux", "hors_glace_sol_brulant"], rythme: "20/40x9", secu: "Sans douleur. En cas d'antécédent au genou, à la hanche ou au dos, demander l'avis d'un professionnel de santé.", src: ["DRY:lateral bounds ; phases 1 à 3", "HOF:off-ice strength progressions", "U14:squat, plank", "PNH:Plyometrie"] }),
 
   fiche("evo_mains_hors_glace", "Les mains sans glace", ["physique", "adresse"], [1, 3], "1-16~8", "hors_glace", "balle:1/joueur; plot:4",
     "Ajouter des répétitions entre deux séances, avec une balle et un mur.",
@@ -229,10 +231,11 @@ export default [
     [
       ["Ralentir", 3, "Deux tours de plus en plus lents, crosse sur les épaules. Inspirer sur deux poussées, souffler sur trois.", "Pouvoir parler sans reprendre son souffle.", S("retour_ralenti")],
       ["Étirer", 4, "Hanches, intérieur des cuisses, avant des cuisses, bas du dos : quinze à vingt secondes par côté, sans forcer.", "Aucune douleur, respiration lente.", S("etirements_dos_hanches")],
-      ["Dire un mot", 2, "En cercle, deux palets qui circulent doucement. Celui qui reçoit dit une chose réussie, une chose à refaire.", null, S("retour_ronde_calme")],
+      ["Dire un mot", 2, "En cercle, deux palets qui circulent doucement. Celui qui reçoit dit une chose réussie, une chose à refaire. Pour finir, chacun lève un à trois doigts : pas encore, ça vient, je le fais en jeu.", "Chacun a dit une chose réussie.", S("retour_ronde_calme")],
+      ["La phrase d'après l'erreur", 3, "Au choix avec l'étape 3. Par deux, en patinant lentement : chacun raconte une erreur, puis trouve à deux la consigne courte à se dire la prochaine fois. « Encore raté » devient « prochain palet ».", null, S("retour_phrase_prochaine_erreur")],
     ],
     ["Rester en mouvement avant de s'étirer", "Souffler longtemps", "Terminer par une phrase, pas par un discours"],
     [["Tout le monde sort après le match", "annoncer la fin deux minutes avant"], ["On force sur les étirements", "s'arrêter à la première tension"]],
     "Seulement l'étape 1 et l'étape 3.", "Chacun choisit l'étirement et l'explique.",
-    { rempl: ["retour_au_calme", "etirements_dos_hanches", "retour_ronde_calme", "retour_ralenti"], src: ["U14:cool-down"] }),
+    { rempl: ["retour_au_calme", "etirements_dos_hanches", "retour_ronde_calme", "retour_ralenti", "retour_auto_evaluation", "retour_phrase_prochaine_erreur"], src: ["U14:cool-down", "HQC:Langage interne ; objectifs"] }),
 ];

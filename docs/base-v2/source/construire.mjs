@@ -11,7 +11,7 @@ import { page } from "./apercu.mjs";
 import legendes from "./legendes.mjs";
 import retraits from "./retraits.mjs";
 
-const lots = ["1-patinage", "2-maniement-passe", "3-tir", "4-duel-collectif", "5-gardien", "6-jeux-physique-retour", "7-exercices"];
+const lots = ["1-patinage", "2-maniement-passe", "3-tir", "4-duel-collectif", "5-gardien", "6-jeux-physique-retour", "7-exercices", "8-complements"];
 const base = [];
 for (const l of lots) base.push(...(await import(`./${l}.mjs`)).default);
 const ordre = Object.keys(THEMES);

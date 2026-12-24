@@ -48,12 +48,13 @@ export default [
     [
       ["Déplacer le palet", 5, "Tout près de l'obstacle, on tire le palet vers soi et on lâche aussitôt, de l'autre côté. Le patinage continue.", "Le palet se déplace de la largeur de l'obstacle avant de partir.", M(G(), J(225, 105), P(214, 110), K(155, 116), K(155, 129), con([210, 110], [184, 106], [168, 100]), L("conduite", [[166, 106], [160, 140]], "rouge"), tir([154, 144], [70, 148]), T(172, 142, "Tirer le palet\nvers soi, puis tirer"))],
       ["Traverser l'enclave", 5, "On conduit d'un cercle à l'autre devant la cage. Le tir part dès que le gardien commence à se déplacer, vers le côté d'où l'on vient.", "Tirer avant le milieu, au moins une fois sur deux.", S("tir_traversee_enclave")],
-      ["Lire, puis choisir", 5, "Un défenseur part devant l'obstacle et avance la crosse d'un côté. On tire de l'autre, à travers l'espace entre ses patins et sa crosse, jamais au-dessus.", null, M(G(), J(230, 150), P(220, 156), O(140, 150), L("depose", [[132, 158], [120, 178]], "bleu"), con([216, 156], [180, 148], [158, 130]), tir([152, 126], [70, 146]), T(150, 184, "Crosse avancée :\non passe de l'autre côté"))],
+      ["Lire, puis choisir", 5, "Un défenseur part devant l'obstacle et avance la crosse d'un côté. On tire de l'autre, à travers l'espace entre ses patins et sa crosse, jamais au-dessus.", "Tirer du côté ouvert deux fois sur trois.", M(G(), J(230, 150), P(220, 156), O(140, 150), L("depose", [[132, 158], [120, 178]], "bleu"), con([216, 156], [180, 148], [158, 130]), tir([152, 126], [70, 146]), T(150, 184, "Crosse avancée :\non passe de l'autre côté"))],
+      ["Armer, déplacer, finir", 5, "En haut de l'enclave, on arme un tir du poignet sans lâcher le palet. Si le gardien descend, on tire le palet largement de côté et on finit. S'il ne bouge pas, on tire vraiment.", null, S("feinte_de_tir")],
     ],
     ["Tirer le palet vers ses patins, puis lâcher dans le même mouvement", "Regarder le gardien, sentir le palet", "Tir au sol quand quelqu'un est devant"],
     [["Le palet bouge mais le tir part une seconde après", "un seul mouvement : ramener et tirer"], ["Le joueur s'écarte vers le coin", "le plot suivant l'oblige à revenir au centre"]],
     "Obstacle bas, à l'arrêt.", "Deux obstacles, donc deux changements d'angle.",
-    { rempl: ["tir_traversee_enclave", "cone_et_tir"], tech: ["TS.M 4", "TS.M 2"], src: ["U14:Underhandle Shooting", "HSH:Change of angle, shooting across the grain"] }),
+    { rempl: ["tir_traversee_enclave", "cone_et_tir", "feinte_de_tir"], tech: ["TS.M 4", "TS.M 2"], src: ["U14:Underhandle Shooting", "HSH:Change of angle, shooting across the grain", "UPW:Fake shot"] }),
 
   fiche("evo_rebonds", "Le deuxième palet", ["tir", "rebond"], [2, 3], "5-16~9 g1", "zone", "palet:20; chasuble:4",
     "Arriver au rebond avant la défense, et savoir où il tombe.",
@@ -81,7 +82,7 @@ export default [
     ["Le tireur attend que l'écran soit en place", "Palette ferme, posée, tournée : on ne frappe pas le palet", "Se retourner tout de suite vers le rebond"],
     [["Le tir touche l'écran", "tirer à côté des patins, pas au milieu"], ["L'écran est trop loin du gardien", "un mètre devant l'enclave"], ["Tirs hauts", "tir balayé seulement, sinon le joueur devient passeur"]],
     "Étapes 1 et 2, avec des passes plutôt que des tirs.", "Un défenseur dispute la place à l'écran.",
-    { rempl: ["tir_deviation", "tir_bleue_avec_ecran", "tire_et_va_masquer"], secu: "Tirs au sol, sans tir frappé. Grille ou visière complète pour l'écran ; il fait face au tireur.", src: ["USC:High / Low tip-in game", "BER:Layered Tip Drill", "U14:Hit the Tire"] }),
+    { rempl: ["tir_deviation", "tir_bleue_avec_ecran", "tire_et_va_masquer", "seule_la_deviation_compte"], secu: "Tirs au sol, sans tir frappé. Grille ou visière complète pour l'écran ; il fait face au tireur.", src: ["USC:High / Low tip-in game", "BER:Layered Tip Drill", "U14:Hit the Tire"] }),
 
   fiche("evo_face_au_gardien", "Seul face au gardien", ["tir", "duel_gardien"], [1, 3], "4-16~8 g1", "moitie", "palet:20",
     "Arriver avec un projet, le garder ou en changer d'après le gardien, puis le faire sous pression.",
@@ -148,5 +149,5 @@ export default [
     ["Le porteur passe devant, l'autre derrière : toujours", "Changer de vitesse après le croisement", "Celui qui n'a plus le palet va à la cage"],
     [["Collision", "marquer le point de croisement avec un plot, le porteur côté cage"], ["Passe trop longue", "laisser le palet sur place plutôt que le pousser"], ["Les deux vont du même côté", "le second finit au poteau opposé"]],
     "Étape 1 au pas.", "Défenseur et gardien annoncent ce qu'ils ont lu.",
-    { rempl: ["deux_files_croisees"], src: ["OMH:Combo Meal, crossing", "U14:Bumper Scissor"] }),
+    { rempl: ["deux_files_croisees", "croisement_ligne_bleue"], src: ["OMH:Combo Meal, crossing", "U14:Bumper Scissor"] }),
 ];

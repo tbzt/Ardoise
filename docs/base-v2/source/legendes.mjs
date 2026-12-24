@@ -30,5 +30,8 @@ export default {
   "evo_gardien_jouer 1": [["1.", "1. Libre, 2. poussées latérales"]],
   "cat_gardien_depannage 1": [["Tirs", "Tirs glissés, annoncés, jamais levés"]],
   "evo_avant_la_glace 1": [["Hors", "Marcher, trotter, monter les genoux,\npas chassés dans les deux sens"]],
+  "cat_gardien_harponnage 1": [["Harponner", "Piquer le palet,\nrevenir, arrêter le tir"]],
+  "evo_jambes_de_patineur 4": [["D'un pied", "D'un pied sur l'autre, sans lignes"]],
+  "evo_sortir_de_zone 2": [["1 part", "Revers : 1 part derrière la cage,\nrenvoie par la bande à contresens"]],
   "evo_pieds_rapides 1": [["retour", "retour en marchant"], ["Hors", "Un appui par case, puis deux"]],
 };

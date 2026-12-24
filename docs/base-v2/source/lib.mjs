@@ -27,7 +27,8 @@ export const ESPACES = ["glace_entiere", "moitie", "zone", "zone_neutre", "cercl
 export const ARTICLES = ["palet", "plot", "crosse_au_sol", "cage_mobile", "petite_cage", "chasuble", "balle", "ballon", "separateur",
   "cerceau", "chronometre", "cible", "echelle", "corde", "masque", "obstacle"];
 export const PAR = ["seance", "joueur", "duo", "trio", "file", "equipe", "cercle", "atelier", "gardien"];
-export const SOURCES = ["USC", "USB", "US2", "U12", "U14", "CHK", "DRY", "STK", "BER", "KOH", "OMH", "U17", "HSG", "HCI", "HDE", "HPU", "HSH", "HSK", "HCH", "HOF", "ALT", "AGO", "AU1", "SGO", "SCH", "OFS", "SWE", "USP"];
+export const SOURCES = ["USC", "USB", "US2", "U12", "U14", "CHK", "DRY", "STK", "BER", "KOH", "OMH", "U17", "HSG", "HCI", "HDE", "HPU", "HSH", "HSK", "HCH", "HOF", "ALT", "AGO", "AU1", "SGO", "SCH", "OFS", "SWE", "USP",
+  "HCT", "HQM", "HQC", "IIT", "UPM", "UPW", "USG", "SKR", "HN9", "PNH"];
 
 /* ── Dessin (repère 600×300 ; vue moitié : x de 0 à 310) ───────── */
 const o = (x) => x;

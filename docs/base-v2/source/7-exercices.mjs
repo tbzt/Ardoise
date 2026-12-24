@@ -75,7 +75,7 @@ export default [
     "Construire une sortie au lieu de tirer sur le premier palet gagné.", "Trois contre trois en travers. Présences de quarante secondes.", 10,
     "Palet gagné : il doit passer derrière sa propre cage, en conduite ou en passe, avant toute attaque. Pendant ce temps, l'autre équipe choisit : presser ou se replacer.", "Une solution prête avant de passer derrière la cage.", S("ressortir_avant_attaquer"),
     ["Un partenaire de chaque côté de la cage", "Lever la tête derrière la cage", "Changer de rythme en ressortant"], [["Tous descendent derrière", "un seul, les autres s'écartent"], ["On contourne au pas", "quatre secondes pour ressortir"]],
-    "Interdit de presser derrière la cage.", "Passe obligatoire derrière la cage.", { rythme: "40/60x8", src: ["U12:Breakout Game", "U14:Breakout Game"] }),
+    "Interdit de presser derrière la cage.", "Passe obligatoire derrière la cage.", { rempl: ["recuperer_passer_attaquer"], rythme: "40/60x8", src: ["U12:Breakout Game", "U14:Breakout Game"] }),
 
   fiche("cat_equipe_qui_grandit", "L'équipe qui grandit", ["jeu", "transition"], [2, 3], "8-20~12 g2?", "zone", "palet:15; cage_mobile:2; chasuble:8",
     "Faire entrer du renfort par la passe et s'adapter à un nombre qui change.",
@@ -85,7 +85,7 @@ export default [
       ["Jouer le surnombre", 6, "Les entrées continuent : à trois ou quatre contre deux, il faut écarter le jeu et conclure.", null, S("equipe_qui_grandit", 1)],
     ],
     ["Échanger vite avec la réserve", "Celui qui entre va vers la cage", "La défense gêne la passe, pas la réserve"], [["On oublie de tirer", "après trois entrées, dix secondes pour marquer"], ["La réserve bavarde", "elle doit appeler"]],
-    "Une seule passe pour faire entrer.", "Palet perdu : le dernier entré ressort.", { src: ["OMH:Build Up Game"] }),
+    "Une seule passe pour faire entrer.", "Palet perdu : le dernier entré ressort.", { rempl: ["joueur_a_activer"], src: ["OMH:Build Up Game"] }),
 
   un("cat_deux_cages_au_choix", "Marquer dans les deux cages", ["jeu", "jeu_reduit"], [1, 3], "8-16~12 g2?", "zone", "palet:15; cage_mobile:2; chasuble:6",
     "Regarder derrière soi : l'espace est souvent à l'opposé.", "Trois contre trois en travers. Présences de quarante secondes.", 8,
@@ -109,7 +109,7 @@ export default [
     "Écouter, comprendre, s'adapter sans que le jeu s'arrête.", "Trois ou quatre contre quatre en travers. Une nouvelle règle toutes les minutes.", 10,
     "Le coach annonce, deux joueurs répètent tout haut. Quatre règles possibles : deux passes avant le tir ; revers seulement ; un joueur par équipe reste devant ; le but compte double sur rebond. À la fin, chaque équipe en invente une.", "Tout le monde applique la règle en dix secondes.", S("regle_qui_change"),
     ["Une règle courte", "La répéter en jouant", "Aider celui qui l'a oubliée"], [["Le jeu s'arrête à chaque règle", "annoncer pendant qu'un palet neuf entre"], ["Trop de règles", "la nouvelle remplace l'ancienne"]],
-    "Deux règles, connues avant.", "Une règle différente par équipe.", { src: ["U12:whistle change", "USB:puck color game"] }),
+    "Deux règles, connues avant.", "Une règle différente par équipe.", { rempl: ["couleur_du_palet"], src: ["U12:whistle change", "USB:puck color game"] }),
 
   fiche("cat_couper_la_sortie", "Couper la sortie", ["duel", "orientation"], [2, 3], "4-16~8", "zone", "palet:15; plot:2",
     "Lire un virage et arriver à temps à la bande.",
@@ -187,7 +187,7 @@ export default [
     "Donner et recevoir à pleine vitesse.", "Quatre files de trois ou quatre aux coins de la zone neutre. Les deux cages si possible, départs opposés.", 8,
     "Un joueur part avec un palet et fait un une-deux avec chaque file avant d'aller tirer. Aucune touche entre deux passes.", "Quatre une-deux sans rupture de vitesse.", S("quatre_relais_un_tir"),
     ["Passer avant d'arriver à la file", "Croiser dans les courbes", "Palette au sol en permanence"], [["Vitesse qui tombe au deuxième relais", "supprimer un relais"], ["Relais distraits", "la file entière a la palette au sol"]],
-    "Deux relais.", "Deux joueurs en même temps.", { src: ["OMH:Give & go x 4", "U14:Quad passing"] }),
+    "Deux relais.", "Deux joueurs en même temps.", { rempl: ["montreal_quatre_passes"], src: ["OMH:Give & go x 4", "U14:Quad passing"] }),
 
   un("cat_autour_de_sa_crosse", "Autour de sa crosse", ["patinage", "carres"], [1, 3], "1-24~14", "zone", "crosse_au_sol:1/joueur",
     "Sentir ses carres dans trois mètres carrés, sans attendre.", "Chacun sa crosse au sol, trois mètres entre deux joueurs. Vingt secondes par consigne, dix de repos.", 8,
