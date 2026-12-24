@@ -11,7 +11,16 @@
 export const VUES = {
   entiere: { x: 0, y: 0, w: 600, h: 300, libelle: "Patinoire entière" },
   moitie: { x: 0, y: 0, w: 310, h: 300, libelle: "Demi-patinoire" },
+  // hors glace : le même repère, sans lignes ni bandes
+  sol: { x: 0, y: 0, w: 600, h: 300, libelle: "Hors glace" },
+  demi_sol: { x: 0, y: 0, w: 310, h: 300, libelle: "Hors glace, petit espace" },
 };
+
+/* Une vue presque carrée, ou deux fois plus large que haute : tout ce
+   que les vignettes ont besoin de savoir. */
+export function formatDeVue(vue) {
+  return vue === "moitie" || vue === "demi_sol" ? "moitie" : "entiere";
+}
 
 export const COULEURS = {
   noir: "#1b1f24",
@@ -70,7 +79,8 @@ let compteurSvg = 0;
 
 /* ── La glace ─────────────────────────────────────────────────── */
 
-function fond() {
+function fond(vue) {
+  if (vue === "sol" || vue === "demi_sol") return `<rect x="0" y="0" width="600" height="300" fill="${GLACE}"/>`;
   const cercle = (cx, cy, c) =>
     `<circle cx="${cx}" cy="${cy}" r="45" fill="none" stroke="${c}" stroke-width="1.5"/>` +
     `<circle cx="${cx}" cy="${cy}" r="3" fill="${c}"/>`;
@@ -541,10 +551,19 @@ export function vueContenant(schema) {
 
 /* La vue où LIRE un schéma en entier — fiche, impression, PDF : celle
    de sa patinoire, élargie si une consigne dépasse, et la même pour
-   toutes les phases (calculée sur leur réunion), pour qu'elles se
-   comparent. null : la vue ordinaire suffit. */
-export function vueDeLecture(schema) {
-  return vueContenant({ vue: schema && schema.vue, objets: phasesDe(schema).flatMap((p) => p.objets) });
+   toutes les phases dessinées sur la même (calculée sur leur réunion),
+   pour qu'elles se comparent. null : la vue ordinaire suffit. */
+export function vueDeLecture(schema, i = 0) {
+  return vueContenant(reunion(schema, i));
+}
+
+/* Ce qui est posé dans toutes les phases qui partagent la vue de la
+   phase i. Une phase sur demi-glace ne se compare pas à une phase sur
+   la glace entière : chacune garde son cadre. */
+export function reunion(schema, i = 0) {
+  const { vue } = schemaDePhase(schema, i);
+  const objets = phasesDe(schema).flatMap((p, k) => (schemaDePhase(schema, k).vue === vue ? p.objets : []));
+  return { vue, objets };
 }
 
 export function cadrage(schema, format = 8 / 5) {
@@ -588,7 +607,7 @@ export function svg(schema, opts = {}) {
   return (
     `<svg class="patinoire ${opts.classe || ""}" viewBox="${vue.x} ${vue.y} ${vue.w} ${vue.h}" xmlns="http://www.w3.org/2000/svg" data-uid="${uid}" role="img" aria-label="Schéma d'exercice" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif"${opts.taille ? ` width="${opts.taille.w}" height="${opts.taille.h}"` : ""}>` +
     defs(uid) +
-    `<g class="glace">${fond()}</g>` +
+    `<g class="glace">${fond(schema?.vue)}</g>` +
     `<g class="objets">${objets}</g>` +
     `</svg>`
   );
@@ -599,7 +618,7 @@ export function svg(schema, opts = {}) {
 export function contenu(schema, uid, fantomes = []) {
   return (
     defs(uid) +
-    `<g class="glace">${fond()}</g>` +
+    `<g class="glace">${fond(schema?.vue)}</g>` +
     // la phase précédente, en filigrane, pour poser la suivante juste
     (fantomes.length ? `<g class="fantomes" opacity="0.28" pointer-events="none">${fantomes.map((o) => objet(o, uid)).join("")}</g>` : "") +
     `<g class="objets">${(schema.objets || []).map((o) => objet(o, uid, true)).join("")}</g>`
@@ -614,13 +633,14 @@ export function contenu(schema, uid, fantomes = []) {
    en place sans rien savoir des suivantes. Les suivantes vivent dans
    `schema.suite`, qui n'existe que s'il y en a : un schéma d'une
    seule phase est écrit exactement comme avant, et la synchro ne
-   réécrit pas le catalogue. */
+   réécrit pas le catalogue. Une phase peut avoir sa propre `vue` :
+   elle ne la porte que si ce n'est pas celle du schéma. */
 export function phasesDe(schema) {
   const s = schema || {};
   const premiere = { nom: typeof s.nomPhase === "string" ? s.nomPhase : "", objets: Array.isArray(s.objets) ? s.objets : [] };
   const suite = (Array.isArray(s.suite) ? s.suite : [])
     .filter((p) => p && typeof p === "object")
-    .map((p) => ({ nom: typeof p.nom === "string" ? p.nom : "", objets: Array.isArray(p.objets) ? p.objets : [] }));
+    .map((p) => ({ nom: typeof p.nom === "string" ? p.nom : "", objets: Array.isArray(p.objets) ? p.objets : [], ...(p.vue ? { vue: p.vue } : {}) }));
   return [premiere, ...suite];
 }
 
@@ -630,9 +650,10 @@ export function avecPhases(schema, phases) {
   delete s.nomPhase;
   const liste = phases && phases.length ? phases : [{ nom: "", objets: [] }];
   s.objets = liste[0].objets || [];
+  if (liste[0].vue) s.vue = liste[0].vue;
   if (liste.length > 1) {
     if (liste[0].nom) s.nomPhase = liste[0].nom;
-    s.suite = liste.slice(1).map((p) => (p.nom ? { nom: p.nom, objets: p.objets || [] } : { objets: p.objets || [] }));
+    s.suite = liste.slice(1).map((p) => ({ ...(p.nom ? { nom: p.nom } : {}), ...(p.vue && p.vue !== s.vue ? { vue: p.vue } : {}), objets: p.objets || [] }));
   }
   return s;
 }
@@ -641,7 +662,7 @@ export function avecPhases(schema, phases) {
    moteurs d'impression. */
 export function schemaDePhase(schema, i) {
   const p = phasesDe(schema)[i] || phasesDe(schema)[0];
-  return { vue: schema?.vue, objets: p.objets };
+  return { vue: p.vue || schema?.vue, objets: p.objets };
 }
 
 export function libellePhase(p, i) {

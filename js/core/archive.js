@@ -2,6 +2,7 @@
    Le format porte sa version : on saura le relire demain. */
 import { Store } from "./store.js";
 import { telechargerBlob, slug } from "./dom.js";
+import { accorder } from "./livraison.js";
 
 const FORMAT = "ardoise/1";
 
@@ -40,6 +41,7 @@ export const Archive = {
     if (mode === "remplacer") {
       Store.remplacerTout({ exercices: d.exercices, seances: d.seances, groupes });
       Store.rattacherGroupes();
+      accorder(); // une archive d'avant porte l'ancien catalogue
       return { exercices: { ajoutes: d.exercices.length, misAJour: 0 }, seances: { ajoutes: d.seances.length, misAJour: 0 } };
     }
     const r = {
@@ -48,6 +50,7 @@ export const Archive = {
     };
     Store.groupes.installer(groupes, { mettreAJour: true });
     Store.rattacherGroupes();
+    accorder();
     return r;
   },
 };

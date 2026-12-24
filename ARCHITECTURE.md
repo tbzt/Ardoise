@@ -49,13 +49,17 @@ Le patron vient de [GNomon](https://github.com/tbzt/GNomon) et de [ShadowHerds](
                    js/core/synchro.js       le local d'abord : miroir, file d'attente, conflits, groupes confiés
                    js/core/distant.js       le SEUL module qui parle au réseau : comptes, jetons, base, invitations
                    js/core/storage.js       la seule porte vers localStorage
+                   js/core/livraison.js     accorde la bibliothèque au catalogue : nouveautés, corrections, fiches remplacées
+                   js/core/empreinte.js     le contenu d'une fiche en quelques caractères : a-t-elle été retouchée ?
                    js/core/archive.js       export / import JSON
                    js/core/theme.js         clair / sombre / système
                    js/core/dom.js           esc, debounce, formats de date et de durée, statut (avec « Annuler »), transition de vue, recherche sans accents
                    js/core/ids.js           identifiants courts
                    js/core/installation.js  l'appli installée : service worker, invite d'installation
 0. Données         js/data/catalogue.js     catégories, niveaux, exercices et séances fournis
-                   js/data/complements.js   jeux réduits à règle, défense, transitions, gardiens, hors glace ; provenance dans docs/bibliotheque/
+                   js/data/base2.js         les 158 exercices et six séances types — PRODUIT par docs/base-v2/source/construire.mjs
+                   js/data/correspondance.js  ce que chaque fiche du premier catalogue est devenue — PRODUIT, lui aussi
+                   js/data/empreintes-anciennes.js  les versions du premier catalogue, pour reconnaître une fiche jamais touchée
                    js/data/referentiel.js   fiches techniques (codes, points clés, corrections), formes de travail
 
 hors couches       sw.js                    le service worker : réseau d'abord, cache en secours
@@ -87,8 +91,9 @@ ligne ; un cache qui s'en mêlerait lui mentirait sur l'état du réseau.
   techniques: [],                             // codes de fiches techniques : "TS.P 15", "TS.M 1"…
   forme: "" | actif|vagues|groupes3|parcours|duo|relais,   // forme de travail
   materiel, variantes,
-  schema: { vue: "entiere" | "moitie", objets: [ ... ],   // objets = la phase 1
-            nomPhase?, suite?: [ { nom?, objets } ] },     // phases suivantes, absentes s'il n'y en a pas
+  schema: { vue: "entiere" | "moitie" | "sol" | "demi_sol",   // sol : hors glace, sans lignes
+            objets: [ ... ],                                   // objets = la phase 1
+            nomPhase?, suite?: [ { nom?, vue?, objets } ] },     // phases suivantes, absentes s'il n'y en a pas
   collections?: ["Mes classiques", …],        // absent quand vide
   cree, modifie                               // horodatages
 }
@@ -99,6 +104,15 @@ ligne ; un cache qui s'en mêlerait lui mentirait sur l'état du réseau.
 Un schéma peut se dessiner en **phases** (mise en place, rotation, sortie…). La première reste `schema.objets` : tout ce qui lisait un schéma — vignettes, cadrage, aperçus, anciennes sauvegardes — lit la mise en place sans rien savoir des suivantes. Les suivantes vivent dans `schema.suite`, et le nom de la première dans `schema.nomPhase` ; les deux n'existent que s'il y a plus d'une phase, si bien qu'un schéma d'une phase s'écrit exactement comme avant. `phasesDe()`, `avecPhases()` et `schemaDePhase()` (patinoire.js) passent d'une forme à l'autre ; l'éditeur travaille sur la liste, la fiche, la feuille imprimée, les deux PDF et le bord de glace montrent chaque phase sous son numéro et son nom.
 
 Les vignettes de la bibliothèque et de la colonne de Préparer se cadrent sur ce qui est posé (`cadrage()` dans `patinoire.js`, passé à `svg()` en `opts.cadre`) ; la fiche, l'éditeur, l'impression et les PDF gardent la patinoire entière.
+
+Une phase porte sa propre `vue` quand ce n'est pas celle du schéma : un exercice commence sur une demi-glace et finit sur la glace entière. Seules les phases qui partagent une vue se cadrent ensemble (`reunion()` dans `patinoire.js`).
+
+### Le catalogue change, pas le travail du coach
+Le premier catalogue (351 fiches) a laissé la place à 158 exercices le 24 décembre 2026. `accorder()` (`core/livraison.js`) passe au démarrage, après un import et après un tirage qui apporte des exercices ; il se rejoue sans effet.
+
+- Une ancienne fiche **jamais retouchée** s'efface si l'exercice qui la reprend est là, et lui laisse ses collections. Une fiche **retouchée** reste, sous son identifiant. « Retouchée » se juge au contenu (`empreinte.js`), jamais à la date.
+- Les séances ne sont **pas réécrites** : un bloc garde l'ancien `exerciceId` et son titre. `Store.exercices.get(id)` rend la fiche si elle existe, sinon l'exercice qui la reprend. Pour **comparer** deux blocs, passer par `idActuel(id)` ; pour la fiche elle-même et rien d'autre (synchro, suppression), par `exact(id)`.
+- Un exercice supprimé par le coach ne revient pas : `catalogue_livres` retient ce qui a été livré. Une bibliothèque vidée reste vide.
 
 ### Objets d'un schéma
 Le repère est la patinoire entière en décimètres : `600 × 300`, origine en haut à gauche. La vue n'est qu'un cadrage (`viewBox`).

@@ -25425,7 +25425,9 @@
    "plus_simple": "Le coach donne au joueur du milieu.",
    "plus_dur": "Un adversaire à la bleue.",
    "securite": null,
-   "techniques": [],
+   "techniques": [
+    "TS.P 23"
+   ],
    "critere_reussite": null,
    "provenance": {
     "origine": "inspire",
@@ -44800,7 +44802,9 @@
    "plus_simple": "Solution annoncée par le coach.",
    "plus_dur": "Palet sorti : le coach en envoie aussitôt un autre, sans pause.",
    "securite": null,
-   "techniques": [],
+   "techniques": [
+    "TS.P 14"
+   ],
    "critere_reussite": null,
    "provenance": {
     "origine": "inspire",

@@ -126,7 +126,7 @@ Variantes ajoutées à des fiches d'origine : le miroir (« Le côté défensif 
 
 ## Troisième passage : 83 fiches intermédiaires (24 décembre 2026)
 
-Le catalogue comptait 268 fiches, dont 86 de niveau intermédiaire. Ce passage en ajoute 83, toutes intermédiaires ou tous niveaux, dans `js/data/complements2.js`. Les sources sont les neuf documents du second passage relus en entier, et quatre nouveaux (voir [sources.md](sources.md#troisième-passage--83-fiches-intermédiaires-24-décembre-2026)). La lecture d'observé et de déduit est la même qu'au-dessus.
+Le catalogue comptait 268 fiches, dont 86 de niveau intermédiaire. Ce passage en ajoute 83, toutes intermédiaires ou tous niveaux, dans `docs/base-v2/source/v1/complements2.js`. Les sources sont les neuf documents du second passage relus en entier, et quatre nouveaux (voir [sources.md](sources.md#troisième-passage--83-fiches-intermédiaires-24-décembre-2026)). La lecture d'observé et de déduit est la même qu'au-dessus.
 
 Les notes sur cent sont, comme au premier passage, l'avis d'un modèle de langage à la lecture, sans essai sur la glace. Elles vont de 74 à 90, pour une moyenne de 84. Sept fiches sont sous 80 : les cinq hors glace et les deux de retour au calme. Elles ont été gardées parce qu'elles remplissent les catégories les plus minces ; leur point faible est la situation de jeu, faible par nature.
 

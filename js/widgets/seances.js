@@ -296,7 +296,7 @@ function aFaire(toutes, avenir) {
     const revoir = aRevoir(seancesFaites(g.id), 2);
     if (!revoir.length) continue;
     const suivantes = avenir.filter((s) => s.groupeId === g.id);
-    const prevus = new Set(suivantes.flatMap((s) => (s.blocs || []).map((b) => b.exerciceId).filter(Boolean)));
+    const prevus = new Set(suivantes.flatMap((s) => (s.blocs || []).filter((b) => b.exerciceId).map((b) => Store.exercices.idActuel(b.exerciceId))));
     const oublies = revoir.filter((r) => r.exerciceId && !prevus.has(r.exerciceId));
     if (!oublies.length) continue;
     const cible = suivantes[0];

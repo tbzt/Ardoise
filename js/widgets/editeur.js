@@ -165,17 +165,20 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
      garde des copies de l'ensemble : ajouter ou retirer une phase
      s'annule comme le reste. */
   const base = clone(schemaInitial || {});
-  let schema = { vue: VUES[base.vue] ? base.vue : "entiere", phases: clone(phasesDe(base)) };
+  const connue = (vue) => (VUES[vue] ? vue : "entiere");
+  // chaque phase porte sa vue : l'une peut se jouer sur une demi-glace
+  // et la suivante sur la glace entière
+  let schema = { phases: clone(phasesDe(base)).map((p) => ({ ...p, vue: connue(p.vue || base.vue) })) };
   let courant = 0; // la phase qu'on dessine
   const P = () => schema.phases[Math.min(courant, schema.phases.length - 1)];
-  const sortie = () => avecPhases({ ...base, vue: schema.vue }, clone(schema.phases));
+  const sortie = () => avecPhases(base, clone(schema.phases));
 
   let outil = "sel";
   let couleur = "noir";
   let sel = []; // identifiants sélectionnés
   const passe = [];
   const futur = [];
-  let vueZoom = cadreZoom(schema.vue, 1); // ce que l'écran montre de la vue
+  let vueZoom = cadreZoom(P().vue, 1); // ce que l'écran montre de la vue
 
   /* état transitoire d'un geste en cours */
   let trace = null; // { style, pts, el }
@@ -281,7 +284,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   }
 
   function appliquerCadre() {
-    vueZoom = cadreZoom(schema.vue, vueZoom.z, vueZoom.x, vueZoom.y);
+    vueZoom = cadreZoom(P().vue, vueZoom.z, vueZoom.x, vueZoom.y);
     svg.setAttribute("viewBox", `${vueZoom.x} ${vueZoom.y} ${vueZoom.w} ${vueZoom.h}`);
     zoomEl.querySelector(".taux").textContent = `${Math.round(vueZoom.z * 100)} %`;
     zoomEl.querySelector('[data-zoom="moins"]').disabled = vueZoom.z <= 1;
@@ -291,7 +294,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
   }
 
   function rendre() {
-    svg.innerHTML = contenu({ vue: schema.vue, objets: P().objets }, UID, courant > 0 ? schema.phases[courant - 1].objets : []);
+    svg.innerHTML = contenu({ vue: P().vue, objets: P().objets }, UID, courant > 0 ? schema.phases[courant - 1].objets : []);
     peindrePhases();
     appliquerCadre();
     sel = sel.filter((id) => P().objets.some((o) => o.id === id));
@@ -305,7 +308,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     const g = svg.querySelector(`[data-id="${o.id}"]`);
     if (!g) return;
     const wrap = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    wrap.innerHTML = contenu({ vue: schema.vue, objets: [o] }, UID);
+    wrap.innerHTML = contenu({ vue: P().vue, objets: [o] }, UID);
     const neuf = wrap.querySelector(".obj");
     if (neuf) {
       if (sel.includes(o.id)) neuf.classList.add("sel");
@@ -324,7 +327,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     });
     outilsEl.querySelector('[data-act="annuler"]').disabled = passe.length === 0;
     outilsEl.querySelector('[data-act="retablir"]').disabled = futur.length === 0;
-    vueEl.value = schema.vue;
+    vueEl.value = P().vue;
     svg.dataset.outil = outil;
   }
 
@@ -465,7 +468,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
       // mêmes endroits ; les traits, eux, sont ceux de la phase d'avant
       // et restent visibles en filigrane
       const reprise = clone(P().objets.filter((o) => o.t !== "trait"));
-      schema.phases.splice(courant + 1, 0, { nom: "", objets: reprise });
+      schema.phases.splice(courant + 1, 0, { nom: "", vue: P().vue, objets: reprise });
       courant += 1;
     } else if (act === "retirer") {
       if (schema.phases.length < 2) return;
@@ -556,10 +559,10 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
      qui y était : c'est ce qui rend le zoom prévisible. */
   function zoomerAutour(z, p, cx, cy) {
     const r = svg.getBoundingClientRect();
-    const V = cadreZoom(schema.vue, z);
+    const V = cadreZoom(P().vue, z);
     const fx = (cx - r.left) / (r.width || 1);
     const fy = (cy - r.top) / (r.height || 1);
-    vueZoom = cadreZoom(schema.vue, z, p.x - fx * V.w, p.y - fy * V.h);
+    vueZoom = cadreZoom(P().vue, z, p.x - fx * V.w, p.y - fy * V.h);
     appliquerCadre();
   }
 
@@ -578,7 +581,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     if (b.dataset.zoom === "plus") zoomerDe(1.5);
     else if (b.dataset.zoom === "moins") zoomerDe(1 / 1.5);
     else {
-      vueZoom = cadreZoom(schema.vue, 1);
+      vueZoom = cadreZoom(P().vue, 1);
       appliquerCadre();
     }
   });
@@ -752,7 +755,7 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
     }
     if (pano) {
       const r = svg.getBoundingClientRect();
-      vueZoom = cadreZoom(schema.vue, vueZoom.z, pano.x - ((e.clientX - pano.cx) / r.width) * vueZoom.w, pano.y - ((e.clientY - pano.cy) / r.height) * vueZoom.h);
+      vueZoom = cadreZoom(P().vue, vueZoom.z, pano.x - ((e.clientX - pano.cx) / r.width) * vueZoom.w, pano.y - ((e.clientY - pano.cy) / r.height) * vueZoom.h);
       appliquerCadre();
       return;
     }
@@ -948,8 +951,8 @@ export function creerEditeur(conteneur, schemaInitial, { onChange } = {}) {
 
   vueEl.addEventListener("change", () => {
     const avant = clone(schema);
-    schema.vue = vueEl.value;
-    vueZoom = cadreZoom(schema.vue, 1);
+    P().vue = vueEl.value;
+    vueZoom = cadreZoom(P().vue, 1);
     commettre(avant);
   });
 

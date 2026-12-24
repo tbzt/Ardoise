@@ -1,6 +1,6 @@
 /* Atelier d'écriture de la base v2 : raccourcis de saisie, lexique fermé,
    outils de dessin. Le résultat est `../base.json`, produit par construire.mjs. */
-import { exercicesDeBase } from "../../../js/data/catalogue.js";
+import { exercicesDeBase } from "./v1/catalogue.js";
 
 export const V1 = exercicesDeBase();
 const parId = new Map(V1.map((e) => [e.id, e]));

@@ -40,7 +40,7 @@ function sansIds(schema) {
 
 // cyrb53 : court, sans dépendance, et largement assez pour distinguer
 // deux versions d'une même fiche
-function hacher(texte) {
+export function hacher(texte) {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
   for (let i = 0; i < texte.length; i++) {
@@ -61,6 +61,13 @@ export function empreinte(ex) {
   return hacher(stable(contenu));
 }
 
+/* Le contenu d'une séance type : ce qu'elle dit et son déroulé. Sa
+   date, son heure et son groupe n'en font pas partie — le démarrage a
+   pu les changer sans que le coach y soit pour rien. */
+export function empreinteSeance(se) {
+  return hacher(JSON.stringify([se.titre, se.objectif, se.notes, (se.blocs || []).map((b) => [b.exerciceId || null, b.titre, b.duree, b.note || ""])]));
+}
+
 /* L'empreinte du catalogue entier, pour ne refaire le tour des fiches
    que lorsqu'il a changé : le tour coûte une cinquantaine de
    millisecondes sur un ordinateur, davantage sur un téléphone, et la
@@ -73,9 +80,11 @@ export function signature(base) {
 
    `base` : le catalogue actuel. `presents` : les fiches installées, par
    id. `retenues` : les empreintes enregistrées à la livraison. Une
-   installation d'avant ce suivi n'en a pas : `anciennes` donne alors,
-   par fiche, les empreintes de toutes les versions que le catalogue a
-   déjà livrées — une fiche qui en porte une est intacte. */
+   installation d'avant ce suivi n'en a pas : `anciennes` donne, par
+   fiche, les empreintes des versions déjà livrées — une fiche qui en
+   porte une est intacte. Elles valent aussi quand il y a un suivi : un
+   appareil en retard peut rapporter une vieille version par la synchro,
+   et elle ne doit pas passer pour une retouche. */
 export function misesAJour(base, presents, retenues = {}, anciennes = {}) {
   const remplacer = [];
   const suivi = { ...retenues };
@@ -85,7 +94,7 @@ export function misesAJour(base, presents, retenues = {}, anciennes = {}) {
     const actuelle = empreinte(neuve);
     const sienne = empreinte(ici);
     const intacte =
-      sienne === actuelle || (neuve.id in retenues ? sienne === retenues[neuve.id] : (anciennes[neuve.id] || []).includes(sienne));
+      sienne === actuelle || sienne === retenues[neuve.id] || (anciennes[neuve.id] || []).includes(sienne);
     if (!intacte) continue;
     if (sienne !== actuelle) remplacer.push(neuve);
     suivi[neuve.id] = actuelle;

@@ -175,7 +175,7 @@ export default [
       ["Par la planche", 5, "Celui qui reçoit près de la bande remise au milieu par la planche ou directement, selon la place d'un défenseur.", null, S("bande_en_zone_neutre", 1)],
     ],
     ["Tourner en arc, sans freiner", "Un joueur à la bande, un au milieu", "Passe indirecte loin devant"], [["Les deux restent sur la même ligne", "décalage d'une longueur"], ["Palet trop près du joueur", "viser la planche plus loin"]],
-    "Le coach donne au joueur du milieu.", "Un adversaire à la bleue.", { src: ["OMH:bump and support"] }),
+    "Le coach donne au joueur du milieu.", "Un adversaire à la bleue.", { tech: ["TS.P 23"], src: ["OMH:bump and support"] }),
 
   un("cat_moins_de_palets", "Toujours un palet de moins", ["jeu", "jeu_traditionnel"], [1, 3], "6-20~12", "zone", "palet:15",
     "Garder son palet dans la foule, ou en reprendre un tout de suite.", "Tout le groupe dans une zone. Manches de vingt-cinq secondes, sans élimination.", 6,

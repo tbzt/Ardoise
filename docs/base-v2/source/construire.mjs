@@ -1,4 +1,5 @@
-/* Assemble la base v2, la contrôle et écrit ../base.json, ../correspondance.json, ../audit.csv.
+/* Assemble la base v2, la contrôle et écrit ../base.json, ../correspondance.json, ../audit.csv,
+   puis ce que l'appli livre : js/data/base2.js et js/data/correspondance.js.
    Usage : node docs/base-v2/source/construire.mjs   (code de sortie 1 au moindre défaut) */
 import fs from "node:fs";
 import { V1, THEMES, ESPACES, ARTICLES, PAR, SOURCES, CATEGORIE_V1 } from "./lib.mjs";
@@ -111,14 +112,16 @@ if (process.argv.includes("--controle") === false) {
   const S = new URL("../", import.meta.url);
   fs.writeFileSync(new URL("base.json", S), JSON.stringify({ format: "ardoise-exercices", version: 2, lexique: { themes: THEMES, espaces: ESPACES, articles: ARTICLES, par: PAR, categorie_v1: CATEGORIE_V1 }, exercices: base, seances }, null, 1) + "\n");
   fs.writeFileSync(new URL("correspondance.json", S), JSON.stringify(sort, null, 1) + "\n");
-  /* Archive importable dans l'appli actuelle. Identifiants préfixés : rien d'existant n'est écrasé. */
-  const DATE = Date.UTC(2026, 11, 23), essai = (id) => "v2_" + id.replace(/^cat_/, "");
-  fs.writeFileSync(new URL("essai-ardoise.json", S), JSON.stringify({
-    format: "ardoise/1", exporte: new Date(DATE).toISOString(), groupes: [],
-    exercices: base.map((f) => { const e = versV1(f, DATE); return { ...e, id: essai(e.id) }; }),
-    seances: seances.map((x) => ({ id: essai(x.id), modele: true, titre: "V2 : " + x.titre, date: "2026-12-23", heure: "", groupe: "", lieu: "", duree_glace: x.duree, objectif: x.objectif, notes: x.notes, cree: DATE, modifie: DATE,
-      blocs: x.blocs.map((b, i) => { const f = base.find((e) => e.id === b.exerciceId); return { id: `${essai(x.id)}_${i + 1}`, exerciceId: f ? essai(f.id) : null, titre: f ? f.nom : b.note, duree: b.duree, note: f ? [f.type === "evolutif" && `Étape${b.etapes.length > 1 ? "s" : ""} ${b.etapes.join(", ")}.`, b.note].filter(Boolean).join(" ") : "" }; }) })),
-  }) + "\n");
+  /* Ce que l'appli livre : une ligne par fiche, pour que les différences se relisent. */
+  const DATE = Date.UTC(2026, 11, 24), JS = new URL("../../../js/data/", import.meta.url);
+  const liste = (l) => `[\n${l.map((x) => JSON.stringify(x)).join(",\n")},\n]`;
+  const PRODUIT = "PRODUIT par docs/base-v2/source/construire.mjs : ne pas modifier à la main.";
+  const modeles = seances.map((x) => ({ id: x.id, modele: true, titre: x.titre, date: "", heure: "", groupe: "", lieu: "", duree_glace: x.duree, objectif: x.objectif, notes: x.notes, cree: DATE, modifie: DATE,
+    blocs: x.blocs.map((b, i) => { const f = base.find((e) => e.id === b.exerciceId); return { id: `${x.id}_${i + 1}`, exerciceId: f ? f.id : null, titre: f ? f.nom : b.note, duree: b.duree, note: f ? [f.type === "evolutif" && `Étape${b.etapes.length > 1 ? "s" : ""} ${b.etapes.join(", ")}.`, b.note].filter(Boolean).join(" ") : "" }; }) }));
+  fs.writeFileSync(new URL("base2.js", JS), `/* Les exercices et les séances types fournis avec l'appli.\n   ${PRODUIT} */\n\nexport const EXERCICES = ${liste(base.map((f) => versV1(f, DATE)))};\n\nexport const SEANCES = ${liste(modeles)};\n`);
+  /* Dans l'ordre du premier catalogue : core/livraison.js y lit ce qu'une installation avait reçu. */
+  const etapeDe = (id) => { const e = base.find((f) => f.id === sort[id].vers)?.etapes.find((t) => t.schema.repris_de === id); return e ? e.n : 0; };
+  fs.writeFileSync(new URL("correspondance.js", JS), `/* Ce que chaque fiche du premier catalogue est devenue : [exercice qui la reprend, étape],\n   l'étape valant 0 quand elle ne se laisse pas désigner.\n   ${PRODUIT} */\n\nexport const CORRESPONDANCE = {\n${V1.map((e) => `  ${e.id}: ${JSON.stringify([sort[e.id].vers, etapeDe(e.id)])},`).join("\n")}\n};\n`);
   fs.writeFileSync(new URL("apercu.html", S), page(base));
   fs.writeFileSync(new URL("audit.csv", S), lignes.map((l) => l.map((c) => `"${String(c).replaceAll('"', '""')}"`).join(";")).join("\n") + "\n");
 }

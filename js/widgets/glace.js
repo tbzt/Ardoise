@@ -27,20 +27,20 @@ import { Storage } from "../core/storage.js";
 import { esc, statut, formaterDuree, formaterJour, heureA, aujourdhuiIso } from "../core/dom.js";
 import { pastille, blocTechnique } from "./communs.js";
 import { cumulMateriel, libelleMateriel } from "../core/materiel.js";
-import { svg, phasesDe, schemaDePhase, libellePhase, cadrage, vueContenant } from "./patinoire.js";
+import { svg, phasesDe, schemaDePhase, libellePhase, cadrage, vueContenant, reunion } from "./patinoire.js";
 import { CATEGORIES } from "../data/catalogue.js";
 
 /* Le cadre d'un schéma au bord de la glace : serré sur ce qui est
    posé, comme les vignettes — une patinoire entière dans la largeur
    d'un téléphone, c'étaient des joueurs de six pixels. Le même cadre
-   pour toutes les phases, calculé sur leur réunion : passer d'une
-   phase à l'autre ne fait pas sauter la glace. */
-function cadreCommun(schema) {
-  const tout = { vue: schema && schema.vue, objets: phasesDe(schema).flatMap((p) => p.objets) };
+   pour toutes les phases d'une même vue, calculé sur leur réunion :
+   passer de l'une à l'autre ne fait pas sauter la glace. */
+function cadreCommun(schema, phase) {
+  const tout = reunion(schema, phase);
   return cadrage(tout, 8 / 5) || vueContenant(tout);
 }
 function schemaVu(schema, phase, classe = "") {
-  return svg(schemaDePhase(schema, phase), { cadre: cadreCommun(schema), classe });
+  return svg(schemaDePhase(schema, phase), { cadre: cadreCommun(schema, phase), classe });
 }
 
 function minutesDe(heure) {
@@ -113,8 +113,10 @@ export const Glace = {
        commencé, on mène. L'écran d'accueil du mode suit donc l'heure. */
     let vue = horloge && ecoule() >= 0 ? "bloc" : "avant";
     let courant = Math.max(0, indexHorloge());
-    // la phase montrée pour chaque bloc ; on y revient où on l'a laissée
-    const phaseDe = {};
+    // la phase montrée pour chaque bloc ; on y revient où on l'a
+    // laissée. Un bloc qui nomme une ancienne fiche s'ouvre sur l'étape
+    // qu'elle est devenue
+    const phaseDe = lignes.map(({ b, ex }) => (ex ? Math.min(Store.exercices.etapeDe(b.exerciceId), phasesDe(ex.schema).length - 1) : 0));
 
     /* LE CHRONO DU BLOC. L'horloge ne sait rien sans heure de début, et
        une séance ne démarre jamais à l'heure : ce qui compte au banc,
@@ -270,6 +272,7 @@ export const Glace = {
           ${ex ? `<button type="button" class="glace-schema" data-act="schema" aria-label="Agrandir le schéma pour les joueurs">${schemaVu(ex.schema, phaseDe[courant] || 0)}<span class="glace-agrandir" aria-hidden="true">⤢</span></button>` : ""}
           ${ex && ex.objectif ? `<p class="glace-objectif">${esc(ex.objectif)}</p>` : ""}
           ${ex && ex.points_cles && ex.points_cles.length ? `<ul class="glace-points">${ex.points_cles.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
+          ${ex && ex.description ? `<details class="glace-corr"><summary>Déroulé${phasesDe(ex.schema).length > 1 ? ` <small>${phasesDe(ex.schema).length} étapes</small>` : ""}</summary><p>${esc(ex.description).replace(/\n/g, "<br>")}</p></details>` : ""}
           ${ex && ex.corrections && ex.corrections.length ? `<details class="glace-corr"><summary>Corrections <small>${ex.corrections.length}</small></summary><ul>${ex.corrections.map((c) => `<li>${esc(c)}</li>`).join("")}</ul></details>` : ""}
           ${ex ? blocTechnique({ ...ex, corrections: [] }) : ""}
         </article>

@@ -4,7 +4,7 @@ import { esc, statut, telechargerBlob, slug, sansAccents, formaterDuree } from "
 import { seanceEnPdf, carteDePoche, ficheAtelier } from "./feuillepdf.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
-import { svg, cadrage, phasesDe, schemaDePhase, libellePhase, vueDeLecture } from "./patinoire.js";
+import { svg, cadrage, phasesDe, schemaDePhase, libellePhase, vueDeLecture, formatDeVue } from "./patinoire.js";
 import { Store, blocDepuisExercice, estPause } from "../core/store.js";
 import { formaterCourt } from "../core/analyse.js";
 
@@ -46,16 +46,19 @@ export function libelleNiveau(n) {
    nommées, dans l'ordre où elles se jouent. */
 export function schemaLu(schema) {
   const phases = phasesDe(schema);
-  const vue = schema && schema.vue === "moitie" ? "moitie" : "entiere";
   // une demi-patinoire dont la consigne dépasse s'élargit pour la
   // contenir : 50 exercices du catalogue se lisaient coupés
-  const cadre = vueDeLecture(schema);
-  const boite = cadre
-    ? `<div class="vignette" style="aspect-ratio:${cadre.w} / ${cadre.h}">`
-    : `<div class="vignette vignette-${vue}">`;
-  if (phases.length < 2) return `${boite}${svg(schema, { cadre })}</div>`;
+  const image = (i) => {
+    const cadre = vueDeLecture(schema, i);
+    const une = schemaDePhase(schema, i);
+    const boite = cadre
+      ? `<div class="vignette" style="aspect-ratio:${cadre.w} / ${cadre.h}">`
+      : `<div class="vignette vignette-${formatDeVue(une.vue)}">`;
+    return `${boite}${svg(une, { cadre })}</div>`;
+  };
+  if (phases.length < 2) return image(0);
   return `<ol class="phases-lues">${phases
-    .map((p, i) => `<li><figure>${boite}${svg(schemaDePhase(schema, i), { cadre })}</div><figcaption>${esc(libellePhase(p, i))}</figcaption></figure></li>`)
+    .map((p, i) => `<li><figure>${image(i)}<figcaption>${esc(libellePhase(p, i))}</figcaption></figure></li>`)
     .join("")}</ol>`;
 }
 
@@ -79,8 +82,7 @@ export function vignette(schema, { recadrer = false } = {}) {
     const cadre = cadrage(schema, 8 / 5);
     return `<div class="vignette vignette-cadree${cadre ? " recadree" : ""}">${svg(schema, { classe: "mini", cadre })}${marquePhases(schema)}</div>`;
   }
-  const vue = schema && schema.vue === "moitie" ? "moitie" : "entiere";
-  return `<div class="vignette vignette-${vue}">${svg(schema, { classe: "mini" })}${marquePhases(schema)}</div>`;
+  return `<div class="vignette vignette-${formatDeVue(schema && schema.vue)}">${svg(schema, { classe: "mini" })}${marquePhases(schema)}</div>`;
 }
 
 /* Les filtres étaient neuf pastilles colorées. La couleur d'une
@@ -262,7 +264,7 @@ export async function exporterFicheAtelier(ex, bouton, opts = {}) {
    portent le même geste. */
 export function gesteRevoir(r, prochaine) {
   if (!r.exerciceId || !Store.exercices.get(r.exerciceId) || !prochaine) return "";
-  if ((prochaine.blocs || []).some((b) => b.exerciceId === r.exerciceId))
+  if ((prochaine.blocs || []).some((b) => b.exerciceId && Store.exercices.idActuel(b.exerciceId) === r.exerciceId))
     return `<span class="geste">${mention(`au programme du ${formaterCourt(prochaine.date)}`, "bien")}</span>`;
   return `<span class="geste"><button type="button" class="lien" data-act="reprendre" data-seance="${prochaine.id}" data-exercice="${r.exerciceId}">Le mettre au ${esc(formaterCourt(prochaine.date) || "prochain")}</button></span>`;
 }

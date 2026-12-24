@@ -53,23 +53,37 @@ async function plancheDePhases(doc, schema, largeur, echelle, colonnes) {
   const LEGENDE = n > 1 ? 11 : 0;
   const w = (largeur - ECART_X * (cols - 1)) / cols;
   const images = [];
-  // la même vue que la fiche : une consigne qui dépasse d'une
-  // demi-patinoire n'est plus coupée sur le papier
-  const cadre = vueDeLecture(schema);
   for (let i = 0; i < n; i++) {
-    const image = await rasteriser(schemaDePhase(schema, i), echelle, 0.88, cadre);
+    // la même vue que la fiche : une consigne qui dépasse d'une
+    // demi-patinoire n'est plus coupée sur le papier
+    const image = await rasteriser(schemaDePhase(schema, i), echelle, 0.88, vueDeLecture(schema, i));
     images.push({ id: doc.ajouterImage(image.octets, image.w, image.h), h: w * image.ratio });
   }
-  const hCase = LEGENDE + Math.max(...images.map((x) => x.h));
-  const rangs = Math.ceil(n / cols);
-  const hauteur = rangs * hCase + (rangs - 1) * 8;
+  // chaque rangée a la hauteur de sa plus grande image : une rangée de
+  // glaces entières est deux fois plus basse qu'une rangée de demies
+  const hauts = [];
+  let hauteur = -8;
+  for (let k = 0; k < n; k += cols) {
+    hauts.push(hauteur + 8);
+    hauteur += 8 + LEGENDE + Math.max(...images.slice(k, k + cols).map((x) => x.h));
+  }
   return {
     hauteur,
     poser(page, x, y) {
       images.forEach((im, i) => {
         const cx = x + (i % cols) * (w + ECART_X);
-        const cy = y + Math.floor(i / cols) * (hCase + 8);
-        if (LEGENDE) page.texte(cx, cy + 7.5, libellePhase(phases[i], i), { police: "gras", taille: 7.5, couleur: GRIS });
+        const cy = y + hauts[Math.floor(i / cols)];
+        if (LEGENDE) {
+          // un nom d'étape plus long que son image se resserre, puis se
+          // coupe : il mordait sinon sur le texte d'à côté
+          let nom = libellePhase(phases[i], i);
+          const taille = Math.max(5.5, Math.min(7.5, (7.5 * w) / largeurTexte(nom, "gras", 7.5)));
+          if (largeurTexte(nom, "gras", taille) > w) {
+            while (nom.length > 4 && largeurTexte(`${nom}...`, "gras", taille) > w) nom = nom.slice(0, -1);
+            nom = `${nom.trimEnd()}...`;
+          }
+          page.texte(cx, cy + 7.5, nom, { police: "gras", taille, couleur: GRIS });
+        }
         page.image(im.id, cx, cy + LEGENDE, w, im.h);
         page.rect(cx, cy + LEGENDE, w, im.h, { contour: REGLE, epaisseur: 0.5 });
       });
@@ -405,7 +419,8 @@ function composerCarte(se, lignes, materiel, total, { points, k }) {
 }
 
 /* ── La fiche atelier ───────────────────────────────────────────
-   Une page par exercice, pour celui qui tient l'atelier : le schéma en
+   Une page par exercice, deux s'il a plusieurs étapes, pour celui qui
+   tient l'atelier : le schéma en
    grand, l'objectif, l'organisation, les points clés, les corrections,
    le matériel — et les repères pour bien le mener (forme de travail,
    temps d'activité, feedback). C'est la fiche qu'on lui donne quinze
@@ -437,73 +452,57 @@ export async function ficheAtelier(ex, { duree = null, note = "" } = {}) {
   planche.poser(page, M + (L - largeurImage) / 2, y);
   y += planche.hauteur + 14;
 
-  // deux colonnes : organisation à gauche, points clés et corrections à droite
-  const colG = M;
-  const colD = M + L / 2 + 10;
+  // deux colonnes : organisation à gauche, points clés et corrections à
+  // droite. Chacune continue sur la page suivante quand elle arrive en
+  // bas : un exercice en quatre étapes y perdait sinon ses consignes
   const largeurCol = L / 2 - 10;
-  const bas = A4.hauteur - 60;
-  let yG = y;
-  let yD = y;
-  const titre = (x, yy, t) => {
-    page.texte(x, yy, t.toUpperCase(), { police: "gras", taille: 7.5, couleur: GRIS });
-    return yy + 11;
+  const bas = A4.hauteur - 66;
+  const pages = [page];
+  const G = { x: M, p: 0, y };
+  const D = { x: M + L / 2 + 10, p: 0, y };
+  const assurer = (c, h = 0) => {
+    if (c.y + h <= bas) return;
+    c.p++;
+    if (!pages[c.p]) pages[c.p] = doc.nouvellePage();
+    c.y = 50;
   };
-  const para = (x, yy, texte, opts = {}) => {
-    const lignes = couperLignes(texte, opts.police || "normal", opts.taille || 9.5, largeurCol - (opts.retrait || 0));
-    for (const l of lignes) {
-      if (yy > bas) break;
-      if (l) page.texte(x + (opts.retrait || 0), yy, l, { police: opts.police || "normal", taille: opts.taille || 9.5, couleur: opts.couleur || ENCRE });
-      yy += (opts.taille || 9.5) * 1.32;
-    }
-    return yy;
+  const titre = (c, t) => {
+    assurer(c, 24); // jamais un titre seul en bas de page
+    pages[c.p].texte(c.x, c.y, t.toUpperCase(), { police: "gras", taille: 7.5, couleur: GRIS });
+    c.y += 11;
   };
-  const puces = (x, yy, liste, couleur = ENCRE, puce = "•") => {
-    for (const item of liste) {
-      if (yy > bas) break;
-      page.texte(x, yy, puce, { taille: 9.5, couleur: GRIS });
-      yy = para(x, yy, item, { retrait: 11, couleur });
-    }
-    return yy;
+  const para = (c, texte, opts = {}) => {
+    const taille = opts.taille || 9.5;
+    couperLignes(texte, opts.police || "normal", taille, largeurCol - (opts.retrait || 0)).forEach((l, i) => {
+      assurer(c);
+      if (i === 0 && opts.puce) pages[c.p].texte(c.x, c.y, opts.puce, { taille: 9.5, couleur: GRIS });
+      if (l) pages[c.p].texte(c.x + (opts.retrait || 0), c.y, l, { police: opts.police || "normal", taille, couleur: opts.couleur || ENCRE });
+      c.y += taille * 1.32;
+    });
+  };
+  const puces = (c, liste, couleur = ENCRE, puce = "•") => {
+    for (const item of liste) para(c, item, { retrait: 11, couleur, puce });
+  };
+  const partie = (c, nom, ecrire) => {
+    titre(c, nom);
+    ecrire();
+    c.y += 6;
   };
 
   // gauche
-  if (ex.description) {
-    yG = titre(colG, yG, "Organisation et déroulé");
-    yG = para(colG, yG, ex.description) + 6;
-  }
-  if (ex.forme && FORMES_TRAVAIL[ex.forme]) {
-    yG = titre(colG, yG, "Forme de travail");
-    yG = para(colG, yG, FORMES_TRAVAIL[ex.forme]) + 6;
-  }
-  if (ex.materiel) {
-    yG = titre(colG, yG, "Matériel");
-    yG = para(colG, yG, ex.materiel) + 6;
-  }
-  if (ex.variantes) {
-    yG = titre(colG, yG, "Adapter : plus facile, plus dur");
-    yG = para(colG, yG, ex.variantes) + 6;
-  }
-  if (note) {
-    yG = titre(colG, yG, "Pour cette séance");
-    yG = para(colG, yG, note, { police: "gras", couleur: [154, 98, 0] }) + 6;
-  }
+  if (ex.description) partie(G, "Organisation et déroulé", () => para(G, ex.description));
+  if (ex.forme && FORMES_TRAVAIL[ex.forme]) partie(G, "Forme de travail", () => para(G, FORMES_TRAVAIL[ex.forme]));
+  if (ex.materiel) partie(G, "Matériel", () => para(G, ex.materiel));
+  if (ex.variantes) partie(G, "Adapter : plus facile, plus dur", () => para(G, ex.variantes));
+  if (note) partie(G, "Pour cette séance", () => para(G, note, { police: "gras", couleur: [154, 98, 0] }));
 
   // droite
-  if (ex.points_cles && ex.points_cles.length) {
-    yD = titre(colD, yD, "Points clés — ce qu'on dit, ce qu'on regarde");
-    yD = puces(colD, yD, ex.points_cles) + 6;
-  }
+  if (ex.points_cles && ex.points_cles.length) partie(D, "Points clés — ce qu'on dit, ce qu'on regarde", () => puces(D, ex.points_cles));
   const fiches = (ex.techniques || []).map(fiche).filter(Boolean);
   const corrections = [...(ex.corrections || [])];
   for (const fi of fiches) for (const c of fi.corrections.slice(0, 3)) corrections.push(c);
-  if (corrections.length) {
-    yD = titre(colD, yD, "Corrections — ce qu'on voit souvent");
-    yD = puces(colD, yD, corrections.slice(0, 8), ROUGE, "✗".normalize ? "x" : "x") + 6;
-  }
-  if (fiches.length) {
-    yD = titre(colD, yD, "Fiches techniques");
-    yD = para(colD, yD, fiches.map((fi) => fi.nom).join(" · "), { taille: 9, couleur: GRIS }) + 6;
-  }
+  if (corrections.length) partie(D, "Corrections — ce qu'on voit souvent", () => puces(D, corrections.slice(0, 8), ROUGE, "x"));
+  if (fiches.length) partie(D, "Fiches techniques", () => para(D, fiches.map((fi) => fi.nom).join(" · "), { taille: 9, couleur: GRIS }));
 
   // pied : les repères pour tenir l'atelier
   const reperes = couperLignes(
@@ -513,9 +512,11 @@ export async function ficheAtelier(ex, { duree = null, note = "" } = {}) {
     L,
   );
   const yPied = A4.hauteur - 34 - reperes.length * 10;
-  page.ligne(M, yPied - 10, M + L, yPied - 10, { epaisseur: 0.6, couleur: REGLE });
-  const yFin = page.lignes(M, yPied, reperes, { taille: 7.5, couleur: GRIS, interligne: 1.33 });
-  page.texte(M, yFin + 2, `${ex.nom || "Exercice"}  ·  fiche atelier  ·  Ardoise`, { taille: 7, couleur: GRIS });
+  pages.forEach((p, i) => {
+    p.ligne(M, yPied - 10, M + L, yPied - 10, { epaisseur: 0.6, couleur: REGLE });
+    const yFin = p.lignes(M, yPied, reperes, { taille: 7.5, couleur: GRIS, interligne: 1.33 });
+    p.texte(M, yFin + 2, `${ex.nom || "Exercice"}  ·  fiche atelier${pages.length > 1 ? ` ${i + 1} / ${pages.length}` : ""}  ·  Ardoise`, { taille: 7, couleur: GRIS });
+  });
 
   return new Blob([doc.generer()], { type: "application/pdf" });
 }

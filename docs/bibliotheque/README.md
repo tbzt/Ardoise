@@ -2,7 +2,7 @@
 
 Dossier de travail, sans effet sur l'appli : ni importé, ni mis en cache hors ligne.
 
-- [../base-v2](../base-v2/README.md) : **refonte complète**, 158 exercices normalisés, qui remplacera les 351 fiches
+- [../base-v2](../base-v2/README.md) : **refonte complète**, 158 exercices normalisés, qui a remplacé les 351 fiches
 - [candidats.md](candidats.md) : provenance, observé / déduit, notes, décisions
 - [sources.md](sources.md) : documents consultés et droits
 - [quarantaine.md](quarantaine.md) : ce qui reste hors bibliothèque, et les points à arbitrer
@@ -50,7 +50,7 @@ Bilan de sélection : 89 exercices notés, 22 écartés (14 doublons conceptuels
 
 ## Troisième passage : 83 fiches intermédiaires (24 décembre 2026)
 
-Départ : 268 fiches, dont 86 intermédiaires, 170 pour débutants et 12 pour tous niveaux. Le catalogue savait le duel, les jeux réduits et le geste isolé ; il savait mal sortir et entrer en zone à plusieurs, jouer en zone offensive, les unités spéciales, le gardien au-delà des gestes de base, le hors glace et le retour au calme. Les 83 fiches sont dans `js/data/complements2.js`, branché à la fin du catalogue. Aucune fiche existante n'a été touchée.
+Départ : 268 fiches, dont 86 intermédiaires, 170 pour débutants et 12 pour tous niveaux. Le catalogue savait le duel, les jeux réduits et le geste isolé ; il savait mal sortir et entrer en zone à plusieurs, jouer en zone offensive, les unités spéciales, le gardien au-delà des gestes de base, le hors glace et le retour au calme. Les 83 fiches sont dans `docs/base-v2/source/v1/complements2.js`, branché à la fin du catalogue. Aucune fiche existante n'a été touchée.
 
 | Catégorie | Avant | Ajoutés | Total |
 |---|--:|--:|--:|

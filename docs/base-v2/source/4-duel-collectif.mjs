@@ -153,7 +153,7 @@ export default [
     ["Deux regards avant le palet", "Première passe courte et sûre", "Le centre sous le palet, toujours soutien"],
     [["Le défenseur récupère dos au jeu", "ralentir et regarder à trois mètres du palet"], ["Tout le monde est déjà parti", "personne ne franchit la bleue avant la première passe"], ["Palet envoyé au hasard", "derrière la cage vaut mieux : on recommence"]],
     "Solution annoncée par le coach.", "Palet sorti : le coach en envoie aussitôt un autre, sans pause.",
-    { rempl: ["recuperer_et_choisir", "relance_def_def", "placement_sortie_zone", "sortie_de_zone_bande", "sortie_sous_pression_continue"], src: ["OMH:Developing puck retrievals (up, go, over, reverse)", "HDE:Breakouts", "ALT:Learn to Play, breakout", "HCT:Continuous breakout under pressure"] }),
+    { rempl: ["recuperer_et_choisir", "relance_def_def", "placement_sortie_zone", "sortie_de_zone_bande", "sortie_sous_pression_continue"], tech: ["TS.P 14"], src: ["OMH:Developing puck retrievals (up, go, over, reverse)", "HDE:Breakouts", "ALT:Learn to Play, breakout", "HCT:Continuous breakout under pressure"] }),
 
   fiche("evo_entrer_en_zone", "Entrer en zone avec le palet", ["collectif", "entree"], [3, 3], "6-18~9 g1", "glace_entiere", "palet:20; plot:2",
     "Franchir la bleue sans perdre le palet ni le hors-jeu, et garder une suite.",

@@ -4,6 +4,7 @@
 import { Storage } from "./storage.js";
 import { nouvelId } from "./ids.js";
 import { aujourdhuiIso, sansAccents } from "./dom.js";
+import { CORRESPONDANCE } from "../data/correspondance.js";
 
 /* Les trois collections sont assainies à la lecture : une donnée
    revenue amputée de la synchro se répare à la première ouverture,
@@ -198,6 +199,8 @@ export function exerciceSain(ex) {
       .filter((p) => p && typeof p === "object")
       .map((p) => {
         const q = { objets: enTableau(p.objets) };
+        // la vue de cette phase, quand elle n'est pas celle du schéma
+        if (typeof p.vue === "string" && p.vue && p.vue !== e.schema.vue) q.vue = p.vue;
         if (typeof p.nom === "string" && p.nom.trim()) q.nom = p.nom.trim();
         return q;
       });
@@ -274,8 +277,29 @@ export const Store = {
     tous() {
       return exercices.slice();
     },
+    /* L'exercice que désigne cet identifiant aujourd'hui. Une séance
+       d'avant décembre 2026 nomme une fiche de l'ancien catalogue : si
+       elle n'est plus là, c'est l'exercice qui la reprend. La fiche
+       gardée par le coach, elle, passe toujours d'abord. */
     get(id) {
-      return exercices.find((e) => e.id === id) || null;
+      return this.exact(id) || this.exact((CORRESPONDANCE[id] || [])[0]);
+    },
+    /* Cette fiche-là, et aucune autre : pour la synchro, qui compare
+       des fiches, et pour savoir si l'une existe encore. */
+    exact(id) {
+      return (id && exercices.find((e) => e.id === id)) || null;
+    },
+    /* L'identifiant à comparer : deux blocs qui désignent le même
+       exercice, l'un sous son ancien nom, sont le même exercice. */
+    idActuel(id) {
+      const ex = this.get(id);
+      return ex ? ex.id : id;
+    },
+    /* L'étape (à partir de 0) que l'ancienne fiche est devenue dans
+       l'exercice qui la reprend : c'est elle qu'on ouvre d'abord. */
+    etapeDe(id) {
+      if (this.exact(id)) return 0;
+      return Math.max(0, ((CORRESPONDANCE[id] || [])[1] || 1) - 1);
     },
     sauver(ex) {
       ex.modifie = Date.now();
@@ -298,7 +322,11 @@ export const Store = {
       return this.sauver(copie);
     },
     supprimer(id) {
-      exercices = exercices.filter((e) => e.id !== id);
+      this.retirer([id]);
+    },
+    retirer(ids) {
+      const partis = new Set(ids);
+      exercices = exercices.filter((e) => !partis.has(e.id));
       persisterExercices();
     },
     /* Les noms de collection en usage, dans l'ordre alphabétique. Une

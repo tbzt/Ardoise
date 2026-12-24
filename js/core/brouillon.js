@@ -118,7 +118,7 @@ export function proposerDeroule(se) {
   for (const cat of ORDRE) objectifs[cat] = Math.max(0, objectifs[cat] - minutes(gardes.filter((b) => catDe(b) === cat)));
 
   const bibli = Store.exercices.tous().filter((e) => e.categorie !== "gardien");
-  const pris = new Set(gardes.map((b) => b.exerciceId).filter(Boolean));
+  const pris = new Set(gardes.filter((b) => b.exerciceId).map((b) => Store.exercices.idActuel(b.exerciceId)));
   const blocs = [];
   const explications = [];
   const reprises = [];

@@ -6,14 +6,14 @@ Application web à page unique, **100 % locale** : aucun serveur, aucune dépend
 
 → [tbzt.github.io/Ardoise](https://tbzt.github.io/Ardoise)
 
-Livrée avec **351 exercices** et deux séances types pour **adultes débutants** — et, depuis, 162 fiches pour joueurs et joueuses de niveau intermédiaire —, du tout premier pas sur la glace au match en travers : marcher puis glisser, tomber et se relever, pousser, freiner des deux côtés, reculer, croiser, conduire le palet tête haute et le protéger, passer (coup droit, revers, bande, une touche, amortir, contrôle orienté), tirer (poignet décomposé, revers, frappé, en mouvement, tête haute, en déviation), quarante ateliers de gardien — dont un pour celui qui dépanne sans équipement —, des duels et des relances, des jeux réduits où une seule règle fait le travail, du hors-glace, des jeux qui font travailler sans le dire (feu rouge feu vert, requins et sardines, chat glacé, gardez le palet), et finir au calme.
+Livrée avec **158 exercices** et six séances types, pour adultes débutants comme pour joueurs et joueuses de niveau intermédiaire. Les deux tiers se jouent en deux à quatre **étapes**, avec le signe qui dit quand passer à la suivante, du tout premier pas sur la glace au match en travers : marcher puis glisser, tomber et se relever, pousser, freiner des deux côtés, reculer, croiser, conduire le palet tête haute et le protéger, passer (coup droit, revers, bande, une touche, amortir, contrôle orienté), tirer (poignet décomposé, revers, frappé, en mouvement, tête haute, en déviation), seize exercices de gardien, des duels et des relances, des jeux réduits où une seule règle fait le travail, du hors-glace, des jeux qui font travailler sans le dire (feu rouge feu vert, requins et sardines, chat glacé, gardez le palet), et finir au calme.
 
 ---
 
 ## Ce qu'on y fait
 
 ### Dessiner — l'éditeur de schémas
-- Une patinoire aux proportions IIHF (60 × 30 m), **entière ou demi-glace**.
+- Une patinoire aux proportions IIHF (60 × 30 m), **entière ou demi-glace**, ou un sol nu pour le hors-glace ; chaque phase d'un exercice peut avoir la sienne.
 - Les symboles suivent la **légende usuelle des schémas de hockey**. On **pose** d'un clic : joueurs `X` et `O`, avant `F`, défenseur `D`, gardien `G`, entraîneur `C`, palets, plots, cerceaux, passeur caoutchouc, **séparateurs de glace** (les gros boudins de mousse), faux joueur, textes, et des **cages mobiles** orientables.
 - On **trace** d'un glissé, au doigt, au stylet ou à la souris : patiner en avant sans ou avec palet, en arrière sans ou avec palet, patiner et freiner, glisser sur deux patins, accélérer, pivoter, passer, échange de passes, tirer, abandonner le palet sur place, trait libre.
 - Un bouton **Légende** affiche ou masque chaque symbole avec son nom (le choix est mémorisé) ; la même légende peut figurer au bas de la feuille imprimée, pour que quelqu'un qui n'a jamais vu l'appli sache lire un schéma.

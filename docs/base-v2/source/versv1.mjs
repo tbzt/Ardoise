@@ -1,6 +1,7 @@
-/* Projette une fiche v2 dans le modèle actuel de l'appli. Les champs v1 sont remplis pour que
-   tous les écrans marchent sans changement ; les champs v2 voyagent à côté, dans `v2`
-   (le réparateur du Store conserve les champs qu'il ne connaît pas). */
+/* Projette une fiche v2 dans le modèle de l'appli : c'est ce que livre js/data/base2.js.
+   Les champs sans équivalent (effectif, espace, rythme, critères) passent dans le texte. On ne
+   livre pas de champ que l'appli ne lit pas : il pèserait dans le stockage et la synchro de chaque
+   coach, et une fiche intacte recevra de toute façon la version suivante. */
 import { CATEGORIE_V1 } from "./lib.mjs";
 const NOMS = { palet: ["palet", "palets"], plot: ["plot", "plots"], crosse_au_sol: ["crosse au sol", "crosses au sol"], cage_mobile: ["cage mobile", "cages mobiles"], petite_cage: ["petite cage", "petites cages"], chasuble: ["chasuble", "chasubles"], balle: ["balle", "balles"], ballon: ["ballon", "ballons"], separateur: ["boudin de séparation", "boudins de séparation"], cerceau: ["cerceau", "cerceaux"], chronometre: ["chronomètre", "chronomètres"], cible: ["cible", "cibles"], echelle: ["échelle au sol", "échelles au sol"], corde: ["corde", "cordes"], masque: ["masque de gardien", "masques de gardien"], obstacle: ["obstacle", "obstacles"] };
 export const texteMateriel = (l) => l.map((m) => `${m.quantite} ${NOMS[m.article][m.quantite > 1 ? 1 : 0]}${m.par === "seance" ? "" : " par " + (m.par === "equipe" ? "équipe" : m.par)}`).join("\n") || "Aucun";
@@ -21,17 +22,17 @@ export function versV1(f, date) {
     f.rythme && `Rythme : ${f.rythme.effort_s} s d'effort, ${f.rythme.repos_s} s de repos, ${f.rythme.series} séries.`,
     f.securite && `Sécurité : ${f.securite}`,
   ].filter(Boolean).join("\n\n");
-  const vue = f.etapes.some((e) => e.schema.vue === "entiere") ? "entiere" : "moitie";
+  const vueDe = (e) => (f.espace === "hors_glace" ? { entiere: "sol", moitie: "demi_sol" }[e.schema.vue] : e.schema.vue);
   const [un, ...suite] = f.etapes;
+  const vue = vueDe(un);
   const schema = { vue, objets: un.schema.objets };
-  if (suite.length) { schema.nomPhase = un.nom; schema.suite = suite.map((e) => ({ nom: e.nom, objets: e.schema.objets })); }
-  const { id, nom, etapes, points_cles, techniques, objectif, duree, ...reste } = f;
+  if (suite.length) { schema.nomPhase = un.nom; schema.suite = suite.map((e) => ({ nom: e.nom, ...(vueDe(e) === vue ? {} : { vue: vueDe(e) }), objets: e.schema.objets })); }
+  const { id, nom, points_cles, techniques, objectif, duree } = f;
   return {
     id, nom, categorie: CATEGORIE_V1[f.categorie],
     niveau: f.niveau.a - f.niveau.de === 2 ? "tous" : f.niveau.de === 3 || f.niveau.de + f.niveau.a >= 5 ? "intermediaire" : "debutant",
     duree, objectif, description, points_cles, corrections: f.erreurs.map((e) => `${e.constat} → ${e.correction}`), techniques,
     forme: forme(f), materiel: texteMateriel(f.materiel), variantes: `Plus simple : ${f.plus_simple}\nPlus dur : ${f.plus_dur}`,
-    schema, collections: ["Base v2"], cree: date, modifie: date,
-    v2: { ...reste, etapes: etapes.map(({ schema: _, ...e }) => e) },
+    schema, cree: date, modifie: date,
   };
 }

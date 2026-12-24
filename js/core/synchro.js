@@ -42,6 +42,7 @@
 
 import { Storage } from "./storage.js";
 import { Store, seanceSaine, groupeSain, exerciceSain } from "./store.js";
+import { accorder } from "./livraison.js";
 import { Distant, HorsLigne } from "./distant.js";
 
 /* Une séance sans groupe existe encore (elles précèdent les groupes).
@@ -52,7 +53,7 @@ const SANS_GROUPE = "sans-groupe";
 const COLLECTIONS = {
   exercices: {
     tous: () => Store.exercices.tous(),
-    get: (id) => Store.exercices.get(id),
+    get: (id) => Store.exercices.exact(id),
     installer: (liste) => Store.exercices.installer(liste, { mettreAJour: true }),
     supprimer: (id) => Store.exercices.supprimer(id),
     rayon: null,
@@ -295,7 +296,7 @@ async function pousser() {
    séparément dans chaque groupe partagé où il sert. */
 function objetDeLaTache(nom, id) {
   if (nom !== "bibliotheques") return COLLECTIONS[nom].get(id);
-  return Store.exercices.get(id.split("/").slice(1).join("/"));
+  return Store.exercices.exact(id.split("/").slice(1).join("/"));
 }
 
 async function envoyerLot(espace, nom, rayon, lot) {
@@ -469,6 +470,10 @@ async function tirer() {
   } finally {
     enApplication = false;
   }
+  // un appareil ou un coach pas encore à jour envoie des fiches de
+  // l'ancien catalogue. Hors de `enApplication` : ce qui s'efface ici
+  // doit s'effacer aussi dans mon espace
+  if (aAppliquer.exercices.length) accorder();
   annoncer(file.length ? "enAttente" : conflits.length ? "conflit" : "aJour");
 }
 

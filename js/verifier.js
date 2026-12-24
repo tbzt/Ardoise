@@ -18,7 +18,9 @@
    identifiant plutôt que de faire comme si de rien n'était. */
 
 import { CATEGORIES } from "./data/catalogue.js";
-import { exercicesDeBase, nouveautesDuCatalogue } from "./data/catalogue.js";
+import { exercicesDeBase } from "./data/catalogue.js";
+import { CORRESPONDANCE } from "./data/correspondance.js";
+import { aRetirer, nouveautes } from "./core/livraison.js";
 import { empreinte, misesAJour } from "./core/empreinte.js";
 import { EMPREINTES_ANCIENNES } from "./data/empreintes-anciennes.js";
 import { FICHES } from "./data/referentiel.js";
@@ -28,7 +30,7 @@ import { seanceSaine, groupeSain, exerciceSain } from "./core/store.js";
 import { memeContenu } from "./core/synchro.js";
 import { estFaite, formaterCourt, coherence } from "./core/analyse.js";
 import { aligner, repartir, bornerDeplacement, dansRectangle, copies, cadreZoom } from "./widgets/editeur.js";
-import { phasesDe, avecPhases, schemaDePhase } from "./widgets/patinoire.js";
+import { VUES, phasesDe, avecPhases, schemaDePhase, vueDeLecture } from "./widgets/patinoire.js";
 import { proposerDeroule } from "./core/brouillon.js";
 import { Navigation, lireRoute } from "./core/navigation.js";
 import { Store } from "./core/store.js";
@@ -232,7 +234,9 @@ function verifierAssainissement() {
   const servie = seanceSaine({ id: "cat_seance_type", date: "2026-09-22", blocs: [{ duree: 5 }], bilan: { fait: true } });
   const redatee = seanceSaine({ id: "cat_seance_type", date: "2026-11-03", blocs: [{ duree: 5 }] });
   dire(servie.modele === undefined && estFaite(servie) && redatee.modele === undefined, "…sauf si le coach s'en est servi comme d'une vraie séance (bilan fait, ou redatée)");
-  dire(seancesDeBase().every((s) => s.date === seanceSaine({ ...s, modele: undefined }).date && seanceSaine({ ...s, modele: undefined }).modele), "Les dates d'origine connues du Store sont bien celles du catalogue");
+  const connus = new Set(exercicesDeBase().map((e) => e.id));
+  const orphelins = seancesDeBase().flatMap((s) => s.blocs.filter((b) => b.exerciceId && !connus.has(b.exerciceId)).map((b) => `${s.id} : ${b.exerciceId}`));
+  dire(!orphelins.length, "Chaque bloc des séances types cite un exercice du catalogue", orphelins.join(", "));
   dire(!("modele" in seanceSaine({ id: "se_m", blocs: [] })), "Une séance ordinaire ne reçoit pas de champ « modele » (la synchro ne réécrit rien)");
   const machine = seanceSaine({ id: "se_n", notes: "Brouillon proposé d'après l'historique du groupe. « Autre proposition » dans le déroulé en fait une autre." });
   dire(machine.notes === "", "Le mode d'emploi écrit par « Proposer une séance » quitte les notes");
@@ -297,8 +301,10 @@ function verifierBibliotheque() {
       { nom: "Passes", categories: ["passe"] },
     );
     const types = bancal.map((x) => x.type).sort().join(",");
-    // les séances du catalogue sont des références : aucune remarque
-    const references = seancesDeBase().map((s) => coherence(s).length);
+    // les séances du catalogue sont des références : aucune remarque,
+    // sauf la suite de jeu d'un « cycle duel ». Le duel se range dans
+    // le jeu, et n'y travailler que cela est leur raison d'être
+    const references = seancesDeBase().map((s) => coherence(s).filter((x) => !(s.id.startsWith("cat_cycle_duel_") && x.type === "suite")).length);
     const patinage = coherence({ blocs: [b("echauffement"), b("patinage"), b("patinage"), b("patinage"), b("passe"), b("retour")] });
     dire(
       juste.length === 0 && court.length === 0 && patinage.length === 0 && references.every((n) => n === 0) &&
@@ -312,15 +318,18 @@ function verifierBibliotheque() {
   // les fiches ajoutées au catalogue arrivent sur une installation
   // existante, sans ressusciter celles que le coach a supprimées
   {
-    const base = ["a", "b", "c", "d", "e", "f"].map((id) => ({ id }));
-    const ids = (r) => r.nouveaux.map((e) => e.id).join("");
-    const ancienne = nouveautesDuCatalogue(base, new Set(["a", "c", "d"])); // b supprimée, e et f jamais reçues
-    const suivie = nouveautesDuCatalogue(base, new Set(["a", "c"]), 4); // d supprimée après livraison
-    const ajour = nouveautesDuCatalogue(base, new Set(["a", "b", "c", "d", "e", "f"]), 6);
+    const base = ["A", "B", "C", "d", "N"].map((id) => ({ id }));
+    const ids = (l) => l.map((e) => e.id).join("");
+    // a1 et a2 sont devenues A, b B, c C ; d s'est refaite sous son nom ; N est inédit
+    const table = { a1: ["A", 1], a2: ["A", 2], b: ["B", 0], d: ["d", 1], c: ["C", 0] };
+    const suivie = nouveautes(base, new Set(["A", "C"]), ["A", "B", "C", "d"], null, table); // B et d supprimés
+    const ajour = nouveautes(base, new Set(["A", "B", "C", "d", "N"]), ["A", "B", "C", "d", "N"], null, table);
+    // premier catalogue : quatre fiches reçues, a2, b et d supprimées, c jamais livrée
+    const ancienne = nouveautes(base, new Set(["a1"]), null, 4, table);
     dire(
-      ids(ancienne) === "ef" && ancienne.livre === 6 && ids(suivie) === "ef" && ids(ajour) === "",
+      ids(suivie) === "N" && ids(ajour) === "" && ids(ancienne) === "ACN",
       "Les nouvelles fiches du catalogue arrivent sur une installation existante, pas celles que le coach a supprimées",
-      `sans compteur : ${ids(ancienne)} ; avec compteur : ${ids(suivie)} ; à jour : ${ids(ajour) || "rien"}`,
+      `depuis le premier catalogue : ${ids(ancienne)} ; installation suivie : ${ids(suivie)} ; à jour : ${ids(ajour) || "rien"}`,
     );
   }
 
@@ -343,15 +352,53 @@ function verifierBibliotheque() {
     const presents2 = new Map([[b.id, { ...copie(b), description: "à ma façon" }], [d.id, vieille(d)]]);
     const avecSuivi = misesAJour(base, presents2, { [b.id]: empreinte(b), [d.id]: empreinte(vieille(d)) });
     const ids = (r) => r.remplacer.map((e) => e.id).join(",");
-    // toutes les empreintes anciennes désignent une fiche du catalogue, et jamais sa version actuelle
+    // un appareil en retard rapporte une vieille version malgré le suivi : ce n'est pas une retouche
+    const enRetard = misesAJour(base, new Map([[a.id, vieille(a)]]), { [a.id]: empreinte(a) }, { [a.id]: [empreinte(vieille(a))] });
+    // toutes les empreintes anciennes désignent une fiche dont on connaît la suite, et jamais une version actuelle
     const actuelles = new Map(exercicesDeBase().map((e) => [e.id, empreinte(e)]));
-    const anciennesSaines = Object.entries(EMPREINTES_ANCIENNES).every(([id, l]) => actuelles.has(id) && !l.includes(actuelles.get(id)));
+    const anciennesSaines = Object.entries(EMPREINTES_ANCIENNES).every(([id, l]) => CORRESPONDANCE[id] && !l.includes(actuelles.get(id)));
     dire(
       stable && ids(sansSuivi) === a.id && sansSuivi.suivi[c.id] === empreinte(c) && !(b.id in sansSuivi.suivi) && !(d.id in sansSuivi.suivi) &&
-        ids(avecSuivi) === d.id && avecSuivi.suivi[d.id] === empreinte(d) && avecSuivi.suivi[b.id] === empreinte(b) && anciennesSaines,
+        ids(avecSuivi) === d.id && avecSuivi.suivi[d.id] === empreinte(d) && avecSuivi.suivi[b.id] === empreinte(b) && ids(enRetard) === a.id && anciennesSaines,
       "Une fiche du catalogue que le coach n'a pas touchée prend la nouvelle version, une fiche retouchée reste la sienne",
       `empreinte stable : ${stable} ; sans suivi : ${ids(sansSuivi) || "rien"} ; avec suivi : ${ids(avecSuivi) || "rien"} ; ${Object.keys(EMPREINTES_ANCIENNES).length} fiches aux versions anciennes connues`,
     );
+  }
+
+  // l'ancien catalogue s'efface : seules partent les fiches intactes
+  // dont l'exercice qui les reprend est là
+  {
+    const f = (id, plus = {}) => ({ id, nom: id, ...plus });
+    const h = (id) => empreinte(f(id));
+    const table = { v1: ["N1", 1], v2: ["N1", 2], v3: ["N9", 0], v4: [null, 0], v5: [null, 0], v6: ["v6", 1], v7: ["N1", 0] };
+    const livrees = { v1: [h("v1")], v3: [h("v3")], v4: [h("v4")], v5: [h("v5")], v6: [h("v6")], v7: [h("v7")] };
+    const fiches = [
+      f("v1", { collections: ["Ados"] }), // rangée, pas retouchée : part
+      f("v2"), // jamais vue dans l'historique, mais suivie : part
+      f("v3"), // l'exercice qui la reprend n'est pas là : reste
+      f("v4"), // sans successeur : part
+      f("v5", { collections: ["Ados"] }), // sans successeur, mais rangée : reste
+      f("v6"), // refaite sous le même nom : ce n'est pas elle qui s'efface
+      f("v7", { description: "à ma façon" }), // retouchée : reste
+      f("ex_moi"), // celle du coach : reste
+    ];
+    const partent = aRetirer(fiches, new Set(["N1", "v6"]), (id) => id === "N1", { v2: h("v2") }, livrees, table).map((x) => x.fiche.id).join(",");
+    dire(partent === "v1,v2,v4", "Du premier catalogue ne s'effacent que les fiches jamais retouchées et remplacées", partent);
+
+    const actuels = new Map(exercicesDeBase().map((e) => [e.id, e]));
+    const perdues = Object.entries(CORRESPONDANCE).filter(([, [vers, etape]]) => vers && (!actuels.has(vers) || etape > phasesDe(actuels.get(vers).schema).length));
+    dire(!perdues.length, `Les ${Object.keys(CORRESPONDANCE).length} fiches du premier catalogue mènent à un exercice et une étape qui existent`, perdues.map(([id]) => id).join(", "));
+
+    const vieux = Object.keys(CORRESPONDANCE).find((id) => !Store.exercices.exact(id) && Store.exercices.exact(CORRESPONDANCE[id][0]));
+    if (!vieux) dire(null, "Ancien identifiant dans une séance", "épreuve non jouée : bibliothèque absente de ce navigateur");
+    else {
+      const vers = CORRESPONDANCE[vieux][0];
+      dire(
+        Store.exercices.get(vieux).id === vers && Store.exercices.idActuel(vieux) === vers && Store.exercices.exact(vieux) === null && Store.exercices.get("inconnu") === null && Store.exercices.get(null) === null,
+        "Un bloc qui cite une ancienne fiche trouve l'exercice qui la reprend, et la synchro ne les confond pas",
+        `${vieux} → ${vers}`,
+      );
+    }
   }
 
   // une collection vide n'est pas écrite (sinon la synchro réécrit tout)
@@ -416,6 +463,22 @@ function verifierEditeur() {
     "Les phases revenues de la synchro sont remises en tableaux, et les vides effacées",
     JSON.stringify(sain.schema.suite),
   );
+  // chaque phase peut avoir sa vue, et ne l'écrit que si elle diffère
+  {
+    const mixte = avecPhases({ vue: "moitie", objets: [] }, [
+      { nom: "Un", vue: "moitie", objets: [{ t: "joueur", x: 100, y: 100 }] },
+      { nom: "Deux", vue: "entiere", objets: [{ t: "joueur", x: 500, y: 100 }] },
+      { nom: "Trois", vue: "moitie", objets: [{ t: "texte", x: 200, y: 150, texte: "En revers uniquement, dans les deux sens" }] },
+    ]);
+    const apres = exerciceSain({ id: "m", nom: "m", schema: JSON.parse(JSON.stringify(mixte)) }).schema;
+    const vues = phasesDe(apres).map((_, i) => schemaDePhase(apres, i).vue).join(",");
+    const [l0, l1, l2] = [0, 1, 2].map((i) => vueDeLecture(apres, i));
+    dire(
+      vues === "moitie,entiere,moitie" && !("vue" in apres.suite[1]) && l1 === null && l0 && l0.w === l2.w && l0.w < 600,
+      "Une phase garde sa propre vue, et seules celles qui partagent la même se cadrent ensemble",
+      `${vues} ; demi-glaces lues sur ${l0 && l0.w} de large`,
+    );
+  }
   const z = cadreZoom("entiere", 2, 500, -20);
   dire(z.w === 300 && z.h === 150 && z.x === 300 && z.y === 0, "Le zoom ne montre jamais au-delà de la glace", `${z.x} ${z.y} ${z.w} ${z.h}`);
 }
@@ -464,10 +527,10 @@ function verifierNavigation() {
 
 function verifierCadenas() {
   groupe("Compléter autour des cadenas");
-  if (Store.exercices.tous().length < 50 || !Store.exercices.get("cat_tir_poignet")) {
+  if (Store.exercices.tous().length < 50 || !Store.exercices.get("evo_tir_poignet")) {
     return void dire(null, "Bibliothèque absente de ce navigateur", "épreuve non jouée : ouvrir l'appli une fois installe le catalogue");
   }
-  const tir = Store.exercices.get("cat_tir_poignet");
+  const tir = Store.exercices.get("evo_tir_poignet");
   for (let essai = 0; essai < 40; essai++) {
     // la proposition tire au sort : on rejoue pour ne pas passer par
     // chance — à six tirages, un défaut qui touchait 3 % d'entre eux
@@ -479,7 +542,7 @@ function verifierCadenas() {
       groupeId: null,
       blocs: [
         { id: "bl_mot", exerciceId: null, titre: "Mot du coach", duree: 3, note: "", verrou: true },
-        { id: "bl_x", exerciceId: "cat_tour_de_piste", titre: "Tour", duree: 5, note: "" },
+        { id: "bl_x", exerciceId: "evo_mise_en_train", titre: "Tour", duree: 5, note: "" },
         { id: "bl_tir", exerciceId: tir.id, titre: tir.nom, duree: 13, note: "côté revers", verrou: true },
       ],
     };
@@ -586,15 +649,20 @@ function verifierCatalogue() {
   const phaseVide = ex.filter((e) => phasesDe(e.schema).some((p) => !p.objets.length));
   dire(!phaseVide.length, "Aucune phase de schéma vide", phaseVide.map((e) => e.id).join(", "));
 
+  const mauvaiseVue = new Set();
   const mauvaisStyle = new Set();
   const mauvaisType = new Set();
   const mauvaiseCouleur = new Set();
   const mauvaiseForme = new Set();
   const hors = [];
   for (const e of ex) {
-    const limite = e.schema.vue === "moitie" ? 310 : 600;
-    // toutes les phases, pas seulement la mise en place
-    for (const o of phasesDe(e.schema).flatMap((p) => p.objets)) {
+    // toutes les phases, pas seulement la mise en place, chacune dans sa vue
+    const objets = phasesDe(e.schema).flatMap((p, i) => {
+      const vue = VUES[schemaDePhase(e.schema, i).vue];
+      if (!vue) mauvaiseVue.add(e.id);
+      return p.objets.map((o) => ({ o, limite: vue ? vue.w : 0 }));
+    });
+    for (const { o, limite } of objets) {
       if (!TYPES.includes(o.t)) mauvaisType.add(`${e.id} : ${o.t}`);
       if (o.t === "trait" && !STYLES.includes(o.style)) mauvaisStyle.add(o.style);
       if (o.couleur && !COULEURS.includes(o.couleur)) mauvaiseCouleur.add(o.couleur);
@@ -605,6 +673,7 @@ function verifierCatalogue() {
       }
     }
   }
+  dire(!mauvaiseVue.size, "Vues connues", [...mauvaiseVue].join(", "));
   dire(!mauvaisType.size, "Types d'objet connus", [...mauvaisType].join(" · "));
   dire(!mauvaisStyle.size, "Styles de trait connus", [...mauvaisStyle].join(", "));
   dire(!mauvaiseCouleur.size, "Couleurs connues", [...mauvaiseCouleur].join(", "));

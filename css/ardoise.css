@@ -2682,6 +2682,11 @@ svg.patinoire .lasso {
   display: flex;
   flex-direction: column;
 }
+/* sur la feuille, une glace entière prenait la largeur que réclamait
+   sa hauteur, et mordait sur le texte */
+.phases-lues .vignette {
+  align-self: stretch;
+}
 
 /* Au bord de la glace : les phases en onglets de doigt au-dessus du
    schéma. */

@@ -69,8 +69,9 @@ export function usageExercices(seances) {
     const notes = (se.bilan && se.bilan.blocs) || {};
     for (const b of blocsFaits(se)) {
       if (!b.exerciceId) continue;
-      if (!carte.has(b.exerciceId)) carte.set(b.exerciceId, { exerciceId: b.exerciceId, titre: b.titre, fois: 0, derniere: null, rang: null, notes: [], minutes: 0 });
-      const u = carte.get(b.exerciceId);
+      const id = Store.exercices.idActuel(b.exerciceId);
+      if (!carte.has(id)) carte.set(id, { exerciceId: id, titre: b.titre, fois: 0, derniere: null, rang: null, notes: [], minutes: 0 });
+      const u = carte.get(id);
       u.fois++;
       u.minutes += Number(b.duree) || 0;
       u.derniere = se.date;
@@ -86,12 +87,13 @@ export function usageExercices(seances) {
 /* À quel point une séance ressemble aux autres du groupe : part des
    exercices déjà dans une même autre séance. */
 export function recouvrement(se, autres) {
-  const ids = new Set((se.blocs || []).map((b) => b.exerciceId).filter(Boolean));
+  const idsDe = (s) => new Set((s.blocs || []).filter((b) => b.exerciceId).map((b) => Store.exercices.idActuel(b.exerciceId)));
+  const ids = idsDe(se);
   if (!ids.size) return { ratio: 0, communs: 0, avec: null };
   let meilleur = { ratio: 0, communs: 0, avec: null };
   for (const autre of autres) {
     if (autre.id === se.id) continue;
-    const autresIds = new Set((autre.blocs || []).map((b) => b.exerciceId).filter(Boolean));
+    const autresIds = idsDe(autre);
     let communs = 0;
     for (const id of ids) if (autresIds.has(id)) communs++;
     const ratio = communs / ids.size;
@@ -111,7 +113,7 @@ export function aRevoir(seances, n = 3) {
       // ressortir : la règle se tient ici, pas dans chaque écran
       if (estPause(b)) continue;
       const r = notes[b.id];
-      if (r && r.note === 1) out.push({ titre: b.titre, exerciceId: b.exerciceId, date: se.date, commentaire: r.commentaire || "" });
+      if (r && r.note === 1) out.push({ titre: b.titre, exerciceId: b.exerciceId && Store.exercices.idActuel(b.exerciceId), date: se.date, commentaire: r.commentaire || "" });
     }
   }
   return out;
@@ -181,9 +183,10 @@ export function conseils(groupeId) {
 
 /* La cohérence d'un déroulé, au moment où on le prépare. Trois règles,
    pas davantage, et chacune sur ce que l'appli sait vraiment : la
-   catégorie des exercices, leur ordre, le cycle en cours. Les deux
+   catégorie des exercices, leur ordre, le cycle en cours. Les
    séances du catalogue, écrites comme références, n'en déclenchent
-   aucune (une épreuve y veille). Pas de règle
+   aucune, sauf les suites de jeu du « cycle duel » (une épreuve y
+   veille). Pas de règle
    sur les techniques — 80 exercices du catalogue n'en portent aucune,
    elle se tromperait une fois sur deux. Rien n'est dit d'un déroulé
    trop court pour avoir une forme (moins de quatre blocs), ni quand

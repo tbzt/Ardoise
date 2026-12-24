@@ -185,7 +185,7 @@ function historique(ex) {
   const lignes = [];
   for (const se of Store.seances.toutes()) {
     if (!estFaite(se)) continue;
-    const bloc = (se.blocs || []).find((b) => b.exerciceId === ex.id);
+    const bloc = (se.blocs || []).find((b) => b.exerciceId && Store.exercices.idActuel(b.exerciceId) === ex.id);
     if (!bloc) continue;
     const r = se.bilan && se.bilan.blocs && se.bilan.blocs[bloc.id];
     if (r && r.fait === false) continue;
@@ -318,7 +318,7 @@ function modifier(sec, ex) {
     detruire() {
       editeur.detruire();
       // ne rien perdre si on quitte pendant le délai d'enregistrement
-      if (etat.textContent !== "Enregistré" && Store.exercices.get(ex.id)) Store.exercices.sauver(ex);
+      if (etat.textContent !== "Enregistré" && Store.exercices.exact(ex.id)) Store.exercices.sauver(ex);
     },
   };
 }
