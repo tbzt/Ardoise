@@ -1,7 +1,7 @@
 /* Séance — composer le déroulé : des blocs dans l'ordre, chacun avec
    sa durée, et la bibliothèque à côté pour piocher. La frise en haut
    du déroulé montre d'un coup d'œil où passe le temps de glace. */
-import { Store, blocLibre, blocDepuisExercice, GLACE_PAR_DEFAUT } from "../core/store.js";
+import { Store, blocLibre, GLACE_PAR_DEFAUT } from "../core/store.js";
 import { esc, debounce, statut, formaterDuree, heureA, formaterDate, aujourdhuiIso } from "../core/dom.js";
 import { CATEGORIES } from "../data/catalogue.js";
 import { pastille, mention, vignette, codesTechniques, barreFiltres, filtrer, trier, exporterPdf, exporterCarte, exporterFicheAtelier } from "./communs.js";
@@ -10,6 +10,7 @@ import { seancesDuGroupe, seancesFaites, usageExercices, recouvrement, aRevoir, 
 import { apercu, choisir, demander } from "./dialogue.js";
 import { proposerDeroule } from "../core/brouillon.js";
 import { nouvelId } from "../core/ids.js";
+import { progressionDuGroupe, libelleProgression, blocPourSeance } from "../core/progression.js";
 import { etapesDe, etapesDuBloc, choisirEtapes, minutesDesEtapes, libelleEtapes, exerciceDuBloc } from "../core/etapes.js";
 import { Navigation } from "../core/navigation.js";
 
@@ -288,6 +289,15 @@ export const Seance = {
     function choixEtapes(b, ex, c) {
       const jouees = etapesDuBloc(b, ex);
       const prevu = minutesDesEtapes(ex, jouees);
+      // ce que ce groupe en a déjà fait, et de quoi alléger ce qui a coincé
+      const suivi = progressionDuGroupe(se.modele ? null : se.groupeId, se.id).get(ex.id);
+      const passe = (n) => {
+        const x = suivi && suivi.etapes[n];
+        if (!x) return "";
+        const quand = x.date ? ` le ${formaterCourt(x.date)}` : "";
+        return x.etat === "acquise" ? mention(`acquise${quand}`, "bien") : x.etat === "revoir" ? mention(`à revoir${x.date ? ` depuis le ${formaterCourt(x.date)}` : ""}`, "alerte") : mention(`jouée${quand}`);
+      };
+      const simple = suivi && suivi.revoir && /^Plus simple : .+$/m.exec(ex.variantes || "");
       return `
         <li class="etapier" data-etapes-de="${b.id}" style="--c:${c}">
           <fieldset>
@@ -296,10 +306,11 @@ export const Seance = {
               .map((e) => {
                 const jouee = !jouees || jouees.includes(e.n);
                 const seule = jouee && jouees && jouees.length === 1;
-                return `<label><input type="checkbox" data-etape="${e.n}" ${jouee ? "checked" : ""} ${seule ? 'disabled title="Un bloc joue au moins une étape"' : ""}><span class="etape-nom">${e.n}. ${esc(e.nom)} <small>${e.minutes} min</small></span>${e.passage ? `<small class="etape-passage">Acquise quand : ${esc(e.passage)}</small>` : ""}</label>`;
+                return `<label><input type="checkbox" data-etape="${e.n}" ${jouee ? "checked" : ""} ${seule ? 'disabled title="Un bloc joue au moins une étape"' : ""}><span class="etape-nom">${e.n}. ${esc(e.nom)} <small>${e.minutes} min</small> ${passe(e.n)}</span>${e.passage ? `<small class="etape-passage">Acquise quand : ${esc(e.passage)}</small>` : ""}</label>`;
               })
               .join("")}
           </fieldset>
+          ${simple ? `<p class="etapier-simple">${esc(simple[0])}</p>` : ""}
           <p class="etapier-pied"><span>${jouees ? "Ces étapes prennent" : "L'exercice entier prend"} ${prevu} min.</span>
             ${prevu !== Number(b.duree) ? `<button type="button" data-act="caler" data-min="${prevu}">Régler le bloc sur ${prevu} min</button>` : ""}
             <button type="button" class="fermer" data-act="etapes">Fermer</button></p>
@@ -853,11 +864,12 @@ export const Seance = {
       const liste = tout.slice(0, PAGE_COLONNE);
       const reste = tout.length - liste.length;
       const usage = se.groupeId ? usageExercices(autresSeances()) : null;
+      const suivi = progressionDuGroupe(se.modele ? null : se.groupeId, se.id);
       bibliEl.querySelector("[data-bibli-liste]").innerHTML = liste.length
         ? `<ul class="bibli-liste">${liste
             .map((ex) => {
               const u = usage ? usage.get(ex.id) : undefined;
-              const indice = usage ? mention(libelleUsage(u), u ? "" : "attire") : "";
+              const indice = usage ? mention(libelleProgression(suivi.get(ex.id)) || libelleUsage(u), u ? "" : "attire") : "";
               return `
               <li draggable="true" data-glisser="${ex.id}">
                 <button type="button" class="bibli-vue" data-apercu="${ex.id}" tabindex="-1" aria-hidden="true">${vignette(ex.schema, { recadrer: true })}</button>
@@ -878,12 +890,14 @@ export const Seance = {
 
     function ajouterAuDeroule(ex, position = null) {
       const ou = position !== null ? position : insertion === null ? se.blocs.length : insertion;
-      se.blocs.splice(ou, 0, blocDepuisExercice(ex));
+      const bloc = blocPourSeance(ex, se);
+      se.blocs.splice(ou, 0, bloc);
+      const reprise = libelleEtapes(ex, etapesDuBloc(bloc, ex));
       // le point d'insertion avance : on enchaîne deux ajouts d'affilée
       if (position === null && insertion !== null) insertion = ou + 1;
       peindreBlocs();
       toucher();
-      statut(`« ${ex.nom} » ajouté${ou < se.blocs.length - 1 ? ` en ${ou + 1}ᵉ position` : " au déroulé"}.`);
+      statut(`« ${ex.nom} » ajouté${ou < se.blocs.length - 1 ? ` en ${ou + 1}ᵉ position` : " au déroulé"}${reprise ? `, là où le groupe en est : ${reprise}` : ""}.`);
     }
 
     bibliEl.addEventListener("click", async (e) => {

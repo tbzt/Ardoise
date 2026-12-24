@@ -16,6 +16,8 @@
 import { Store, bilanVierge, estPause } from "../core/store.js";
 import { esc, debounce, statut, formaterDate, aujourdhuiIso } from "../core/dom.js";
 import { pastille, mention, gesteRevoir, mettreAuProgramme } from "./communs.js";
+import { etapesDe } from "../core/etapes.js";
+import { etapesJouees, jugerEtapes } from "../core/progression.js";
 import { estFaite, seancesDuGroupe, formaterCourt } from "../core/analyse.js";
 
 /* Le mot d'un bloc s'écrit quand il y a quelque chose à dire : il est
@@ -39,6 +41,20 @@ export const Bilan = {
     const de = (blocId) => {
       if (!se.bilan.blocs[blocId]) se.bilan.blocs[blocId] = { fait: true, note: null, commentaire: "" };
       return se.bilan.blocs[blocId];
+    };
+
+    /* LE CRITÈRE SOUS LES YEUX. Pour un exercice à étapes, « correct »
+       demande : correct par rapport à quoi ? Chaque étape jouée rappelle
+       son critère. La note coche pour le coach (bien : tout est acquis) ;
+       il ne corrige que s'il a vu autre chose, et ce qu'il coche reste. */
+    const etapesHtml = (b, ex) => {
+      const ns = ex ? etapesJouees(se, b, ex) : [];
+      if (!ns.length) return "";
+      const etats = jugerEtapes(ns, de(b.id));
+      return `<ul class="bilan-etapes" aria-label="Étapes acquises">${etapesDe(ex)
+        .filter((e) => ns.includes(e.n))
+        .map((e) => `<li><label><input type="checkbox" name="etape" value="${e.n}" ${etats[e.n] === "acquise" ? "checked" : ""}><span><b>${e.n}. ${esc(e.nom)}</b>${e.passage ? ` — critère : ${esc(e.passage)}` : ""}</span></label></li>`)
+        .join("")}</ul>`;
     };
 
     sec.innerHTML = `
@@ -86,6 +102,7 @@ export const Bilan = {
               <label class="bilan-fait"><input type="checkbox" name="fait" ${de(b.id).fait === false ? "" : "checked"}> <strong>${i + 1}. ${esc(b.titre || (ex && ex.nom) || "")}</strong></label>
               ${ex ? pastille(ex.categorie) : ""}
             </div>
+            ${etapesHtml(b, ex)}
             <button type="button" class="bilan-mot-ouvrir" data-act="mot" aria-expanded="${motOuvert(de(b.id))}" ${motOuvert(de(b.id)) ? "hidden" : ""}>+ un mot</button>
             <div class="bilan-notes" role="group" aria-label="Comment ça s'est passé : ${esc(b.titre || (ex && ex.nom) || "")}">
               <button type="button" data-note="1" aria-pressed="${de(b.id).note === 1}" class="${de(b.id).note === 1 ? "actif" : ""}">À revoir</button>
@@ -163,6 +180,9 @@ export const Bilan = {
           x.classList.toggle("actif", Number(x.dataset.note) === r.note);
           x.setAttribute("aria-pressed", String(Number(x.dataset.note) === r.note));
         });
+        const { b: bloc, ex } = lignes.find((l) => l.b.id === li.dataset.bloc);
+        const etats = ex ? jugerEtapes(etapesJouees(se, bloc, ex), r) : {};
+        for (const c of li.querySelectorAll("input[name='etape']")) c.checked = etats[c.value] === "acquise";
         // « à revoir » ouvre le mot, sans y mettre le focus : au
         // téléphone, le clavier surgirait à chaque bloc qu'on note
         const champ = li.querySelector("input[name='commentaire']");
@@ -206,6 +226,10 @@ export const Bilan = {
     sec.addEventListener("input", (e) => {
       const c = e.target;
       if (c.name === "commentaire") de(c.closest("li[data-bloc]").dataset.bloc).commentaire = c.value;
+      else if (c.name === "etape") {
+        const li = c.closest("li[data-bloc]");
+        de(li.dataset.bloc).etapes = Object.fromEntries([...li.querySelectorAll("input[name='etape']")].map((x) => [`e${x.value}`, x.checked]));
+      }
       else if (c.name === "fait") {
         de(c.closest("li[data-bloc]").dataset.bloc).fait = c.checked;
         c.closest("li[data-bloc]").classList.toggle("non-fait", !c.checked);

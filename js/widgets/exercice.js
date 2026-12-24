@@ -13,7 +13,8 @@
    ça s'est passé — l'appli le savait déjà, elle ne le disait nulle
    part. */
 
-import { Store, blocDepuisExercice } from "../core/store.js";
+import { Store } from "../core/store.js";
+import { blocPourSeance } from "../core/progression.js";
 import { esc, debounce, statut, formaterDate } from "../core/dom.js";
 import { Archive } from "../core/archive.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
@@ -395,7 +396,7 @@ async function agir(quoi, ex, bouton) {
     if (!choix) return;
     const se = choix === "__nouvelle" ? Store.seances.creer() : Store.seances.get(choix);
     if (!se) return;
-    se.blocs.push(blocDepuisExercice(ex));
+    se.blocs.push(blocPourSeance(ex, se));
     Store.seances.sauver(se);
     statut(`Ajouté à « ${se.titre || "la séance"} ».`);
     location.hash = `#/seance/${se.id}`;

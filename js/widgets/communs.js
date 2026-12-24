@@ -5,7 +5,9 @@ import { seanceEnPdf, carteDePoche, ficheAtelier } from "./feuillepdf.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, fiche } from "../data/referentiel.js";
 import { svg, cadrage, phasesDe, schemaDePhase, libellePhase, vueDeLecture, formatDeVue } from "./patinoire.js";
-import { Store, blocDepuisExercice, estPause } from "../core/store.js";
+import { Store, estPause } from "../core/store.js";
+import { blocPourSeance } from "../core/progression.js";
+import { exerciceDuBloc, libelleEtapes } from "../core/etapes.js";
 import { formaterCourt } from "../core/analyse.js";
 
 /* LA PASTILLE — le seul élément coloré de l'interface. Elle porte le
@@ -273,7 +275,9 @@ export function mettreAuProgramme(seanceId, exerciceId) {
   const se = Store.seances.get(seanceId);
   const ex = Store.exercices.get(exerciceId);
   if (!se || !ex) return;
-  const bloc = blocDepuisExercice(ex);
+  // il reprend à l'étape où le groupe a buté, pas au début
+  const bloc = blocPourSeance(ex, se);
+  const etapes = libelleEtapes(ex, exerciceDuBloc(bloc).etapes);
   // Ajouté en queue, l'exercice tombait APRÈS le retour au calme : on
   // le glisse devant les blocs de fin (retour au calme, et les pauses
   // qui les entourent), là où un coach l'aurait mis.
@@ -291,7 +295,7 @@ export function mettreAuProgramme(seanceId, exerciceId) {
   const glace = Number(se.duree_glace) || 0;
   const total = Store.dureeSeance(se);
   const depasse = glace && total > glace ? ` La séance dépasse maintenant de ${formaterDuree(total - glace)} : à reprendre dans le déroulé.` : "";
-  statut(`« ${ex.nom} » ajouté à la séance du ${formaterCourt(se.date)}, ${ou}.${depasse}`, {
+  statut(`« ${ex.nom} » ajouté à la séance du ${formaterCourt(se.date)}${etapes ? ` (${etapes})` : ""}, ${ou}.${depasse}`, {
     annuler: () => {
       se.blocs = se.blocs.filter((b) => b.id !== bloc.id);
       Store.seances.sauver(se);

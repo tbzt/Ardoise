@@ -12,7 +12,8 @@
 import { Store, blocDepuisExercice, blocLibre, estPause } from "./store.js";
 import { CATEGORIES } from "../data/catalogue.js";
 import { fiche } from "../data/referentiel.js";
-import { etapesDe, libelleEtapes } from "./etapes.js";
+import { etapesDe, libelleEtapes, minutesDesEtapes } from "./etapes.js";
+import { progression, etapesAJouer, tientEncore, tientEnPlus } from "./progression.js";
 import { CIBLE, seancesFaites, repartition, usageExercices, formaterCourt, cycleCourant } from "./analyse.js";
 
 const ORDRE = ["echauffement", "patinage", "maniement", "passe", "tir", "jeu", "retour"];
@@ -53,13 +54,24 @@ function objectifsMinutes(dispo, faites, cycle) {
   return { objectifs: out, accents };
 }
 
-function score(ex, u, groupe, nbFaites) {
+function score(ex, u, groupe, nbFaites, p) {
   let s = 0;
   const raisons = [];
   if (!u) {
     s += 3;
     raisons.push("jamais fait avec ce groupe");
+  } else if (p && p.reprise) {
+    // commencé et pas fini : la suite d'une progression n'est pas une
+    // répétition, même la semaine d'après. À égalité avec un exercice
+    // neuf, pour qu'une séance fasse un peu des deux
+    s += 4;
+    const e = etapesDe(ex)[p.reprise - 1];
+    raisons.push(p.revoir ? `étape ${e.n} à revoir : ${e.nom.toLowerCase()}` : `le groupe en est à l'étape ${e.n} : ${e.nom.toLowerCase()}`);
   } else {
+    if (p) {
+      s -= 2;
+      raisons.push(p.acquises.includes(p.total) ? "étapes acquises" : "étapes toutes jouées");
+    }
     if (u.rang === 0) {
       s -= 3;
       raisons.push("fait la dernière fois");
@@ -88,14 +100,12 @@ function score(ex, u, groupe, nbFaites) {
 }
 
 /* Ce qu'on prend d'un exercice pour un temps donné. Celui qui s'apprend
-   en étapes se joue par le début, une ou deux à la fois : « Lever le
-   palet » dure 18 minutes en quatre étapes, et lui en donner quatre pour
+   en étapes se reprend là où le groupe en est, une ou deux à la fois
+   (voir etapesAJouer dans progression.js) : « Lever le palet » dure 18 minutes en quatre étapes, et lui en donner quatre pour
    le tout ne voulait rien dire. */
-function part(ex, temps) {
-  const etapes = etapesDe(ex);
-  if (!etapes.length) return { minutes: Number(ex.duree) || 5, etapes: null };
-  const deux = etapes[0].minutes + etapes[1].minutes;
-  return deux <= temps ? { minutes: deux, etapes: [1, 2] } : { minutes: etapes[0].minutes, etapes: [1] };
+function part(ex, temps, p) {
+  const etapes = etapesAJouer(ex, p, temps);
+  return { minutes: etapes ? minutesDesEtapes(ex, etapes) : Number(ex.duree) || 5, etapes };
 }
 
 /* L'ajustement au temps de glace a rogné ou allongé des blocs : on
@@ -104,11 +114,11 @@ function part(ex, temps) {
 function accorderEtapes(b, ex) {
   if (!b.etapes) return;
   const etapes = etapesDe(ex);
-  let n = b.etapes.length;
-  const jusque = (k) => etapes.slice(0, k).reduce((t, e) => t + e.minutes, 0);
-  while (n > 1 && b.duree < jusque(n) - etapes[n - 1].minutes / 2) n--;
-  while (n < etapes.length && b.duree >= jusque(n) + etapes[n].minutes * 0.75) n++;
-  b.etapes = etapes.slice(0, n).map((e) => e.n);
+  const ns = b.etapes.slice();
+  const derniere = () => etapes[ns[ns.length - 1] - 1];
+  while (ns.length > 1 && !tientEncore(b.duree, minutesDesEtapes(ex, ns.slice(0, -1)), derniere())) ns.pop();
+  while (derniere().n < etapes.length && tientEnPlus(b.duree, minutesDesEtapes(ex, ns), etapes[derniere().n])) ns.push(derniere().n + 1);
+  b.etapes = ns;
 }
 
 /* Le brouillon : blocs, objectif suggéré, et une explication par bloc. */
@@ -116,6 +126,7 @@ export function proposerDeroule(se) {
   const groupe = se.groupeId ? Store.groupes.get(se.groupeId) : null;
   const faites = se.groupeId ? seancesFaites(se.groupeId).filter((s) => s.id !== se.id) : [];
   const usage = usageExercices(faites);
+  const suivi = progression(faites);
   // les fiches techniques déjà travaillées par le groupe, via les exercices faits
   const techniquesVues = new Set();
   for (const u of usage.values()) {
@@ -154,7 +165,7 @@ export function proposerDeroule(se) {
     const candidats = bibli
       .filter((e) => e.categorie === cat && !pris.has(e.id))
       .map((e) => {
-        const sc = score(e, usage.get(e.id), groupe, faites.length);
+        const sc = score(e, usage.get(e.id), groupe, faites.length, suivi.get(e.id));
         const neuves = (e.techniques || []).filter((c) => !techniquesVues.has(c));
         if (neuves.length && faites.length) {
           sc.s += 1;
@@ -176,13 +187,16 @@ export function proposerDeroule(se) {
       // le meilleur qui tient dans le temps restant (avec une tolérance
       // pour le premier bloc de la catégorie), sinon le meilleur tout court
       const tolerance = n === 0 ? 3 : 1;
-      let i = candidats.findIndex((c) => part(c.e, restant + tolerance).minutes <= restant + tolerance);
+      let i = candidats.findIndex((c) => part(c.e, restant + tolerance, suivi.get(c.e.id)).minutes <= restant + tolerance);
+      // rien ne tient : on ne rogne un exercice que pour ne pas laisser la
+      // catégorie vide ; sinon, l'ajustement rendra ce temps aux autres
+      if (i < 0 && n > 0) break;
       if (i < 0) i = 0;
       // un exercice franchement déconseillé (niveau, fait la dernière fois)
       // ne sert pas à boucher un trou : on laisse le temps à l'ajustement
       if (n > 0 && candidats[i].s < -1.5) break;
       const [c] = candidats.splice(i, 1);
-      const prise = part(c.e, restant + tolerance);
+      const prise = part(c.e, restant + tolerance, suivi.get(c.e.id));
       const duree = Math.max(3, Math.min(prise.minutes, Math.round(restant + tolerance)));
       const b = blocDepuisExercice(c.e);
       b.duree = duree;

@@ -34,6 +34,8 @@ import { VUES, phasesDe, avecPhases, schemaDePhase, vueDeLecture } from "./widge
 import { proposerDeroule } from "./core/brouillon.js";
 import { etapesDe, etapesDuBloc, choisirEtapes, exerciceDuBloc, exerciceJoue, minutesDesEtapes } from "./core/etapes.js";
 import { feuille } from "./core/feuille.js";
+import { progression, etapesAJouer, jugerEtapes } from "./core/progression.js";
+import { recouvrement } from "./core/analyse.js";
 import { empreinteSeance } from "./core/empreinte.js";
 import { Navigation, lireRoute } from "./core/navigation.js";
 import { Store } from "./core/store.js";
@@ -647,6 +649,41 @@ function verifierEtapes() {
   dire(vus > 100 && courts / vus < 0.1 && !faux, "« Proposer » choisit des étapes qui tiennent dans le temps du bloc", `60 tirages : ${courts} bloc${courts > 1 ? "s" : ""} trop court${courts > 1 ? "s" : ""} sur ${vus}`);
 }
 
+/* ── Où en est un groupe ──────────────────────────────────────── */
+
+function verifierProgression() {
+  groupe("Suivi des étapes par groupe");
+  const id = "evo_freiner";
+  const ex = Store.exercices.exact(id);
+  if (!ex) return void dire(null, "Bibliothèque absente de ce navigateur", "épreuve non jouée : ouvrir l'appli une fois installe le catalogue");
+  let j = 0;
+  const seance = (etapes, note, plus = {}) => {
+    j++;
+    const date = `2026-01-${String(j).padStart(2, "0")}`;
+    return { id: `s${j}`, date, blocs: [{ id: "b", exerciceId: id, titre: "x", duree: 10, note: "", etapes, ...plus.bloc }], bilan: note === undefined ? null : { fait: true, blocs: { b: { fait: true, note, ...plus.bilan } } } };
+  };
+  const etat = (...l) => progression(l).get(id);
+  const reprise = (...l) => (etat(...l) || {}).reprise;
+
+  dire(reprise(seance([1, 2], 3)) === 3, "« Bien » sur les étapes 1 et 2 : on reprend à la 3");
+  dire(reprise(seance([1, 2], 2)) === 2, "« Correct » : la dernière jouée se refait");
+  dire(reprise(seance([1, 2], 1)) === 1 && etat(seance([1, 2], 1)).revoir, "« À revoir » : on reprend à la première des deux");
+  dire(reprise(seance([1, 2], 2, { bilan: { etapes: { e1: false, e2: true } } })) === 1, "Ce que le coach coche l'emporte sur la note");
+  dire(reprise(seance([1, 2])) === 2 && reprise(seance([1, 2]), seance([2, 3]), seance([3])) === 4, "Sans bilan, une étape se refait une fois, puis on avance");
+  dire(reprise(seance([1, 2], 3), seance([2], null)) === 3 && reprise(seance([1, 2], 3), seance([2], 1)) === 2, "Rejouer sans noter ne fait rien perdre ; « à revoir » remet l'étape au travail");
+  dire(reprise(seance([1, 3], 3)) === 4 && reprise(seance([3, 4], 3)) === null, "Une étape sautée n'est pas réclamée, et une progression se termine");
+  dire(!etat(seance([1], 3, { bilan: { fait: false } })), "Un bloc décoché au bilan ne compte pas");
+  dire(etat(seance(undefined, 3)).acquises.join() === "1,2", "Un bloc sans choix, en dix minutes pour vingt-deux : seulement ce qui y tenait");
+  const [vague] = Object.entries(CORRESPONDANCE).find(([v, [vers, n]]) => vers === id && !n && !Store.exercices.exact(v)) || [];
+  if (vague) dire(!progression([seance(undefined, 3, { bloc: { exerciceId: vague } })]).has(id), "Une ancienne fiche dont l'étape est inconnue ne crédite rien");
+
+  dire(etapesAJouer(ex, null, 60).join() === "1,2" && etapesAJouer(ex, etat(seance([1, 2], 3)), 60).join() === "3,4" && etapesAJouer(ex, etat(seance([1, 2], 3)), 7).join() === "3" && etapesAJouer(ex, etat(seance([3, 4], 3))).join() === "4", "La suite proposée : l'étape due, et la suivante si le temps le permet");
+  dire(Object.values(jugerEtapes([2, 3], JSON.parse(JSON.stringify({ note: null, etapes: { e2: true, e3: false } })))).join() === "acquise,revoir", "Les coches du bilan se relisent après un aller-retour");
+
+  const trois = (n, id = `r${n}`) => ({ id, blocs: ["evo_freiner", "evo_conduire", "evo_tir_poignet"].map((e, i) => ({ id: `${i}`, exerciceId: e, etapes: [n] })) });
+  dire(recouvrement(trois(2), [trois(1)]).communs === 0 && recouvrement(trois(2), [trois(2, "autre")]).communs === 3, "Continuer un exercice à l'étape suivante n'est pas répéter une séance");
+}
+
 /* ── Ce qui mérite qu'on dérange le coach ─────────────────────
 
    La file dit « j'ai quelque chose à pousser », pas « le contenu
@@ -1056,6 +1093,7 @@ export async function lancer(conteneur, resume) {
   verifierConflits();
   verifierCadenas();
   verifierEtapes();
+  verifierProgression();
   verifierNavigation();
   verifierBibliotheque();
   verifierDatesCourtes();

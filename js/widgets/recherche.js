@@ -12,7 +12,8 @@
    garder que trois entrées : « Bibliothèque » et « Groupes » cessent
    d'être des endroits où il faut se rendre à la main. */
 
-import { Store, blocDepuisExercice } from "../core/store.js";
+import { Store } from "../core/store.js";
+import { blocPourSeance } from "../core/progression.js";
 import { esc, statut, formaterDuree, formaterJour, sansAccents, debounce } from "../core/dom.js";
 import { pastille, mention, exporterFicheAtelier } from "./communs.js";
 import { estFaite, libelleUsage, usageExercices, seancesFaites, formaterCourt } from "../core/analyse.js";
@@ -266,7 +267,7 @@ function agir(r, quoi, d) {
       const cible = prochaine();
       const ex = Store.exercices.get(r.id);
       if (!cible || !ex) return;
-      const bloc = blocDepuisExercice(ex);
+      const bloc = blocPourSeance(ex, cible);
       cible.blocs.push(bloc);
       Store.seances.sauver(cible);
       statut(`« ${ex.nom} » ajouté à la séance du ${formaterCourt(cible.date)}.`, {

@@ -1832,6 +1832,10 @@ svg.patinoire .lasso {
   color: var(--ink-soft);
   line-height: 1.4;
 }
+.etapier-simple {
+  margin: var(--e2) 0 0;
+  font-size: var(--t-second);
+}
 .etapier-pied {
   display: flex;
   flex-wrap: wrap;
@@ -3211,6 +3215,33 @@ details.groupe-section[open] summary::before {
 .revoir li .geste {
   flex: none;
 }
+.progressions .quoi small {
+  display: block;
+  color: var(--ink-soft);
+}
+/* un cran par étape : vert, acquise ; rouge, à revoir ;
+   cerclé de vert, jouée ; en creux, à venir */
+.crans {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: var(--e1);
+}
+.crans i {
+  width: 14px;
+  height: 6px;
+  border: 1px solid var(--rule-controle);
+}
+.crans i.acquise {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.crans i.jouee {
+  border-color: var(--ok);
+}
+.crans i.revoir {
+  background: var(--danger);
+  border-color: var(--danger);
+}
 
 /* LA CHRONOLOGIE — une ligne de temps : la date en marge, un filet
    vertical, un point par séance, un losange par début de cycle. */
@@ -3515,6 +3546,47 @@ details.groupe-section[open] summary::before {
 }
 /* Une pause garde sa place dans l'ordre du bilan, et rien d'autre :
    il n'y a rien à juger d'une gourde. */
+.bilan-blocs .bilan-etapes {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 26px;
+}
+.bilan-blocs .bilan-etapes li {
+  display: block;
+  padding: 0;
+  border: none;
+}
+.bilan-etapes label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--e2);
+  align-items: center;
+  min-height: var(--tap);
+  margin: 0;
+  font-size: var(--t-second);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.bilan-etapes b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.bilan-etapes input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+@media (pointer: fine) {
+  .bilan-etapes label {
+    min-height: 30px;
+  }
+}
+.bilan-blocs li.non-fait .bilan-etapes {
+  display: none;
+}
 .bilan-pause {
   display: flex;
   align-items: baseline;
@@ -3625,6 +3697,7 @@ details.groupe-section[open] summary::before {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "titre titre"
+      "etapes etapes"
       "notes mot"
       "champ champ";
     gap: var(--e1) var(--e2);
@@ -3632,6 +3705,10 @@ details.groupe-section[open] summary::before {
   .bilan-blocs .bilan-titre {
     grid-area: titre;
     gap: var(--e1) var(--e2);
+  }
+  .bilan-blocs .bilan-etapes {
+    grid-area: etapes;
+    padding-left: 0;
   }
   .bilan-blocs .bilan-notes {
     grid-area: notes;

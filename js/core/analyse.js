@@ -3,6 +3,7 @@
    bilans. Les règles sont volontairement simples et lisibles ; un coach
    doit pouvoir comprendre pourquoi l'appli lui dit quelque chose. */
 import { Store, estPause } from "./store.js";
+import { etapesDuBloc } from "./etapes.js";
 import { CATEGORIES } from "../data/catalogue.js";
 import { aujourdhuiIso, sansAccents } from "./dom.js";
 
@@ -85,9 +86,19 @@ export function usageExercices(seances) {
 }
 
 /* À quel point une séance ressemble aux autres du groupe : part des
-   exercices déjà dans une même autre séance. */
+   exercices déjà dans une même autre séance. Le même exercice à des
+   étapes différentes n'est pas une répétition, c'est une progression. */
 export function recouvrement(se, autres) {
-  const idsDe = (s) => new Set((s.blocs || []).filter((b) => b.exerciceId).map((b) => Store.exercices.idActuel(b.exerciceId)));
+  const idsDe = (s) =>
+    new Map(
+      (s.blocs || [])
+        .filter((b) => b.exerciceId)
+        .map((b) => {
+          const ex = Store.exercices.get(b.exerciceId);
+          return [ex ? ex.id : b.exerciceId, ex ? etapesDuBloc(b, ex) : null];
+        }),
+    );
+  const pareilles = (x, y) => !x || !y || x.some((n) => y.includes(n));
   const ids = idsDe(se);
   if (!ids.size) return { ratio: 0, communs: 0, avec: null };
   let meilleur = { ratio: 0, communs: 0, avec: null };
@@ -95,7 +106,7 @@ export function recouvrement(se, autres) {
     if (autre.id === se.id) continue;
     const autresIds = idsDe(autre);
     let communs = 0;
-    for (const id of ids) if (autresIds.has(id)) communs++;
+    for (const [id, ns] of ids) if (autresIds.has(id) && pareilles(ns, autresIds.get(id))) communs++;
     const ratio = communs / ids.size;
     if (ratio > meilleur.ratio) meilleur = { ratio, communs, avec: autre };
   }

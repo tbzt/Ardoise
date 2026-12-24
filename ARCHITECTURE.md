@@ -50,6 +50,7 @@ Le patron vient de [GNomon](https://github.com/tbzt/GNomon) et de [ShadowHerds](
                    js/core/distant.js       le SEUL module qui parle au réseau : comptes, jetons, base, invitations
                    js/core/storage.js       la seule porte vers localStorage
                    js/core/etapes.js        les étapes d'un exercice, lues dans sa description, et celles que joue un bloc
+                   js/core/progression.js  où en est un groupe dans chaque exercice à étapes, et le bloc qui reprend là
                    js/core/livraison.js     accorde la bibliothèque au catalogue : nouveautés, corrections, fiches remplacées
                    js/core/empreinte.js     le contenu d'une fiche en quelques caractères : a-t-elle été retouchée ?
                    js/core/archive.js       export / import JSON
@@ -142,7 +143,7 @@ Styles de trait, d'après la légende usuelle des schémas : `patin`, `conduite`
   duree_glace, objectif, notes,
   blocs: [ { id, exerciceId | null, titre, duree, note, etapes?: [1, 2], verrou?: true } ],
   bilan: null | { fait, date, presents, note (1-5), retenir,
-                  blocs: { [blocId]: { fait, note (1-3), commentaire } } },
+                  blocs: { [blocId]: { fait, note (1-3), commentaire, etapes?: { e1: true, e2: false } } } },
   cree, modifie,
   modele?: true          // absent sur une séance ordinaire
 }
@@ -195,13 +196,20 @@ quantité mettait « 1 sifflet » avant « chasubles ».
 ### Brouillon
 `js/core/brouillon.js` compose un déroulé en trois temps : (1) les minutes visées par catégorie — `CIBLE` corrigée par l'écart des quatre dernières séances, correction amortie tant que l'historique est court, patinage jamais sous 22 % ; (2) dans chaque catégorie, les exercices classés par un score lisible (jamais fait +3, fait la dernière fois −3, « à revoir » au dernier bilan +3, niveau inadapté −4, un peu de hasard) et pris tant que le temps reste ; (3) un ajustement au temps de glace qui donne le reste à la catégorie la plus en dessous de son objectif et rogne celles qui dépassent le plus. Chaque bloc ressort avec ses raisons, affichées au coach.
 
-Un exercice en étapes se joue par le début, une ou deux à la fois selon le temps disponible (`part()`), et l'ajustement final retire ou ajoute une étape quand la durée a bougé. Le brouillon repart toujours de l'étape 1 : il ne sait pas encore où en est le groupe.
+Un exercice en étapes se reprend là où le groupe en est (`etapesAJouer()`), une ou deux étapes à la fois selon le temps disponible, et l'ajustement final en retire ou en ajoute une quand la durée a bougé. Une progression commencée et pas finie vaut +4 : elle échappe au « fait la dernière fois −3 », puisque la continuer n'est pas la répéter. Terminée, elle perd 2 points.
 
 ### Référentiel
 `js/data/referentiel.js` décrit les fiches techniques de patinage et de maniement : code, nom, points clés, corrections, et un drapeau `socle` pour celles par lesquelles on commence avec des débutants. Il est purement descriptif : les exercices s'y rattachent par code, et tout ce qui en découle (affichage, couverture par groupe, bonus dans le brouillon) se calcule.
 
 ### Analyse
 `js/core/analyse.js` ne stocke rien : tout se recalcule depuis les séances et leurs bilans. Une séance est **faite** si son bilan le dit, ou si sa date est passée avec un déroulé. Les blocs décochés dans le bilan sont exclus des comptes. `CIBLE` donne la part de temps conseillée par catégorie pour des adultes débutants ; chaque conseil de `conseils()` vient d'une règle nommée (équilibre, absence, répétition, à revoir).
+
+### Progression
+`js/core/progression.js` dit, pour un groupe et chaque exercice à étapes, lesquelles sont **acquises**, **à revoir** ou **jouées**, et à laquelle reprendre. Rien n'est stocké : tout se déduit des séances faites et de la note du bloc au bilan. « Bien » acquiert toutes les étapes jouées ; « correct », toutes sauf la dernière ; « à revoir », aucune ; sans note, elles sont seulement jouées, et l'on passe à la suite après deux fois. Le dernier avis l'emporte, mais rejouer sans noter ne fait rien perdre.
+
+Au bilan, le coach peut cocher étape par étape : `etapes` n'existe dans la ligne que s'il l'a fait, et l'emporte alors sur la note. Les clés sont `e1`, `e2` : la base distante changerait des clés numériques en tableau. Un bloc qui nomme une ancienne fiche dont l'étape est inconnue ne crédite rien ; un bloc sans `etapes`, plus court que l'exercice, ne crédite que ce qui tenait dans sa durée.
+
+Tout ajout d'un exercice à une séance passe par `blocPourSeance(ex, se)`, qui choisit ces étapes-là. `recouvrement()` ne compte pas comme répétition le même exercice à d'autres étapes.
 
 ### Le distant — facultatif, et jamais dans le chemin d'affichage
 

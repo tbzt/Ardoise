@@ -33,6 +33,8 @@ import { panneauCoachs, badgePartage, nomDuProprietaire } from "./partage.js";
 import { FICHES, FAMILLES, fichesParFamille } from "../data/referentiel.js";
 import { CIBLE, seancesDuGroupe, seancesFaites, estFaite, repartition, usageExercices, aRevoir, noteMoyenne, blocsFaits, formaterCourt, cycleCourant } from "../core/analyse.js";
 import { Navigation } from "../core/navigation.js";
+import { progression, libelleProgression } from "../core/progression.js";
+import { etapesDe } from "../core/etapes.js";
 
 /* Sous ce seuil, une analyse d'équilibre ne mesure rien : elle décrit
    une séance et la présente comme une tendance. */
@@ -240,6 +242,7 @@ export const Groupe = {
 
 function ceQuiVient(g, faites, avenir) {
   const revoir = aRevoir(faites, 3);
+  const suivi = progression(faites);
   const retenir = faites.filter((s) => s.bilan && s.bilan.fait && s.bilan.retenir).slice(-1)[0];
   return `
     ${cyclesHtml(g)}
@@ -251,12 +254,14 @@ function ceQuiVient(g, faites, avenir) {
              <ul class="revoir">${revoir
                .map(
                  (r) =>
-                   `<li><span class="quoi">${r.exerciceId && Store.exercices.get(r.exerciceId) ? `<a href="#/exercice/${r.exerciceId}">${esc(r.titre)}</a>` : esc(r.titre)} <small>${esc(formaterCourt(r.date))}${r.commentaire ? ` — ${esc(r.commentaire)}` : ""}</small></span>${gesteRevoir(r, avenir[0])}</li>`,
+                   `<li><span class="quoi">${r.exerciceId && Store.exercices.get(r.exerciceId) ? `<a href="#/exercice/${r.exerciceId}">${esc(r.titre)}</a>` : esc(r.titre)} <small>${suivi.get(r.exerciceId) ? `${esc(libelleProgression(suivi.get(r.exerciceId)).replace("à revoir : ", ""))} · ` : ""}${esc(formaterCourt(r.date))}${r.commentaire ? ` — ${esc(r.commentaire)}` : ""}</small></span>${gesteRevoir(r, avenir[0])}</li>`,
                )
                .join("")}</ul>
            </section>`
         : ""
     }
+
+    ${progressions(suivi, new Set(revoir.map((r) => r.exerciceId)), avenir[0])}
 
     ${
       retenir
@@ -279,11 +284,36 @@ function ceQuiVient(g, faites, avenir) {
     </section>`;
 }
 
+/* LES PROGRESSIONS EN COURS. « Apprendre à freiner » s'apprend en quatre
+   étapes, sur plusieurs semaines : où en est ce groupe, et qu'est-ce
+   qu'il doit savoir faire pour passer à la suite ? Le geste qui la met
+   au programme est au bout de la ligne, comme pour « à revoir » — où
+   sont déjà celles qui ont coincé. */
+function progressions(suivi, dejaDites, prochaine) {
+  const liste = [...suivi.values()].filter((p) => p.reprise && !dejaDites.has(p.ex.id)).sort((a, b) => b.derniere.localeCompare(a.derniere));
+  if (!liste.length) return "";
+  const ligne = (p) => {
+    const e = etapesDe(p.ex)[p.reprise - 1];
+    const crans = etapesDe(p.ex)
+      .map((x) => `<i class="${(p.etapes[x.n] || {}).etat || ""}"></i>`)
+      .join("");
+    return `<li><span class="quoi"><a href="#/exercice/${p.ex.id}">${esc(p.ex.nom)}</a> <span class="crans" role="img" aria-label="${p.acquises.length} étape${p.acquises.length > 1 ? "s" : ""} acquise${p.acquises.length > 1 ? "s" : ""} sur ${p.total}">${crans}</span>
+      <small>Étape ${e.n}, ${esc(e.nom.charAt(0).toLowerCase() + e.nom.slice(1))}${e.passage ? ` — critère : ${esc(e.passage)}` : ""}</small></span>${gesteRevoir({ exerciceId: p.ex.id }, prochaine)}</li>`;
+  };
+  return `
+    <section class="groupe-section">
+      <h2>Progressions en cours <small>${liste.length}</small></h2>
+      <ul class="revoir progressions">${liste.slice(0, 6).map(ligne).join("")}</ul>
+      ${liste.length > 6 ? `<details><summary>${liste.length - 6} autre${liste.length > 7 ? "s" : ""}, plus ancienne${liste.length > 7 ? "s" : ""}</summary><ul class="revoir progressions">${liste.slice(6).map(ligne).join("")}</ul></details>` : ""}
+    </section>`;
+}
+
 /* ── Onglet 2 : ce qu'on a fait ───────────────────────────────── */
 
 function ceQuOnAFait(g, faites, tri) {
   const { total } = repartition(faites);
   const usage = usageExercices(faites);
+  const suivi = progression(faites);
   const lignes = [...usage.values()].map((u) => ({ ...u, ex: Store.exercices.get(u.exerciceId) }));
   lignes.sort((a, b) => {
     if (tri === "fois") return b.fois - a.fois || (b.derniere || "").localeCompare(a.derniere || "");
@@ -321,7 +351,7 @@ function ceQuOnAFait(g, faites, tri) {
           ? `<table class="usage"><thead><tr><th>Exercice</th><th>Fois</th><th>Dernière</th><th>Temps</th><th>Bilan</th></tr></thead><tbody>${lignes
               .map(
                 (u) =>
-                  `<tr><td>${u.ex ? `<a href="#/exercice/${u.exerciceId}">${esc(u.titre)}</a> ${pastille(u.ex.categorie)}` : esc(u.titre)}</td><td class="mono">${u.fois}</td><td class="mono">${esc(formaterCourt(u.derniere))}</td><td class="mono">${u.minutes}'</td><td>${noteBlocs(u.notes)}</td></tr>`,
+                  `<tr><td>${u.ex ? `<a href="#/exercice/${u.exerciceId}">${esc(u.titre)}</a> ${pastille(u.ex.categorie)}${suivi.get(u.exerciceId) ? ` ${mention(libelleProgression(suivi.get(u.exerciceId)))}` : ""}` : esc(u.titre)}</td><td class="mono">${u.fois}</td><td class="mono">${esc(formaterCourt(u.derniere))}</td><td class="mono">${u.minutes}'</td><td>${noteBlocs(u.notes)}</td></tr>`,
               )
               .join("")}</tbody></table>`
           : `<p class="vide">Rien encore : l'historique se remplit avec les séances faites.</p>`

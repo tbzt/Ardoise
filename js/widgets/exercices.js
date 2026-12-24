@@ -19,6 +19,7 @@ import { esc, formaterDuree } from "../core/dom.js";
 import { pastille, mention, libelleNiveau, vignette, barreFiltres, filtrer, trier, MATERIEL, DUREES_MAX } from "./communs.js";
 import { CATEGORIES, NIVEAUX } from "../data/catalogue.js";
 import { FORMES_TRAVAIL, FAMILLES, FICHES, fiche } from "../data/referentiel.js";
+import { progression, libelleProgression } from "../core/progression.js";
 import { seancesFaites, usageExercices, aRevoir, libelleUsage } from "../core/analyse.js";
 
 /* LES FILTRES. On ne pouvait chercher que par texte, catégorie et
@@ -244,6 +245,7 @@ export const Exercices = {
       const faites = seancesFaites(filtre.groupeId);
       return {
         usage: usageExercices(faites),
+        suivi: progression(faites),
         revoir: new Set(aRevoir(faites, 3).map((r) => r.exerciceId).filter(Boolean)),
       };
     }
@@ -319,7 +321,8 @@ function carte(e, contexte) {
   if (contexte) {
     const u = contexte.usage.get(e.id);
     const revoir = contexte.revoir.has(e.id);
-    indice = mention(libelleUsage(u), u ? "" : "attire") + (revoir ? `<span class="sep">·</span>${mention("↻ à revoir", "alerte")}` : "");
+    const etape = libelleProgression(contexte.suivi.get(e.id));
+    indice = mention(libelleUsage(u), u ? "" : "attire") + (etape ? `<span class="sep">·</span>${mention(etape)}` : "") + (revoir ? `<span class="sep">·</span>${mention("↻ à revoir", "alerte")}` : "");
   }
   return `
     <a class="planche-vue" href="#/exercice/${e.id}">

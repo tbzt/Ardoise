@@ -28,14 +28,14 @@ Après une modification : changer `VERSION` dans `sw.js`, puis lancer `verifier.
 
 - **Données.** `source/versv1.mjs` projette chaque fiche dans le modèle de l'appli. L'effectif, le rythme, la sécurité et les critères de passage passent dans le texte du déroulé ; l'espace et le thème ne sont pas livrés comme champs, faute d'écran pour les lire.
 - **Étapes jouées par bloc**, dans Préparer, « Proposer », au bord de la glace et à l'impression. L'appli les relit dans le déroulé : garder la forme « 2. Nom (3 min). Consigne. » qu'écrit `versv1.mjs`, une épreuve y veille.
+- **Suivi par groupe.** Les étapes acquises se déduisent des bilans, et la préparation reprend à la suivante ; règles dans `ARCHITECTURE.md`, « Progression ».
 - **Vue par étape**, dans l'éditeur, la fiche, le bord de glace, l'impression et le PDF ; un sol sans lignes pour le hors-glace.
 - **Migration** des bibliothèques installées : `js/core/livraison.js`, règles dans `ARCHITECTURE.md`.
 - La fiche atelier en PDF passe sur deux pages quand il le faut, et le déroulé se lit au bord de la glace.
 
 ## Ce qui reste
 
-1. **Suivi de groupe.** Retenir la dernière étape réussie par groupe et la proposer ensuite. C'est l'intérêt principal du format.
-2. **Filtres** : effectif, espace, avec ou sans gardien, onze catégories. Le duel et le jeu collectif se rangent aujourd'hui dans « Jeu », le hors-glace dans « Échauffement ».
+1. **Filtres** : effectif, espace, avec ou sans gardien, onze catégories. Le duel et le jeu collectif se rangent aujourd'hui dans « Jeu », le hors-glace dans « Échauffement ».
 
 ## Ce qui n'est pas prouvé
 
