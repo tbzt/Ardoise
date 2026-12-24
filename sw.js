@@ -67,6 +67,7 @@ const COQUE = [
   "./js/core/theme.js",
   "./js/data/catalogue.js",
   "./js/data/complements.js",
+  "./js/data/complements2.js",
   "./js/data/empreintes-anciennes.js",
   "./js/data/referentiel.js",
   "./js/widgets/bilan.js",
