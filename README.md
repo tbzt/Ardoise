@@ -61,7 +61,7 @@ Livrée avec **262 exercices** et deux séances types pour **adultes débutants*
 
 ### Système
 - **Exporter / Importer** toutes les données en un fichier JSON (fusion ou remplacement), ou **un exercice seul** depuis sa fiche — le fichier se réimporte chez soi ou chez un autre coach, et met à jour l'exercice s'il est plus récent.
-- **Catalogue** : réinstalle les exercices fournis sans toucher aux vôtres.
+- **Catalogue** : réinstalle les exercices fournis sans toucher aux vôtres. Les nouveautés et les corrections du catalogue arrivent d'elles-mêmes au lancement ; une fiche que vous avez retouchée reste la vôtre.
 - Toutes ces commandes tiennent dans le menu **⋯** : en haut à droite sur ordinateur, et sur téléphone dans la **barre d'onglets** du bas, où descend la barre entière — Séances, Bibliothèque, Groupes, Chercher, Réglages, sous le pouce. Le haut de l'écran appartient alors au contenu.
 - Thème clair / sombre / automatique.
 

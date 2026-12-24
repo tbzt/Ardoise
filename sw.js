@@ -1,6 +1,6 @@
 /* Le service worker — pour qu'Ardoise s'ouvre dans une patinoire.
 
-   Tout était déjà local : les 262 exercices, les séances, les bilans
+   Tout était déjà local : les 268 exercices, les séances, les bilans
    sont dans le localStorage du téléphone qu'on tient. Mais le CODE,
    lui, venait du réseau à chaque ouverture — GitHub Pages sert avec
    `cache-control: max-age=600`. Dix minutes. Au-delà, sans réseau, la
@@ -57,6 +57,7 @@ const COQUE = [
   "./js/core/feuille.js",
   "./js/core/ids.js",
   "./js/core/installation.js",
+  "./js/core/empreinte.js",
   "./js/core/materiel.js",
   "./js/core/navigation.js",
   "./js/core/pdf.js",
@@ -66,6 +67,7 @@ const COQUE = [
   "./js/core/theme.js",
   "./js/data/catalogue.js",
   "./js/data/complements.js",
+  "./js/data/empreintes-anciennes.js",
   "./js/data/referentiel.js",
   "./js/widgets/bilan.js",
   "./js/widgets/communs.js",

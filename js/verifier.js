@@ -19,6 +19,8 @@
 
 import { CATEGORIES } from "./data/catalogue.js";
 import { exercicesDeBase, nouveautesDuCatalogue } from "./data/catalogue.js";
+import { empreinte, misesAJour } from "./core/empreinte.js";
+import { EMPREINTES_ANCIENNES } from "./data/empreintes-anciennes.js";
 import { FICHES } from "./data/referentiel.js";
 import { OBJETS, FORMES as FORMES_PATINOIRE, STYLES_TRAIT, cadrage, vueContenant } from "./widgets/patinoire.js";
 import { filtrer } from "./widgets/communs.js";
@@ -319,6 +321,36 @@ function verifierBibliotheque() {
       ids(ancienne) === "ef" && ancienne.livre === 6 && ids(suivie) === "ef" && ids(ajour) === "",
       "Les nouvelles fiches du catalogue arrivent sur une installation existante, pas celles que le coach a supprimées",
       `sans compteur : ${ids(ancienne)} ; avec compteur : ${ids(suivie)} ; à jour : ${ids(ajour) || "rien"}`,
+    );
+  }
+
+  // une fiche du catalogue que le coach n'a pas touchée prend la
+  // nouvelle version ; une fiche retouchée reste la sienne
+  {
+    const base = exercicesDeBase().slice(0, 4);
+    const copie = (e) => JSON.parse(JSON.stringify(e));
+    const vieille = (e) => ({ ...copie(e), variantes: e.variantes + " (avant)" });
+    const [a, b, c, d] = base;
+    // les dates, les collections et les numéros d'objets ne comptent pas
+    const pareille = { ...copie(a), cree: 1, modifie: 2, collections: ["Mes classiques"] };
+    pareille.schema.objets = pareille.schema.objets.map((o, i) => ({ ...o, id: "z" + i }));
+    const stable = empreinte(pareille) === empreinte(a) && empreinte(vieille(a)) !== empreinte(a);
+    // sans suivi : a ancienne version connue, b retouchée, c à jour, d ancienne inconnue
+    const presents = new Map([a, b, c, d].map((e) => [e.id, e]));
+    presents.set(a.id, vieille(a)).set(b.id, { ...copie(b), description: "à ma façon" }).set(d.id, vieille(d));
+    const sansSuivi = misesAJour(base, presents, {}, { [a.id]: [empreinte(vieille(a))] });
+    // avec suivi : d est la version livrée, b a été retouchée depuis
+    const presents2 = new Map([[b.id, { ...copie(b), description: "à ma façon" }], [d.id, vieille(d)]]);
+    const avecSuivi = misesAJour(base, presents2, { [b.id]: empreinte(b), [d.id]: empreinte(vieille(d)) });
+    const ids = (r) => r.remplacer.map((e) => e.id).join(",");
+    // toutes les empreintes anciennes désignent une fiche du catalogue, et jamais sa version actuelle
+    const actuelles = new Map(exercicesDeBase().map((e) => [e.id, empreinte(e)]));
+    const anciennesSaines = Object.entries(EMPREINTES_ANCIENNES).every(([id, l]) => actuelles.has(id) && !l.includes(actuelles.get(id)));
+    dire(
+      stable && ids(sansSuivi) === a.id && sansSuivi.suivi[c.id] === empreinte(c) && !(b.id in sansSuivi.suivi) && !(d.id in sansSuivi.suivi) &&
+        ids(avecSuivi) === d.id && avecSuivi.suivi[d.id] === empreinte(d) && avecSuivi.suivi[b.id] === empreinte(b) && anciennesSaines,
+      "Une fiche du catalogue que le coach n'a pas touchée prend la nouvelle version, une fiche retouchée reste la sienne",
+      `empreinte stable : ${stable} ; sans suivi : ${ids(sansSuivi) || "rien"} ; avec suivi : ${ids(avecSuivi) || "rien"} ; ${Object.keys(EMPREINTES_ANCIENNES).length} fiches aux versions anciennes connues`,
     );
   }
 

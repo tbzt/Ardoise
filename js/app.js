@@ -22,6 +22,8 @@ import { brancherCompte } from "./widgets/compte.js";
 import { brancherRecherche } from "./widgets/recherche.js";
 import { Installation } from "./core/installation.js";
 import { Navigation } from "./core/navigation.js";
+import { misesAJour, signature } from "./core/empreinte.js";
+import { EMPREINTES_ANCIENNES } from "./data/empreintes-anciennes.js";
 
 const main = document.getElementById("main");
 let ecran = null;
@@ -29,9 +31,36 @@ let ecran = null;
 function installerCatalogue(silencieux = false) {
   const n = Store.exercices.installer(exercicesDeBase()).ajoutes;
   const s = Store.seances.installer(seancesDeBase()).ajoutes;
+  suivreCatalogue({ toujours: true });
   if (silencieux) return;
   if (n || s) statut(`Catalogue installé : ${n} exercice${n > 1 ? "s" : ""}${s ? ` et ${s} séance${s > 1 ? "s" : ""} type` : ""}.`, { duree: 4000 });
   else statut("Le catalogue est déjà entièrement présent.");
+}
+
+/* Les fiches du catalogue que le coach n'a pas touchées prennent la
+   version du catalogue quand elle change ; celles qu'il a retouchées
+   restent les siennes (voir core/empreinte.js). La nouvelle version
+   garde la date de création et les collections de l'ancienne, et
+   porte une date de modification neuve pour que la synchro la
+   transmette. Rend le nombre de fiches remplacées. */
+function suivreCatalogue({ toujours = false } = {}) {
+  const base = exercicesDeBase();
+  const sig = signature(base);
+  const retenues = Storage.lire("catalogue_empreintes", null);
+  if (!toujours && retenues && Storage.lire("catalogue_signature", "") === sig) return 0;
+  const presents = new Map(Store.exercices.tous().map((e) => [e.id, e]));
+  const { remplacer, suivi } = misesAJour(base, presents, retenues || {}, EMPREINTES_ANCIENNES);
+  const maintenant = Date.now();
+  const fiches = remplacer.map((neuve) => {
+    const ici = presents.get(neuve.id);
+    const f = { ...neuve, cree: ici.cree, modifie: maintenant };
+    if (ici.collections) f.collections = ici.collections;
+    return f;
+  });
+  const n = fiches.length ? Store.exercices.installer(fiches, { mettreAJour: true }).misAJour : 0;
+  Storage.ecrire("catalogue_empreintes", suivi);
+  Storage.ecrire("catalogue_signature", sig);
+  return n;
 }
 
 function router() {
@@ -168,7 +197,13 @@ if (!Storage.lire("initialise", false)) {
   );
   const n = nouveaux.length ? Store.exercices.installer(nouveaux).ajoutes : 0;
   Storage.ecrire("catalogue_livre", livre);
-  if (n) statut(`${n} exercice${n > 1 ? "s" : ""} de plus dans la bibliothèque.`, { duree: 5000 });
+  // et les corrections apportées aux fiches qu'il n'a pas retouchées
+  const m = suivreCatalogue();
+  const dits = [
+    n && `${n} exercice${n > 1 ? "s" : ""} de plus dans la bibliothèque`,
+    m && `${m} fiche${m > 1 ? "s" : ""} du catalogue mise${m > 1 ? "s" : ""} à jour`,
+  ].filter(Boolean);
+  if (dits.length) statut(`${dits.join(", ")}.`, { duree: 5000 });
 }
 // les séances d'avant les groupes portaient un nom en texte libre
 Store.rattacherGroupes();
